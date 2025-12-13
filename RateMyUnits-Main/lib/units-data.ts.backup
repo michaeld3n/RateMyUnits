@@ -1,0 +1,290 @@
+// Shared units data for search functionality
+export interface Unit {
+  id: string;
+  code: string;
+  name: string;
+  university: string;
+  universitySlug: string;
+  level: string;
+  faculty: string;
+  majors?: string[]; // Array of major names this unit belongs to
+}
+
+export interface University {
+  slug: string;
+  name: string;
+  location: string;
+  country: string;
+  nicknames: string[]; // Common abbreviations/nicknames
+}
+
+// All universities
+export const allUniversities: University[] = [
+  {
+    slug: 'usyd',
+    name: 'University of Sydney',
+    location: 'Sydney, NSW',
+    country: 'Australia',
+    nicknames: ['USYD', 'Sydney Uni', 'Sydney University', 'USyd']
+  },
+  {
+    slug: 'uoa',
+    name: 'University of Auckland',
+    location: 'Auckland',
+    country: 'New Zealand',
+    nicknames: ['UOA', 'Auckland Uni', 'Auckland University', 'UoA']
+  },
+  {
+    slug: 'unsw',
+    name: 'University of New South Wales',
+    location: 'Sydney, NSW',
+    country: 'Australia',
+    nicknames: ['UNSW', 'UNSW Sydney', 'New South Wales', 'NSW Uni']
+  }
+];
+
+// All units across all universities (156 units)
+export const allUnits: Unit[] = [
+  { id: 'buss1000', code: 'BUSS1000', name: 'Future of Business', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Commerce Core', 'Business'] },
+  { id: 'buss1020', code: 'BUSS1020', name: 'Quantitative Business Analysis', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Commerce Core', 'Business Analytics'] },
+  { id: 'buss1030', code: 'BUSS1030', name: 'Accounting for Decision Making', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Accounting', 'Finance'] },
+  { id: 'buss1040', code: 'BUSS1040', name: 'Economics for Business Decision Making', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Economics', 'Business'] },
+  { id: 'buss2000', code: 'BUSS2000', name: 'Leading and Influencing in Business', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Management', 'Leadership'] },
+  { id: 'bwil1300', code: 'BWIL1300', name: 'Business Consulting Practicum', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Business', 'Consulting'] },
+  { id: 'qbus1040', code: 'QBUS1040', name: 'Foundations of Business Analytics', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Business Analytics', 'Data Science'] },
+  { id: 'qbus2810', code: 'QBUS2810', name: 'Statistical Modelling for Business', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Business Analytics', 'Statistics'] },
+  { id: 'acct1006', code: 'ACCT1006', name: 'Accounting and Financial Management', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Accounting', 'Finance'] },
+  { id: 'acct2011', code: 'ACCT2011', name: 'Reporting on Business Performance', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Accounting'] },
+  { id: 'acct2019', code: 'ACCT2019', name: 'Accounting Analysis for Management Decisions', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Accounting', 'Management'] },
+  { id: 'finc2011', code: 'FINC2011', name: 'Corporate Finance I', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Finance'] },
+  { id: 'claw1001', code: 'CLAW1001', name: 'Foundations of Business Law', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Business Law'] },
+  { id: 'claw1003', code: 'CLAW1003', name: 'Company Law', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Business Law'] },
+  { id: 'claw2201', code: 'CLAW2201', name: 'Corporations Law', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Business Law'] },
+  { id: 'claw2206', code: 'CLAW2206', name: 'Consumer, Business and the Law', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Business Law', 'Marketing'] },
+  { id: 'econ1001', code: 'ECON1001', name: 'Introductory Microeconomics', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Economics'] },
+  { id: 'econ1002', code: 'ECON1002', name: 'Introductory Macroeconomics', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Economics'] },
+  { id: 'econ2001', code: 'ECON2001', name: 'Intermediate Microeconomics', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Economics'] },
+  { id: 'econ2002', code: 'ECON2002', name: 'Intermediate Macroeconomics', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Economics'] },
+  { id: 'ecos2020', code: 'ECOS2020', name: 'Economic Data Analysis', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Economics', 'Econometrics'] },
+  { id: 'ecmt1010', code: 'ECMT1010', name: 'Business and Economic Statistics A', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Econometrics', 'Statistics'] },
+  { id: 'ecmt1020', code: 'ECMT1020', name: 'Business and Economic Statistics B', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Econometrics', 'Statistics'] },
+  { id: 'ecmt2150', code: 'ECMT2150', name: 'Intermediate Econometrics', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Econometrics'] },
+  { id: 'buss2342', code: 'BUSS2342', name: 'Future of Business (US Study Tour)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Business', 'International Business'] },
+  { id: 'buss2344', code: 'BUSS2344', name: 'Future of Business (Philippines Study Tour)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Business', 'International Business'] },
+  { id: 'work1003', code: 'WORK1003', name: 'Foundations of Work and Employment', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Human Resources', 'Industrial Relations'] },
+  { id: 'work1004', code: 'WORK1004', name: 'Foundations of Management', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Management'] },
+  { id: 'econ1005', code: 'ECON1005', name: 'The Australian Economy', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Economics'] },
+  { id: 'acct3011', code: 'ACCT3011', name: 'Reporting on Business Groups', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Accounting'] },
+  { id: 'acct3013', code: 'ACCT3013', name: 'Financial Statement Analysis', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Accounting', 'Finance'] },
+  { id: 'qbus3830', code: 'QBUS3830', name: 'Advanced Analytics', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Commerce', majors: ['Business Analytics'] },
+  { id: 'data1001', code: 'DATA1001', name: 'Foundations of Data Science', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Data Science', 'Computer Science'] },
+  { id: 'data1002', code: 'DATA1002', name: 'Informatics: Data and Computation', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Data Science', 'Information Systems'] },
+  { id: 'data2001', code: 'DATA2001', name: 'Data Science, Big Data and Data Variety', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Data Science'] },
+  { id: 'data2002', code: 'DATA2002', name: 'Data Analytics: Learning from Data', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Data Science', 'Statistics'] },
+  { id: 'data2902', code: 'DATA2902', name: 'Data Analytics: Learning from Data (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Data Science'] },
+  { id: 'math1002', code: 'MATH1002', name: 'Linear Algebra', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Mathematics'] },
+  { id: 'math1014', code: 'MATH1014', name: 'Introduction to Linear Algebra', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Mathematics'] },
+  { id: 'math1021', code: 'MATH1021', name: 'Calculus of One Variable', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Mathematics'] },
+  { id: 'math1921', code: 'MATH1921', name: 'Calculus of One Variable (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Mathematics'] },
+  { id: 'math1961', code: 'MATH1961', name: 'Mathematics 1A (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Mathematics'] },
+  { id: 'math2061', code: 'MATH2061', name: 'Linear Mathematics and Vector Calculus', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Mathematics'] },
+  { id: 'math2022', code: 'MATH2022', name: 'Linear and Abstract Algebra', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Mathematics'] },
+  { id: 'stat2011', code: 'STAT2011', name: 'Probability and Estimation Theory', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Statistics'] },
+  { id: 'stat2012', code: 'STAT2012', name: 'Statistical Tests', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Statistics'] },
+  { id: 'stat2911', code: 'STAT2911', name: 'Probability and Statistical Models (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Statistics'] },
+  { id: 'stat2912', code: 'STAT2912', name: 'Statistical Inference (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Statistics'] },
+  { id: 'envx1002', code: 'ENVX1002', name: 'Introduction to Statistical Methods', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Environmental Science', 'Statistics'] },
+  { id: 'phys1001', code: 'PHYS1001', name: 'Physics 1 (Regular)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Physics'] },
+  { id: 'phys1002', code: 'PHYS1002', name: 'Physics 1 (Fundamentals)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Physics'] },
+  { id: 'phys1901', code: 'PHYS1901', name: 'Physics 1A (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Physics'] },
+  { id: 'phys1902', code: 'PHYS1902', name: 'Physics 1B (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Physics'] },
+  { id: 'phys2011', code: 'PHYS2011', name: 'Physics 2A', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Physics'] },
+  { id: 'phys2012', code: 'PHYS2012', name: 'Physics 2B', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Physics'] },
+  { id: 'phys2911', code: 'PHYS2911', name: 'Physics 2A (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Physics'] },
+  { id: 'chem1111', code: 'CHEM1111', name: 'Chemistry 1A', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Chemistry'] },
+  { id: 'chem1112', code: 'CHEM1112', name: 'Chemistry 1B', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Chemistry'] },
+  { id: 'chem1911', code: 'CHEM1911', name: 'Chemistry 1A (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Chemistry'] },
+  { id: 'chem1912', code: 'CHEM1912', name: 'Chemistry 1B (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Chemistry'] },
+  { id: 'chem2521', code: 'CHEM2521', name: 'Organic Chemistry 1', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Chemistry'] },
+  { id: 'chem2522', code: 'CHEM2522', name: 'Physical Chemistry 1', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Chemistry'] },
+  { id: 'chem2533', code: 'CHEM2533', name: 'Concepts in Chemistry of Biological Molecules', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Chemistry'] },
+  { id: 'psyc1001', code: 'PSYC1001', name: 'Psychology 1001', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Psychology'] },
+  { id: 'psyc1002', code: 'PSYC1002', name: 'Psychology 1002', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Psychology'] },
+  { id: 'psyc2012', code: 'PSYC2012', name: 'Statistics and Research Methods for Psych', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Psychology'] },
+  { id: 'psyc2015', code: 'PSYC2015', name: 'Brain and Behavioural Psychology', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Psychology'] },
+  { id: 'psyc2016', code: 'PSYC2016', name: 'Perception, Cognition, and Intelligence', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Psychology'] },
+  { id: 'psyc2915', code: 'PSYC2915', name: 'Brain and Behavioural Psychology (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Psychology'] },
+  { id: 'geos1001', code: 'GEOS1001', name: 'Earth, Environment and Society', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Geosciences'] },
+  { id: 'geos1002', code: 'GEOS1002', name: 'Introductory Geography', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Geosciences'] },
+  { id: 'geos2111', code: 'GEOS2111', name: 'Hazards, Climate Change and Disasters', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Geosciences'] },
+  { id: 'geos2121', code: 'GEOS2121', name: 'Environmental and Resource Management', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Geosciences'] },
+  { id: 'scie1001', code: 'SCIE1001', name: 'Sydney Science 2050: Towards the Future', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Science Core'] },
+  { id: 'hpsc1000', code: 'HPSC1000', name: 'Bioethics', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['History and Philosophy of Science'] },
+  { id: 'math1004', code: 'MATH1004', name: 'Discrete Mathematics', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Mathematics'] },
+  { id: 'math1904', code: 'MATH1904', name: 'Discrete Mathematics (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Mathematics'] },
+  { id: 'math1005', code: 'MATH1005', name: 'Statistical Thinking with Data', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Mathematics'] },
+  { id: 'phys1003', code: 'PHYS1003', name: 'Physics 1 (Technological)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Physics'] },
+  { id: 'phys1004', code: 'PHYS1004', name: 'Physics 1 (Environmental and Life Science)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Physics'] },
+  { id: 'psyc3012', code: 'PSYC3012', name: 'Cognitive Psychology', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Psychology'] },
+  { id: 'psyc3013', code: 'PSYC3013', name: 'Perceptual Systems', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Psychology'] },
+  { id: 'psyc3014', code: 'PSYC3014', name: 'Behavioural and Cognitive Neuroscience', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Psychology'] },
+  { id: 'envi1003', code: 'ENVI1003', name: 'Global Challenges: Food, Water, Climate', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Science', majors: ['Environmental Science'] },
+  { id: 'engg1111', code: 'ENGG1111', name: 'Integrated Engineering 1', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Engineering Core'] },
+  { id: 'engg1810', code: 'ENGG1810', name: 'Introduction to Engineering Computing', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Engineering Core'] },
+  { id: 'engg2111', code: 'ENGG2111', name: 'Integrated Engineering 2', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Engineering Core'] },
+  { id: 'info1110', code: 'INFO1110', name: 'Introduction to Programming', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Computer Science', 'Software Engineering'] },
+  { id: 'info1111', code: 'INFO1111', name: 'Computing 1A Professionalism', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Computer Science', 'Software Engineering'] },
+  { id: 'info1113', code: 'INFO1113', name: 'Object-Oriented Programming', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Computer Science', 'Software Engineering'] },
+  { id: 'info1910', code: 'INFO1910', name: 'Introduction to Programming (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Computer Science', 'Software Engineering'] },
+  { id: 'comp2017', code: 'COMP2017', name: 'Systems Programming', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Computer Science'] },
+  { id: 'comp2022', code: 'COMP2022', name: 'Models of Computation', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Computer Science'] },
+  { id: 'comp2123', code: 'COMP2123', name: 'Data Structures and Algorithms', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Computer Science'] },
+  { id: 'comp2823', code: 'COMP2823', name: 'Data Structures and Algorithms (Advanced)', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Computer Science'] },
+  { id: 'soft2201', code: 'SOFT2201', name: 'Software Construction and Design 1', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Software Engineering'] },
+  { id: 'soft2412', code: 'SOFT2412', name: 'Agile Software Development', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Software Engineering'] },
+  { id: 'elec1103', code: 'ELEC1103', name: 'Fundamentals of Electrical and Electronic Engineering', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Electrical Engineering'] },
+  { id: 'elec1601', code: 'ELEC1601', name: 'Introduction to Computer Systems', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Electrical Engineering'] },
+  { id: 'elec2104', code: 'ELEC2104', name: 'Electronic Circuit Design', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Electrical Engineering'] },
+  { id: 'amme1802', code: 'AMME1802', name: 'Engineering Mechanics', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Mechanical Engineering'] },
+  { id: 'amme1960', code: 'AMME1960', name: 'Engineering Computations', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Mechanical Engineering'] },
+  { id: 'mech1560', code: 'MECH1560', name: 'Introduction to Mechanical Engineering', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Mechanical Engineering'] },
+  { id: 'mech2400', code: 'MECH2400', name: 'Engineering Materials', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Mechanical Engineering'] },
+  { id: 'mech2403', code: 'MECH2403', name: 'Mechanics of Solids', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Mechanical Engineering'] },
+  { id: 'aero1560', code: 'AERO1560', name: 'Introduction to Aerospace Engineering', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Aeronautical Engineering'] },
+  { id: 'aero2705', code: 'AERO2705', name: 'Aerospace Design 1', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Aeronautical Engineering'] },
+  { id: 'bmet1960', code: 'BMET1960', name: 'Biomedical Engineering 1A', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['General'] },
+  { id: 'bmet1961', code: 'BMET1961', name: 'Biomedical Engineering 1B', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['General'] },
+  { id: 'chng1103', code: 'CHNG1103', name: 'Chemical Engineering Fundamentals', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Chemical Engineering'] },
+  { id: 'chng2801', code: 'CHNG2801', name: 'Principles of Chemical Engineering 1', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Chemical Engineering'] },
+  { id: 'chng2802', code: 'CHNG2802', name: 'Principles of Chemical Engineering 2', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Chemical Engineering'] },
+  { id: 'civl1810', code: 'CIVL1810', name: 'Engineering Construction and Surveying', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Civil Engineering'] },
+  { id: 'civl1900', code: 'CIVL1900', name: 'Introduction to Civil Engineering', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Civil Engineering'] },
+  { id: 'civl2410', code: 'CIVL2410', name: 'Soil Mechanics', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['Civil Engineering'] },
+  { id: 'enve1001', code: 'ENVE1001', name: 'Introduction to Environmental Engineering', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['General'] },
+  { id: 'engp1003', code: 'ENGP1003', name: 'Professional Engagement Program 1C', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Engineering', majors: ['General'] },
+  { id: 'writ1001', code: 'WRIT1001', name: 'Writing and Rhetoric: Academic Essays', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Arts & Social Sciences', majors: ['General'] },
+  { id: 'athk1001', code: 'ATHK1001', name: 'Analytical Thinking', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Arts & Social Sciences', majors: ['General'] },
+  { id: 'rlst1005', code: 'RLST1005', name: 'Cults, Conspiracies, and Fundamentalisms', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Arts & Social Sciences', majors: ['General'] },
+  { id: 'meco1003', code: 'MECO1003', name: 'Principles of Media Writing', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Arts & Social Sciences', majors: ['General'] },
+  { id: 'laws1006', code: 'LAWS1006', name: 'Foundations of Law', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Law', majors: ['Law'] },
+  { id: 'laws1012', code: 'LAWS1012', name: 'Torts', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Law', majors: ['Law'] },
+  { id: 'laws1016', code: 'LAWS1016', name: 'Criminal Law', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Law', majors: ['Law'] },
+  { id: 'laws1021', code: 'LAWS1021', name: 'Public Law and Statutory Interpretation', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Law', majors: ['Law'] },
+  { id: 'laws1023', code: 'LAWS1023', name: 'Public International Law', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Law', majors: ['Law'] },
+  { id: 'laws2011', code: 'LAWS2011', name: 'Federal Constitutional Law', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Law', majors: ['Law'] },
+  { id: 'laws2015', code: 'LAWS2015', name: 'Equity', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Law', majors: ['Law'] },
+  { id: 'laws2016', code: 'LAWS2016', name: 'Evidence', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Law', majors: ['Law'] },
+  { id: 'baen1001', code: 'BAEN1001', name: 'Design in the Built Environment', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Architecture', majors: ['General'] },
+  { id: 'badp1001', code: 'BADP1001', name: 'Empirical Thinking and Data Analysis', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Architecture', majors: ['General'] },
+  { id: 'daae1001', code: 'DAAE1001', name: 'Living Cities', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Architecture', majors: ['General'] },
+  { id: 'awss1001', code: 'AWSS1001', name: 'Architectural Sketching and Drawing', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Architecture', majors: ['General'] },
+  { id: 'bdes2013', code: 'BDES2013', name: 'Architectural Technologies 2', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Architecture', majors: ['General'] },
+  { id: 'desn1001', code: 'DESN1001', name: 'Design Theory and Culture', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Design', majors: ['General'] },
+  { id: 'desa1004', code: 'DESA1004', name: 'Designing with Surfaces and Light', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Design', majors: ['General'] },
+  { id: 'sien1001', code: 'SIEN1001', name: 'Innovators\' Skills and Actions', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Design', majors: ['Innovation'] },
+  { id: 'musc1501', code: 'MUSC1501', name: 'Extended Fundamentals of Music', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Music', majors: ['Music'] },
+  { id: 'musc1503', code: 'MUSC1503', name: 'Fundamentals of Music 1', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Music', majors: ['Music'] },
+  { id: 'musc1504', code: 'MUSC1504', name: 'Fundamentals of Music 2', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Music', majors: ['Music'] },
+  { id: 'musc1506', code: 'MUSC1506', name: 'Classical Music: A Cultural History', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Music', majors: ['Music'] },
+  { id: 'musc1611', code: 'MUSC1611', name: 'The Studio for Songwriters 1', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Music', majors: ['Music'] },
+  { id: 'musc2695', code: 'MUSC2695', name: 'Popular Music Theory', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Music', majors: ['Music'] },
+  { id: 'olet1801', code: 'OLET1801', name: 'Music Theory and Notation Essentials', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Music', majors: ['General'] },
+  { id: 'eduf1018', code: 'EDUF1018', name: 'Education, Teachers and Teaching', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] },
+  { id: 'eduf1020', code: 'EDUF1020', name: 'Rethinking Education', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] },
+  { id: 'eduf1021', code: 'EDUF1021', name: 'Sociological Perspectives in Education', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] },
+  { id: 'eduf2006', code: 'EDUF2006', name: 'Educational Psychology', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] },
+  { id: 'eduf2007', code: 'EDUF2007', name: 'Social Perspectives on Education', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] },
+  { id: 'eduf3027', code: 'EDUF3027', name: 'International Education', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] },
+  { id: 'eduf3028', code: 'EDUF3028', name: 'Mentoring in Educational Contexts', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] },
+  { id: 'eduf3040', code: 'EDUF3040', name: 'Psychological Perspectives in Education', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] },
+  { id: 'eduf3050', code: 'EDUF3050', name: 'Education Capstone', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] },
+  { id: 'eduf4044', code: 'EDUF4044', name: 'Reading and Applying Educational Research', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] },
+  { id: 'eduf4300', code: 'EDUF4300', name: 'Faultlines in Education', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] },
+  { id: 'edse2003', code: 'EDSE2003', name: 'Literacy and Diversity', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] },
+  { id: 'edgu1003', code: 'EDGU1003', name: 'Diet and Nutrition for Health and Sport', university: 'University of Sydney', universitySlug: 'usyd', level: 'Undergraduate', faculty: 'Degree | Education', majors: ['General'] }
+];
+
+// Search function to find matching units
+export function searchUnits(query: string, limit: number = 3): Unit[] {
+  if (!query || query.trim().length === 0) {
+    return [];
+  }
+
+  const searchTerm = query.toLowerCase().trim();
+  
+  // Filter units that match the search term in code or name
+  const matches = allUnits.filter(unit => 
+    unit.code.toLowerCase().includes(searchTerm) ||
+    unit.name.toLowerCase().includes(searchTerm)
+  );
+
+  // Sort by relevance: exact code match > starts with > contains
+  const sorted = matches.sort((a, b) => {
+    const aCode = a.code.toLowerCase();
+    const bCode = b.code.toLowerCase();
+    const aName = a.name.toLowerCase();
+    const bName = b.name.toLowerCase();
+
+    // Exact match in code gets highest priority
+    if (aCode === searchTerm) return -1;
+    if (bCode === searchTerm) return 1;
+
+    // Code starts with search term
+    if (aCode.startsWith(searchTerm) && !bCode.startsWith(searchTerm)) return -1;
+    if (bCode.startsWith(searchTerm) && !aCode.startsWith(searchTerm)) return 1;
+
+    // Name starts with search term
+    if (aName.startsWith(searchTerm) && !bName.startsWith(searchTerm)) return -1;
+    if (bName.startsWith(searchTerm) && !aName.startsWith(searchTerm)) return 1;
+
+    // Alphabetical by code
+    return aCode.localeCompare(bCode);
+  });
+
+  return sorted.slice(0, limit);
+}
+
+// Search function to find matching universities
+export function searchUniversities(query: string, limit: number = 3): University[] {
+  if (!query || query.trim().length === 0) {
+    return [];
+  }
+
+  const searchTerm = query.toLowerCase().trim();
+  
+  // Filter universities that match the search term in name, location, or nicknames
+  const matches = allUniversities.filter(uni => 
+    uni.name.toLowerCase().includes(searchTerm) ||
+    uni.location.toLowerCase().includes(searchTerm) ||
+    uni.nicknames.some(nickname => nickname.toLowerCase().includes(searchTerm))
+  );
+
+  // Sort by relevance: exact nickname match > starts with > contains
+  const sorted = matches.sort((a, b) => {
+    const aName = a.name.toLowerCase();
+    const bName = b.name.toLowerCase();
+    
+    // Check for exact nickname match
+    const aExactNickname = a.nicknames.some(n => n.toLowerCase() === searchTerm);
+    const bExactNickname = b.nicknames.some(n => n.toLowerCase() === searchTerm);
+    
+    if (aExactNickname && !bExactNickname) return -1;
+    if (bExactNickname && !aExactNickname) return 1;
+    
+    // Check for nickname starts with
+    const aNicknameStarts = a.nicknames.some(n => n.toLowerCase().startsWith(searchTerm));
+    const bNicknameStarts = b.nicknames.some(n => n.toLowerCase().startsWith(searchTerm));
+    
+    if (aNicknameStarts && !bNicknameStarts) return -1;
+    if (bNicknameStarts && !aNicknameStarts) return 1;
+
+    // Name starts with search term
+    if (aName.startsWith(searchTerm) && !bName.startsWith(searchTerm)) return -1;
+    if (bName.startsWith(searchTerm) && !aName.startsWith(searchTerm)) return 1;
+
+    // Alphabetical by name
+    return aName.localeCompare(bName);
+  });
+
+  return sorted.slice(0, limit);
+}

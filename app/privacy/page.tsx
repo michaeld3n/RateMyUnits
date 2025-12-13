@@ -1,0 +1,280 @@
+'use client';
+
+import { useTheme } from '@/contexts/ThemeContext';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+
+export default function PrivacyPolicyPage() {
+  const { theme } = useTheme();
+
+  return (
+    <>
+      <Header />
+      <main className={`min-h-screen pt-28 pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+        <div className="max-w-4xl mx-auto px-6 md:px-8">
+          {/* Header */}
+          <div className="mb-12">
+            <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              Privacy Policy
+            </h1>
+            <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              Last Updated: December 12, 2025
+            </p>
+          </div>
+
+          {/* Content */}
+          <div className={`space-y-8 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+            
+            {/* Introduction */}
+            <section>
+              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                The Simple Version
+              </h2>
+              <p className="mb-4">
+                RateMyUnits is a free platform for students to anonymously review university units. <strong>We don't have user accounts</strong>, so we don't collect much personal information. Here's what we do collect and why:
+              </p>
+              <ul className="list-disc list-inside space-y-2">
+                <li><strong>Cookies</strong> - To remember your preferences (like dark mode) and measure site traffic</li>
+                <li><strong>Analytics</strong> - To understand how people use the site and make it better</li>
+                <li><strong>Ads (Future)</strong> - We'll show ads to keep the site free. No tracking across other websites.</li>
+              </ul>
+              <p className="mt-4">
+                That's basically it! Keep reading for the detailed version if you want more info.
+              </p>
+            </section>
+
+            {/* What We Collect */}
+            <section>
+              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                What We Collect
+              </h2>
+              
+              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                When You Submit a Review
+              </h3>
+              <ul className="list-disc list-inside space-y-2 mb-4">
+                <li><strong>Review Content:</strong> Your ratings, comments, and unit feedback (posted anonymously)</li>
+                <li><strong>Email (Optional):</strong> If you want a copy of your review emailed to you</li>
+                <li><strong>Verification (Sometimes):</strong> Student ID or transcript to verify you took the unit (deleted within 30 days)</li>
+              </ul>
+
+              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Automatically Collected
+              </h3>
+              <ul className="list-disc list-inside space-y-2 mb-4">
+                <li><strong>Usage Data:</strong> Which pages you visit, how long you stay (via Google Analytics)</li>
+                <li><strong>Basic Tech Info:</strong> Browser type, device type, screen size</li>
+                <li><strong>IP Address:</strong> For security and preventing spam/abuse</li>
+                <li><strong>Cookies:</strong> Small files to remember your preferences (see Cookie section below)</li>
+              </ul>
+
+              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                When You Contact Us
+              </h3>
+              <p className="mb-4">
+                If you email us at contact@ratemyunits.com, we'll have your email address and whatever you tell us in the message.
+              </p>
+            </section>
+
+            {/* How We Use It */}
+            <section>
+              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                How We Use It
+              </h2>
+              <ul className="list-disc list-inside space-y-2">
+                <li><strong>Show Reviews:</strong> Display your anonymous reviews to help other students</li>
+                <li><strong>Fight Spam:</strong> Use IP addresses to prevent fake reviews and abuse</li>
+                <li><strong>Make Site Better:</strong> Analyze usage patterns to improve features</li>
+                <li><strong>Verify Legitimacy:</strong> Check that reviewers actually took the units they're reviewing</li>
+                <li><strong>Remember Preferences:</strong> Save your theme choice (dark/light mode)</li>
+                <li><strong>Respond to You:</strong> Reply if you contact us with questions</li>
+                <li><strong>Show Ads (Future):</strong> Display relevant ads to keep the site free</li>
+              </ul>
+            </section>
+
+            {/* Who Sees Your Data */}
+            <section>
+              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Who Sees Your Data
+              </h2>
+              
+              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Public (Everyone)
+              </h3>
+              <ul className="list-disc list-inside space-y-2 mb-4">
+                <li>Your reviews and ratings (posted anonymously - no email shown)</li>
+                <li>The date you posted the review</li>
+              </ul>
+
+              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Our Service Providers
+              </h3>
+              <p className="mb-4">We use these services to run the site:</p>
+              <ul className="list-disc list-inside space-y-2 mb-4">
+                <li><strong>Supabase:</strong> Stores reviews in our database (secure, encrypted)</li>
+                <li><strong>Netlify:</strong> Hosts the website</li>
+                <li><strong>Google Analytics:</strong> Tracks page views (anonymized data)</li>
+                <li><strong>Ad Networks (Future):</strong> Will show you ads to keep the site free</li>
+              </ul>
+
+              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                When Required by Law
+              </h3>
+              <p className="mb-4">
+                We'll share data if legally required (court order, government request) or to protect the site from abuse.
+              </p>
+
+              <p className={`font-semibold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+                We do NOT sell your data to anyone. Ever.
+              </p>
+            </section>
+
+            {/* Cookies */}
+            <section className={`p-6 rounded-xl border-2 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-blue-50 border-blue-200'}`}>
+              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                🍪 Cookies (The Important Part!)
+              </h2>
+              <p className="mb-4">
+                Cookies are tiny files stored on your device. We use them for:
+              </p>
+              
+              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Essential Cookies (Required)
+              </h3>
+              <ul className="list-disc list-inside space-y-2 mb-4">
+                <li><strong>Theme Preference:</strong> Remember if you chose dark or light mode</li>
+                <li><strong>Cookie Consent:</strong> Remember your cookie choice so we don't bug you every visit</li>
+              </ul>
+
+              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Analytics Cookies (Optional)
+              </h3>
+              <ul className="list-disc list-inside space-y-2 mb-4">
+                <li><strong>Google Analytics:</strong> Tells us which pages are popular, where people get stuck, etc.</li>
+                <li>These cookies are <strong>anonymized</strong> - we can't identify you personally</li>
+              </ul>
+
+              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Advertising Cookies (Future)
+              </h3>
+              <ul className="list-disc list-inside space-y-2 mb-4">
+                <li><strong>Ad Networks:</strong> Will show relevant ads (e.g., textbooks, study apps)</li>
+                <li>Keeps the site free to use!</li>
+                <li><strong>No cross-site tracking</strong> - ads only based on what you view on RateMyUnits</li>
+              </ul>
+
+              <p className={`mt-4 p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-900' : 'bg-white'}`}>
+                <strong>Control Your Cookies:</strong> You can customize your choices via the cookie banner that appears on your first visit, or change your browser settings to block cookies. Note: Blocking essential cookies will break some site features.
+              </p>
+            </section>
+
+            {/* Data Security */}
+            <section>
+              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Security
+              </h2>
+              <p className="mb-4">
+                We take security seriously:
+              </p>
+              <ul className="list-disc list-inside space-y-2 mb-4">
+                <li>🔒 <strong>HTTPS encryption</strong> - All data sent to/from the site is encrypted</li>
+                <li>🗄️ <strong>Secure database</strong> - Reviews stored in encrypted Supabase database</li>
+                <li>🚫 <strong>Spam prevention</strong> - IP blocking to stop fake reviews</li>
+              </ul>
+              <p>
+                <strong>Reality check:</strong> No website is 100% secure. We do our best, but can't guarantee perfect security.
+              </p>
+            </section>
+
+            {/* Data Retention */}
+            <section>
+              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                How Long We Keep Data
+              </h2>
+              <ul className="list-disc list-inside space-y-2">
+                <li><strong>Reviews:</strong> Forever (they're public and help future students)</li>
+                <li><strong>Verification Files:</strong> Deleted within 30 days after we verify you</li>
+                <li><strong>Analytics:</strong> Google keeps data for 26 months, then auto-deletes</li>
+                <li><strong>IP Logs:</strong> Kept for 90 days (spam/abuse prevention)</li>
+              </ul>
+            </section>
+
+            {/* Your Rights */}
+            <section>
+              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Your Rights (GDPR/CCPA)
+              </h2>
+              <p className="mb-4">
+                Depending on where you live, you might have these rights:
+              </p>
+              <ul className="list-disc list-inside space-y-2 mb-4">
+                <li><strong>See Your Data:</strong> Ask us what data we have about you (spoiler: probably just a review or two)</li>
+                <li><strong>Delete Your Data:</strong> Ask us to delete your reviews or email address</li>
+                <li><strong>Opt Out of Cookies:</strong> Disable analytics/ad cookies via the cookie banner</li>
+              </ul>
+              <p className="mb-4">
+                Email us at <a href="mailto:contact@ratemyunits.com" className="text-blue-600 hover:text-blue-700 underline">contact@ratemyunits.com</a> to exercise these rights. We'll respond within 48 hours.
+              </p>
+              <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                Note: We don't sell your data. We're a free student resource, not a data broker.
+              </p>
+            </section>
+
+            {/* Ad Blocker Policy (Future) */}
+            <section className={`p-6 rounded-xl border-2 ${theme === 'dark' ? 'bg-amber-950/30 border-amber-800' : 'bg-amber-50 border-amber-200'}`}>
+              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                🚫 Ad Blocker Policy (Future)
+              </h2>
+              <p className="mb-4">
+                <strong>When we add ads:</strong> We'll need to ask users to disable ad blockers. Here's why:
+              </p>
+              <ul className="list-disc list-inside space-y-2 mb-4">
+                <li>Ads keep the site <strong>completely free</strong> for students</li>
+                <li>We don't have subscriptions, accounts, or paywalls</li>
+                <li>Ads only show on RateMyUnits (no tracking you across the internet)</li>
+              </ul>
+              <p className={`font-semibold ${theme === 'dark' ? 'text-amber-300' : 'text-amber-700'}`}>
+                We'll keep ads minimal and relevant (study materials, textbooks, student deals). No sketchy stuff.
+              </p>
+            </section>
+
+            {/* Changes to Policy */}
+            <section>
+              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Policy Updates
+              </h2>
+              <p>
+                We might update this policy occasionally (especially when we add ads). Check the "Last Updated" date at the top. Major changes will be announced on the homepage.
+              </p>
+            </section>
+
+            {/* Contact */}
+            <section>
+              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Questions?
+              </h2>
+              <p className="mb-4">
+                Email us about privacy stuff:
+              </p>
+              <div className={`p-6 rounded-xl ${theme === 'dark' ? 'bg-slate-900 border border-slate-800' : 'bg-white border border-gray-200'}`}>
+                <p className="mb-2"><strong>Email:</strong> <a href="mailto:contact@ratemyunits.com" className="text-blue-600 hover:text-blue-700 underline">contact@ratemyunits.com</a></p>
+                <p><strong>Response Time:</strong> Usually within 48 hours</p>
+              </div>
+            </section>
+
+            {/* Bottom Line */}
+            <section className={`p-6 rounded-xl border-2 ${theme === 'dark' ? 'bg-blue-950 border-blue-800' : 'bg-blue-50 border-blue-200'}`}>
+              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                TL;DR
+              </h3>
+              <p className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                We collect minimal data (reviews, cookies, analytics). No user accounts means we barely know who you are. We use cookies to remember preferences and will show ads later to keep the site free. We don't sell your data. Questions? Email us! 🎓
+              </p>
+            </section>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}

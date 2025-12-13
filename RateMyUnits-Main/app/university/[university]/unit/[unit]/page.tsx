@@ -1,0 +1,1059 @@
+'use client';
+
+import { useEffect, useState, useRef } from 'react';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useTheme } from '@/contexts/ThemeContext';
+import { useBackground } from '@/contexts/BackgroundContext';
+import { getUnitBySlugSync } from '@/lib/units-data';
+import { getReviewStats, getRecentReviews, ReviewStats } from '@/lib/supabase';
+
+interface Review {
+  id: string;
+  overall_rating: number;
+  instructional_clarity: number;
+  workload: number;
+  difficulty: number;
+  assessment_fairness: number;
+  content_clarity: number;
+  support_access: number;
+  value_for_effort: number;
+  enjoyment: number;
+  stress: number;
+  career_relevance: number;
+  learning_value: number;
+  satisfaction: number;
+  review_text: string;
+  study_tips: string | null;
+  semester: string;
+  year: number;
+  display_name: string;
+  created_at: string;
+  like_count: number;
+  dislike_count: number;
+}
+
+const universities: Record<string, { name: string; logo: string }> = {
+  usyd: {
+    name: 'University of Sydney',
+    logo: 'https://www.caigeproject.org.au/wp-content/uploads/2016/08/USYD-Facebook-square-red-logo.jpg'
+  },
+  uoa: {
+    name: 'University of Auckland',
+    logo: 'https://yt3.googleusercontent.com/RbbFtqxq1ZuxSTLipvnFYpI8eGclhRenzmj-KFJ9-c2_2gSZ9YTzHRkzgIu1aQw3PsCswppA=s900-c-k-c0x00ffffff-no-rj'
+  },
+  unsw: {
+    name: 'University of New South Wales',
+    logo: 'https://yt3.googleusercontent.com/X-KOdLUueDG3TjTYG04ZBEHPSrZqJ13tz6arnGPPhDbAaSXiAEFBdv2xfsedPV7fCFN0zHkG=s900-c-k-c0x00ffffff-no-rj'
+  }
+};
+
+// Star Rating Component with partial stars
+function StarRating({ rating, theme, showValue = true }: { rating: number; theme: string; showValue?: boolean }) {
+  const fullStars = Math.floor(rating);
+  const partialStar = rating - fullStars;
+  const emptyStars = 5 - Math.ceil(rating);
+
+  return (
+    <div className="flex items-center gap-2">
+      {/* Stars */}
+      <div className="flex gap-0.5">
+        {/* Full stars */}
+        {[...Array(fullStars)].map((_, i) => (
+          <span key={`full-${i}`} className="text-yellow-500 text-2xl leading-none">★</span>
+        ))}
+        
+        {/* Partial star */}
+        {partialStar > 0 && (
+          <span className="relative text-2xl leading-none">
+            <span className={theme === 'dark' ? 'text-gray-600' : 'text-gray-300'}>★</span>
+            <span 
+              className="absolute top-0 left-0 overflow-hidden text-yellow-500"
+              style={{ width: `${partialStar * 100}%` }}
+            >
+              ★
+            </span>
+          </span>
+        )}
+        
+        {/* Empty stars */}
+        {[...Array(emptyStars)].map((_, i) => (
+          <span 
+            key={`empty-${i}`} 
+            className={`text-2xl leading-none ${theme === 'dark' ? 'text-gray-600' : 'text-gray-300'}`}
+          >
+            ★
+          </span>
+        ))}
+      </div>
+      
+      {/* Numerical value */}
+      {showValue && (
+        <span className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+          {rating.toFixed(1)}/5
+        </span>
+      )}
+    </div>
+  );
+}
+
+// Review Card Component with Like/Dislike functionality
+function ReviewCard({ review, theme }: { review: Review; theme: string }) {
+  const reviewId = review.id; // Store review ID to ensure closure captures correct value
+  console.log(`[ReviewCard] Rendering for review ID: ${reviewId}`);
+  
+  const [likeCount, setLikeCount] = useState(review.like_count || 0);
+  const [dislikeCount, setDislikeCount] = useState(review.dislike_count || 0);
+  const [userVote, setUserVote] = useState<'like' | 'dislike' | null>(null);
+  const [canDeselect, setCanDeselect] = useState(false);
+
+  // Track pending vote to send when user leaves page
+  const pendingVoteRef = useRef<{reviewId: string, voteType: 'like' | 'dislike'} | null>(null);
+  const deselectTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Submit pending vote when component unmounts or page unloads
+  useEffect(() => {
+    const submitPendingVote = () => {
+      if (pendingVoteRef.current) {
+        const { reviewId: voteReviewId, voteType } = pendingVoteRef.current;
+        console.log(`[ReviewCard ${reviewId}] Submitting pending ${voteType} vote for review ${voteReviewId} on page leave`);
+        
+        // Use sendBeacon for reliable submission when leaving page
+        const data = JSON.stringify({ reviewId: voteReviewId, voteType });
+        navigator.sendBeacon('/api/reviews/vote', data);
+      }
+    };
+
+    // Listen for page unload
+    window.addEventListener('beforeunload', submitPendingVote);
+    
+    // Cleanup on unmount
+    return () => {
+      window.removeEventListener('beforeunload', submitPendingVote);
+      submitPendingVote(); // Also submit when component unmounts
+      
+      // Clear timer if exists
+      if (deselectTimerRef.current) {
+        clearTimeout(deselectTimerRef.current);
+      }
+    };
+  }, [reviewId]);
+
+  const handleVote = (voteType: 'like' | 'dislike') => {
+    console.log(`[ReviewCard ${reviewId}] Vote clicked: ${voteType}`);
+    
+    // If clicking same button, toggle it off (deselect)
+    if (userVote === voteType) {
+      console.log(`[ReviewCard ${reviewId}] Deselecting ${voteType}`);
+      
+      // Decrease count
+      if (voteType === 'like') {
+        setLikeCount(prev => Math.max(review.like_count || 0, prev - 1));
+      } else {
+        setDislikeCount(prev => Math.max(review.dislike_count || 0, prev - 1));
+      }
+
+      // Clear vote
+      setUserVote(null);
+      setCanDeselect(false);
+      pendingVoteRef.current = null;
+      
+      // Clear timer
+      if (deselectTimerRef.current) {
+        clearTimeout(deselectTimerRef.current);
+        deselectTimerRef.current = null;
+      }
+      
+      return;
+    }
+    
+    // If clicking opposite button, switch vote
+    if (userVote && userVote !== voteType) {
+      console.log(`[ReviewCard ${reviewId}] Switching from ${userVote} to ${voteType}`);
+      
+      // Decrease old count
+      if (userVote === 'like') {
+        setLikeCount(prev => Math.max(review.like_count || 0, prev - 1));
+      } else {
+        setDislikeCount(prev => Math.max(review.dislike_count || 0, prev - 1));
+      }
+      
+      // Increase new count
+      if (voteType === 'like') {
+        setLikeCount(prev => prev + 1);
+      } else {
+        setDislikeCount(prev => prev + 1);
+      }
+      
+      // Update vote
+      setUserVote(voteType);
+      setCanDeselect(false);
+      pendingVoteRef.current = { reviewId, voteType };
+      
+      // Clear old timer and start new one
+      if (deselectTimerRef.current) {
+        clearTimeout(deselectTimerRef.current);
+      }
+      
+      deselectTimerRef.current = setTimeout(() => {
+        console.log(`[ReviewCard ${reviewId}] Deselection enabled after 3 seconds`);
+        setCanDeselect(true);
+      }, 3000);
+      
+      return;
+    }
+    
+    // New vote
+    console.log(`[ReviewCard ${reviewId}] Processing ${voteType} vote`);
+
+    // Update UI immediately
+    if (voteType === 'like') {
+      setLikeCount(prev => prev + 1);
+    } else {
+      setDislikeCount(prev => prev + 1);
+    }
+
+    // Mark as voted
+    setUserVote(voteType);
+
+    // Store pending vote with THIS specific review ID
+    pendingVoteRef.current = { reviewId, voteType };
+    console.log(`[ReviewCard ${reviewId}] Stored pending vote:`, pendingVoteRef.current);
+
+    // Enable deselection after 3 seconds
+    deselectTimerRef.current = setTimeout(() => {
+      console.log(`[ReviewCard ${reviewId}] Deselection enabled after 3 seconds`);
+      setCanDeselect(true);
+    }, 3000);
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const day = date.getDate();
+    const month = date.getMonth() + 1;
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  };
+
+  const getRatingColor = (rating: number) => {
+    // Smooth red to green spectrum based on rating (0-10 scale)
+    // 0 = red (255, 0, 0), 5 = yellow (255, 255, 0), 10 = green (0, 255, 0)
+    const normalized = Math.max(0, Math.min(10, rating)) / 10; // Normalize to 0-1
+    
+    let r, g;
+    if (normalized <= 0.5) {
+      // Red to yellow (0-5 rating)
+      r = 255;
+      g = Math.round(normalized * 2 * 255);
+    } else {
+      // Yellow to green (5-10 rating)
+      r = Math.round((1 - (normalized - 0.5) * 2) * 255);
+      g = 255;
+    }
+    
+    return `rgb(${r}, ${g}, 0)`;
+  };
+
+  return (
+    <div
+      className={`border ${
+        theme === 'dark' ? 'border-slate-700 bg-slate-800' : 'border-gray-200 bg-white'
+      } rounded-lg p-4`}
+    >
+      {/* Compact Header */}
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <span className="text-lg" style={{ color: getRatingColor(review.overall_rating) }}>★</span>
+          <span className="text-lg font-bold" style={{ color: getRatingColor(review.overall_rating) }}>
+            {review.overall_rating.toFixed(1)}
+          </span>
+          <span className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+            {review.display_name}
+          </span>
+          <span className={`text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
+            {formatDate(review.created_at)}
+          </span>
+        </div>
+        <span className={`text-xs px-2 py-1 rounded ${
+          theme === 'dark' ? 'bg-slate-700 text-gray-400' : 'bg-gray-100 text-gray-600'
+        }`}>
+          Unit taken {review.semester} {review.year}
+        </span>
+      </div>
+
+      {/* Review Content */}
+      <div className="mb-3">
+        <p className={`text-sm leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          {review.review_text}
+        </p>
+      </div>
+
+      {/* Study Tips (if provided) */}
+      {review.study_tips && (
+        <div className={`mb-3 p-3 rounded-lg ${
+          theme === 'dark' ? 'bg-slate-700/50' : 'bg-blue-50'
+        }`}>
+          <div className={`text-xs font-semibold mb-1 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-700'}`}>
+            💡 Study Tips
+          </div>
+          <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+            {review.study_tips}
+          </p>
+        </div>
+      )}
+
+      {/* Component Ratings - 2 Rows Grid */}
+      <div className="mb-3">
+        <p className={`text-[10px] font-semibold mb-1.5 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
+          COMPONENT RATINGS
+        </p>
+        <div className="grid grid-cols-6 gap-x-2 gap-y-1">
+          {/* Row 1: Academic Components */}
+          {review.instructional_clarity > 0 && (
+            <span className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              📚 Instruction: <span className="font-semibold">{review.instructional_clarity.toFixed(1)}</span>
+            </span>
+          )}
+          {review.difficulty > 0 && (
+            <span className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              🎯 Difficulty: <span className="font-semibold">{review.difficulty.toFixed(1)}</span>
+            </span>
+          )}
+          {review.workload > 0 && (
+            <span className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              ⏱️ Workload: <span className="font-semibold">{review.workload.toFixed(1)}</span>
+            </span>
+          )}
+          {review.assessment_fairness > 0 && (
+            <span className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              ✅ Assessment: <span className="font-semibold">{review.assessment_fairness.toFixed(1)}</span>
+            </span>
+          )}
+          {review.content_clarity > 0 && (
+            <span className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              📖 Content: <span className="font-semibold">{review.content_clarity.toFixed(1)}</span>
+            </span>
+          )}
+          {review.support_access > 0 && (
+            <span className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              🆘 Support: <span className="font-semibold">{review.support_access.toFixed(1)}</span>
+            </span>
+          )}
+          
+          {/* Row 2: Experience Components */}
+          {review.enjoyment > 0 && (
+            <span className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              😊 Enjoyment: <span className="font-semibold">{review.enjoyment.toFixed(1)}</span>
+            </span>
+          )}
+          {review.stress > 0 && (
+            <span className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              😰 Stress: <span className="font-semibold">{review.stress.toFixed(1)}</span>
+            </span>
+          )}
+          {review.value_for_effort > 0 && (
+            <span className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              💪 Value: <span className="font-semibold">{review.value_for_effort.toFixed(1)}</span>
+            </span>
+          )}
+          {review.career_relevance > 0 && (
+            <span className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              💼 Career: <span className="font-semibold">{review.career_relevance.toFixed(1)}</span>
+            </span>
+          )}
+          {review.learning_value > 0 && (
+            <span className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              🎓 Learning: <span className="font-semibold">{review.learning_value.toFixed(1)}</span>
+            </span>
+          )}
+          {review.satisfaction > 0 && (
+            <span className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              ⭐ Satisfaction: <span className="font-semibold">{review.satisfaction.toFixed(1)}</span>
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Like/Dislike Buttons */}
+      <div className={`flex items-center gap-3 pt-3 border-t ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
+        <button
+          onClick={() => handleVote('like')}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs transition-all ${
+            userVote === 'like'
+              ? 'bg-green-600 text-white cursor-pointer'
+              : theme === 'dark'
+              ? 'bg-slate-700 text-gray-300 hover:bg-slate-600 cursor-pointer'
+              : 'bg-gray-200 text-gray-700 hover:bg-gray-300 cursor-pointer'
+          }`}
+        >
+          <span>👍</span>
+          <span className="font-medium">{likeCount}</span>
+          <span>Helpful</span>
+        </button>
+        
+        <button
+          onClick={() => handleVote('dislike')}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs transition-all ${
+            userVote === 'dislike'
+              ? 'bg-red-600 text-white cursor-pointer'
+              : theme === 'dark'
+              ? 'bg-slate-700 text-gray-300 hover:bg-slate-600 cursor-pointer'
+              : 'bg-gray-200 text-gray-700 hover:bg-gray-300 cursor-pointer'
+          }`}
+        >
+          <span>👎</span>
+          <span className="font-medium">{dislikeCount}</span>
+          <span>Not Helpful</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function UnitPage() {
+  const params = useParams();
+  const { theme } = useTheme();
+  const { currentImageIndex, backgroundImages, backgroundEnabled } = useBackground();
+  const universitySlug = params.university as string;
+  const unitSlug = params.unit as string;
+  
+  // Get unit data from lib/units-data.ts
+  const unit = getUnitBySlugSync(universitySlug, unitSlug);
+  const university = universities[universitySlug];
+
+  // State for Supabase data
+  const [reviewStats, setReviewStats] = useState<ReviewStats | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [loading, setLoading] = useState(true);
+  
+  // Filtering and pagination state (default to 'likes' - Most Helpful)
+  const [sortBy, setSortBy] = useState<'likes' | 'recent' | 'controversial' | 'rating' | 'semester'>('likes');
+  const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
+  const [displayCount, setDisplayCount] = useState(5);
+  const [filterExpanded, setFilterExpanded] = useState(false);
+
+  // Fetch review statistics from Supabase
+  useEffect(() => {
+    async function fetchReviewData() {
+      if (!unit) return;
+      
+      console.log('🔍 Fetching reviews for unit:', unit.code);
+      setLoading(true);
+      try {
+        const [stats, recentReviews] = await Promise.all([
+          getReviewStats(unit.code),
+          getRecentReviews(unit.code, 10)
+        ]);
+        
+        console.log('📊 Review stats:', stats);
+        console.log('📝 Reviews fetched:', recentReviews);
+        
+        setReviewStats(stats);
+        setReviews(recentReviews as Review[]);
+      } catch (error) {
+        console.error('❌ Error fetching review data:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchReviewData();
+  }, [unit]);
+
+  // Default to 0 for all ratings if no data from Supabase
+  const totalReviews = reviewStats?.totalReviews || 0;
+  const averageRating = reviewStats?.averageRating || 0;
+  const dims = reviewStats?.dimensionAverages || {
+    instructional_clarity: 0,
+    workload: 0,
+    difficulty: 0,
+    assessment_fairness: 0,
+    content_clarity: 0,
+    support_access: 0,
+    value_for_effort: 0,
+    enjoyment: 0,
+    stress: 0,
+    career_relevance: 0,
+    learning_value: 0,
+    satisfaction: 0,
+  };
+
+  if (!unit) {
+    return (
+      <div className={`min-h-screen relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+        {/* Background for not found page */}
+        {backgroundEnabled && (
+          <>
+            <div className="fixed inset-0 z-0">
+              {backgroundImages.map((imageUrl, index) => (
+                <div
+                  key={index}
+                  className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
+                    index === currentImageIndex ? 'opacity-100' : 'opacity-0'
+                  }`}
+                  style={{
+                    backgroundImage: `url(${imageUrl})`,
+                    filter: 'blur(2px)',
+                    transform: 'scale(1.1)'
+                  }}
+                />
+              ))}
+            </div>
+            <div className={`fixed inset-0 z-[1] pointer-events-none ${
+              theme === 'dark' ? 'bg-slate-950/70' : 'bg-white/70'
+            }`} />
+          </>
+        )}
+        
+        <div className="relative z-10">
+          <Header />
+          <main className="pt-28 pb-16">
+            <div className="max-w-7xl mx-auto px-6 text-center">
+              <h1 className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Unit Not Found</h1>
+              <Link href={`/university/${universitySlug}`} className="text-blue-600 hover:text-blue-700 mt-4 inline-block">
+                ← Back to University
+              </Link>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`min-h-screen relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+      {/* Full Page Cycling Background - Fixed position, stays constant while scrolling */}
+      {backgroundEnabled && (
+        <>
+          <div className="fixed inset-0 z-0">
+            {backgroundImages.map((imageUrl, index) => (
+              <div
+                key={index}
+                className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
+                  index === currentImageIndex ? 'opacity-100' : 'opacity-0'
+                }`}
+                style={{
+                  backgroundImage: `url(${imageUrl})`,
+                  filter: 'blur(2px)',
+                  transform: 'scale(1.1)'
+                }}
+              />
+            ))}
+          </div>
+          {/* Overlay */}
+          <div className={`fixed inset-0 z-[1] pointer-events-none ${
+            theme === 'dark' ? 'bg-slate-950/70' : 'bg-white/70'
+          }`} />
+        </>
+      )}
+
+      {/* Content */}
+      <div className="relative z-10">
+        <Header />
+      <main className="pt-28 pb-16">
+        <div className="max-w-7xl mx-auto px-6">
+          {/* Breadcrumb */}
+          <div className="mb-8 flex items-center gap-2 text-sm">
+            <Link href="/universities" className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+              Universities
+            </Link>
+            <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
+            <Link href={`/university/${universitySlug}`} className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+              {university.name}
+            </Link>
+            <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
+            <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}>{unit.code}</span>
+          </div>
+
+          {/* Unit Header */}
+          <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-3xl shadow-2xl p-8 mb-6`}>
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex-1">
+                <div className="flex items-center gap-3 mb-2">
+                  <h1 className={`text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    {unit.code}
+                  </h1>
+                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                    theme === 'dark' ? 'bg-blue-900 text-blue-200' : 'bg-blue-100 text-blue-800'
+                  }`}>
+                    {unit.faculty}
+                  </span>
+                </div>
+                <h2 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
+                  {unit.name}
+                </h2>
+              </div>
+              <Link href={`/university/${universitySlug}`}>
+                <img 
+                  src={university.logo} 
+                  alt={university.name}
+                  className="w-20 h-20 object-cover rounded-lg ml-4 cursor-pointer hover:opacity-80 transition-opacity"
+                />
+              </Link>
+            </div>
+
+            <div className={`grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-xl mb-4 ${
+              theme === 'dark' ? 'bg-slate-800' : 'bg-gray-50'
+            }`}>
+              <div>
+                <p className={`text-xs font-semibold mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  University
+                </p>
+                <Link 
+                  href={`/university/${universitySlug}`}
+                  className={`text-lg font-bold ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'} transition-colors cursor-pointer block underline decoration-2 underline-offset-2`}
+                >
+                  {university.name}
+                </Link>
+              </div>
+              <div>
+                <p className={`text-xs font-semibold mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  Major{unit.majors && unit.majors.length > 1 ? 's' : ''}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {unit.majors && unit.majors.length > 0 ? (
+                    unit.majors.map((major, index) => (
+                      <span 
+                        key={index}
+                        className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                          theme === 'dark' ? 'bg-teal-900 text-teal-200' : 'bg-teal-100 text-teal-800'
+                        }`}
+                      >
+                        {major}
+                      </span>
+                    ))
+                  ) : (
+                    <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                      Not specified
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div>
+                <p className={`text-xs font-semibold mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  Degree
+                </p>
+                <Link 
+                  href={`/university/${universitySlug}/degree/${unit.faculty.toLowerCase().replace(/ & /g, '-').replace(/ /g, '-')}`}
+                  className={`text-lg font-bold ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'} transition-colors cursor-pointer block underline decoration-2 underline-offset-2`}
+                >
+                  {unit.faculty}
+                </Link>
+              </div>
+            </div>
+
+            {/* Overall Rating - Large Display */}
+            <div className={`p-6 rounded-xl ${
+              theme === 'dark' ? 'bg-slate-800' : 'bg-gray-50'
+            }`}>
+              <p className={`text-xl font-bold mb-4 text-center ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                Overall Rating
+              </p>
+              {totalReviews > 0 ? (
+                <div className="flex items-center gap-6 justify-center">
+                  {/* Left Side - Review Count */}
+                  <div className="text-center">
+                    <p className={`text-6xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      {totalReviews}
+                    </p>
+                    <p className={`text-base mt-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                      {totalReviews === 1 ? 'review' : 'reviews'}
+                    </p>
+                  </div>
+
+                  {/* Vertical Divider */}
+                  <div className={`w-px h-32 ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`}></div>
+
+                  {/* Right Side - 10 Stars with Precise Fill */}
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((star) => {
+                        const ratingOutOf10 = averageRating * 2; // Convert 5.0 scale to 10.0 scale
+                        const fillPercentage = Math.max(0, Math.min(100, (ratingOutOf10 - (star - 1)) * 100));
+                        
+                        // Calculate gradient color for this rating
+                        const getRatingColor = (rating: number) => {
+                          const normalized = Math.max(0, Math.min(10, rating)) / 10;
+                          let r, g;
+                          if (normalized <= 0.5) {
+                            r = 255;
+                            g = Math.round(normalized * 2 * 255);
+                          } else {
+                            r = Math.round((1 - (normalized - 0.5) * 2) * 255);
+                            g = 255;
+                          }
+                          return `rgb(${r}, ${g}, 0)`;
+                        };
+                        
+                        return (
+                          <div key={star} className="relative w-8 h-8">
+                            {/* Background star (gray) */}
+                            <span className={`absolute inset-0 text-3xl leading-none ${theme === 'dark' ? 'text-gray-600' : 'text-gray-300'}`}>
+                              ★
+                            </span>
+                            {/* Foreground star (gradient color) with clip */}
+                            <span 
+                              className="absolute inset-0 text-3xl leading-none overflow-hidden"
+                              style={{ 
+                                clipPath: `inset(0 ${100 - fillPercentage}% 0 0)`,
+                                color: getRatingColor(ratingOutOf10)
+                              }}
+                            >
+                              ★
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <span className={`text-4xl font-bold ${theme === 'dark' ? 'text-yellow-500' : 'text-yellow-600'}`}>
+                      {(averageRating * 2).toFixed(1)} / 10.0
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-6 justify-center">
+                  {/* Left Side - Review Count */}
+                  <div className="text-center">
+                    <p className={`text-6xl font-bold ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`}>
+                      0
+                    </p>
+                    <p className={`text-base mt-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                      reviews
+                    </p>
+                  </div>
+
+                  {/* Vertical Divider */}
+                  <div className={`w-px h-32 ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`}></div>
+
+                  {/* Right Side - 10 Stars (Empty) */}
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((star) => (
+                        <span
+                          key={star}
+                          className={`text-3xl ${theme === 'dark' ? 'text-gray-600' : 'text-gray-300'}`}
+                        >
+                          ★
+                        </span>
+                      ))}
+                    </div>
+                    <p className={`text-base italic ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                      No reviews yet
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Component Ratings */}
+            <div className="mt-6">
+              <h3 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
+                Component Ratings
+              </h3>
+              <p className={`text-xs mb-4 italic ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                Note: Higher ratings indicate more favorable outcomes across all dimensions
+              </p>
+
+              {/* Academics Section */}
+              <div className={`p-4 rounded-xl mb-4 ${
+                theme === 'dark' ? 'bg-slate-800' : 'bg-gray-50'
+              }`}>
+                <h4 className={`text-xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  Academics
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {[
+                    { label: 'Instructional Quality', description: 'How effective was the teaching and instruction?', value: dims.instructional_clarity },
+                    { label: 'Manageable Difficulty', description: 'How manageable was the difficulty level?', value: dims.difficulty },
+                    { label: 'Reasonable Workload', description: 'How reasonable was the workload?', value: dims.workload },
+                    { label: 'Assessment Fairness', description: 'How fair and transparent was the assessment?', value: dims.assessment_fairness },
+                    { label: 'Course Organization', description: 'How well-organized was the course structure?', value: dims.content_clarity },
+                    { label: 'Support Availability', description: 'How available was support when needed?', value: dims.support_access }
+                  ].map((rating, index) => (
+                    <div key={index} className="flex items-center justify-between gap-3">
+                      <div className="flex-1 min-w-0">
+                        <div className={`text-base font-bold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                          {rating.label}
+                        </div>
+                        <div className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                          {rating.description}
+                        </div>
+                      </div>
+                      <div className="flex-shrink-0">
+                        {totalReviews > 0 ? (
+                          <StarRating rating={rating.value} theme={theme} />
+                        ) : (
+                          <StarRating rating={0} theme={theme} />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Student Experience Section */}
+              <div className={`p-4 rounded-xl ${
+                theme === 'dark' ? 'bg-slate-800' : 'bg-gray-50'
+              }`}>
+                <h4 className={`text-xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  Student Experience
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {[
+                    { label: 'Enjoyment', description: 'How enjoyable was this unit?', value: dims.enjoyment },
+                    { label: 'Low Stress Levels', description: 'How manageable were the stress levels?', value: dims.stress },
+                    { label: 'Value for Effort', description: 'How worthwhile was the effort invested?', value: dims.value_for_effort },
+                    { label: 'Career Relevance', description: 'How relevant is this to your career?', value: dims.career_relevance },
+                    { label: 'Learning Value', description: 'How much did you learn?', value: dims.learning_value },
+                    { label: 'Satisfaction of Student Experience', description: 'How satisfied were you with the overall experience?', value: dims.satisfaction }
+                  ].map((rating, index) => (
+                    <div key={index} className="flex items-center justify-between gap-3">
+                      <div className="flex-1 min-w-0">
+                        <div className={`text-base font-bold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                          {rating.label}
+                        </div>
+                        <div className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                          {rating.description}
+                        </div>
+                      </div>
+                      <div className="flex-shrink-0">
+                        {totalReviews > 0 ? (
+                          <StarRating rating={rating.value} theme={theme} />
+                        ) : (
+                          <StarRating rating={0} theme={theme} />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          {/* Reviews Section */}
+          <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-3xl shadow-xl p-10`}>
+            <div className="flex items-center justify-between mb-8">
+              <h2 className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Student Reviews
+              </h2>
+              <Link
+                href={`/university/${universitySlug}/unit/${unitSlug}/review`}
+                className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-lg hover:shadow-xl"
+              >
+                Write a Review
+              </Link>
+            </div>
+
+            {reviews.length === 0 ? (
+              <div className="text-center py-12">
+                <p className={`text-xl mb-4 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                  No reviews yet for this unit.
+                </p>
+                <p className={`text-lg ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                  Be the first to share your experience!
+                </p>
+              </div>
+            ) : (
+              <>
+                {/* Filter Section - Compact Dropdown */}
+                <div className="mb-6 relative inline-block">
+                  {/* Filter Toggle Button */}
+                  <button
+                    onClick={() => setFilterExpanded(!filterExpanded)}
+                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
+                      theme === 'dark'
+                        ? 'bg-slate-700 text-white hover:bg-slate-600'
+                        : 'bg-gray-200 text-gray-900 hover:bg-gray-300'
+                    }`}
+                  >
+                    <span>Filter</span>
+                    <span className="text-xs">▼</span>
+                  </button>
+
+                  {/* Dropdown Overlay */}
+                  {filterExpanded && (
+                    <>
+                      {/* Backdrop */}
+                      <div 
+                        className="fixed inset-0 z-40"
+                        onClick={() => setFilterExpanded(false)}
+                      />
+                      
+                      {/* Dropdown Menu */}
+                      <div className={`absolute left-0 top-full mt-2 w-64 rounded-lg shadow-xl z-50 ${
+                        theme === 'dark' ? 'bg-slate-800 border border-slate-700' : 'bg-white border border-gray-200'
+                      }`}>
+                        <div className="p-3 space-y-3">
+                          {/* Sort By Options */}
+                          <div>
+                            <p className={`text-[10px] font-semibold mb-1.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                              SORT BY
+                            </p>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              <button
+                                onClick={() => setSortBy('likes')}
+                                className={`px-2 py-1.5 rounded text-xs transition-all cursor-pointer ${
+                                  sortBy === 'likes'
+                                    ? 'bg-blue-600 text-white'
+                                    : theme === 'dark'
+                                    ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                              >
+                                👍 Helpful
+                              </button>
+                              <button
+                                onClick={() => setSortBy('controversial')}
+                                className={`px-2 py-1.5 rounded text-xs transition-all cursor-pointer ${
+                                  sortBy === 'controversial'
+                                    ? 'bg-blue-600 text-white'
+                                    : theme === 'dark'
+                                    ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                              >
+                                🔥 Controversial
+                              </button>
+                              <button
+                                onClick={() => setSortBy('recent')}
+                                className={`px-2 py-1.5 rounded text-xs transition-all cursor-pointer ${
+                                  sortBy === 'recent'
+                                    ? 'bg-blue-600 text-white'
+                                    : theme === 'dark'
+                                    ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                              >
+                                ✨ New
+                              </button>
+                              <button
+                                onClick={() => setSortBy('rating')}
+                                className={`px-2 py-1.5 rounded text-xs transition-all cursor-pointer ${
+                                  sortBy === 'rating'
+                                    ? 'bg-blue-600 text-white'
+                                    : theme === 'dark'
+                                    ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                              >
+                                ⭐ Rating
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Sort Order */}
+                          <div>
+                            <p className={`text-[10px] font-semibold mb-1.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                              ORDER
+                            </p>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              <button
+                                onClick={() => setSortOrder('asc')}
+                                className={`px-2 py-1.5 rounded text-xs transition-all cursor-pointer ${
+                                  sortOrder === 'asc'
+                                    ? 'bg-blue-600 text-white'
+                                    : theme === 'dark'
+                                    ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                              >
+                                ↑ Ascending
+                              </button>
+                              <button
+                                onClick={() => setSortOrder('desc')}
+                                className={`px-2 py-1.5 rounded text-xs transition-all cursor-pointer ${
+                                  sortOrder === 'desc'
+                                    ? 'bg-blue-600 text-white'
+                                    : theme === 'dark'
+                                    ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                              >
+                                ↓ Descending
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Sorted and Paginated Reviews */}
+                <div className="space-y-4">
+                  {(() => {
+                    // Sort reviews based on selected filter
+                    let sortedReviews = [...reviews];
+                    
+                    if (sortBy === 'likes') {
+                      sortedReviews.sort((a, b) => {
+                        const likeDiff = b.like_count - a.like_count;
+                        if (likeDiff !== 0) return sortOrder === 'desc' ? likeDiff : -likeDiff;
+                        // If same likes, sort by date
+                        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+                      });
+                    } else if (sortBy === 'recent') {
+                      sortedReviews.sort((a, b) => {
+                        const dateDiff = new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+                        return sortOrder === 'desc' ? dateDiff : -dateDiff;
+                      });
+                    } else if (sortBy === 'controversial') {
+                      sortedReviews.sort((a, b) => {
+                        const diff = b.dislike_count - a.dislike_count;
+                        return sortOrder === 'desc' ? diff : -diff;
+                      });
+                    } else if (sortBy === 'rating') {
+                      sortedReviews.sort((a, b) => {
+                        const diff = b.overall_rating - a.overall_rating;
+                        return sortOrder === 'desc' ? diff : -diff;
+                      });
+                    } else if (sortBy === 'semester') {
+                      sortedReviews.sort((a, b) => {
+                        // Sort by year first, then semester
+                        const yearDiff = b.year - a.year;
+                        if (yearDiff !== 0) return sortOrder === 'desc' ? yearDiff : -yearDiff;
+                        
+                        // Semester order: S1 < S2 < Summer
+                        const semesterOrder: Record<string, number> = { 'S1': 1, 'S2': 2, 'Summer': 3 };
+                        const semDiff = (semesterOrder[b.semester] || 0) - (semesterOrder[a.semester] || 0);
+                        return sortOrder === 'desc' ? semDiff : -semDiff;
+                      });
+                    }
+                    
+                    // Show only displayCount reviews
+                    const visibleReviews = sortedReviews.slice(0, displayCount);
+                    
+                    return visibleReviews.map((review) => (
+                      <ReviewCard key={review.id} review={review} theme={theme} />
+                    ));
+                  })()}
+                </div>
+
+                {/* Load More Button */}
+                {displayCount < reviews.length && (
+                  <div className="text-center mt-6">
+                    <button
+                      onClick={() => setDisplayCount(prev => prev + 5)}
+                      className={`px-6 py-3 rounded-lg font-medium transition-all ${
+                        theme === 'dark'
+                          ? 'bg-slate-700 text-white hover:bg-slate-600'
+                          : 'bg-gray-200 text-gray-900 hover:bg-gray-300'
+                      }`}
+                    >
+                      Load 5 More Reviews ({reviews.length - displayCount} remaining)
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </main>
+      <Footer />
+      </div>
+    </div>
+  );
+}

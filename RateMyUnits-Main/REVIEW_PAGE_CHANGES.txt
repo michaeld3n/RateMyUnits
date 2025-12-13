@@ -1,0 +1,83 @@
+╔═══════════════════════════════════════════════════════════════╗
+║           REVIEW PAGE - EMAIL VERIFICATION REMOVED            ║
+╚═══════════════════════════════════════════════════════════════╝
+
+BEFORE (3 Options):
+┌───────────────────────────────────────────────────────────────┐
+│ ┌─────────────┐  ┌─────────────┐  ┌─────────────┐          │
+│ │ ✉️           │  │ 📸           │  │ ⚠️           │          │
+│ │ 1 — Uni     │  │ 2 — Evidence│  │ 3 — Skip    │          │
+│ │ email       │  │ upload      │  │ Verification│          │
+│ │[recommended]│  │             │  │             │          │
+│ └─────────────┘  └─────────────┘  └─────────────┘          │
+└───────────────────────────────────────────────────────────────┘
+
+                           ↓ CHANGED TO ↓
+
+AFTER (2 Options):
+┌───────────────────────────────────────────────────────────────┐
+│ ┌──────────────────────┐  ┌──────────────────────┐          │
+│ │ 📸                    │  │ ⚠️                    │          │
+│ │ 1 — Evidence upload  │  │ 2 — Skip             │          │
+│ │ [recommended]        │  │ Verification         │          │
+│ │                      │  │                      │          │
+│ └──────────────────────┘  └──────────────────────┘          │
+└───────────────────────────────────────────────────────────────┘
+
+╔═══════════════════════════════════════════════════════════════╗
+║                      WHAT WAS REMOVED                         ║
+╚═══════════════════════════════════════════════════════════════╝
+
+❌ University Email button
+❌ Email input field
+❌ "Send Link" button
+❌ Verification code input
+❌ "Verify" button
+❌ Email verified checkmark
+❌ All email-related state & logic
+
+╔═══════════════════════════════════════════════════════════════╗
+║                       WHAT REMAINS                            ║
+╚═══════════════════════════════════════════════════════════════╝
+
+✅ Evidence Upload (Photo)
+   ├─ File upload input
+   ├─ Accepts: JPG, PNG, PDF
+   ├─ Max size: 5MB
+   ├─ Auto-delete: 7 days
+   └─ Sets: is_verified = true
+
+✅ Skip Verification
+   ├─ No upload required
+   ├─ Orange warning shown
+   ├─ Stricter moderation note
+   └─ Sets: is_verified = false
+
+╔═══════════════════════════════════════════════════════════════╗
+║                         BENEFITS                              ║
+╚═══════════════════════════════════════════════════════════════╝
+
+🎯 Simpler UI (2 options vs 3)
+🎯 No email service needed (save $)
+🎯 Faster user flow
+🎯 Less code to maintain
+🎯 Clearer choices
+🎯 No SMTP/API setup required
+
+╔═══════════════════════════════════════════════════════════════╗
+║                        FILES CHANGED                          ║
+╚═══════════════════════════════════════════════════════════════╝
+
+📝 app/university/[slug]/unit/[unitId]/review/page.tsx
+   ├─ Removed email verification button
+   ├─ Removed email input section
+   ├─ Updated grid: 3-col → 2-col
+   ├─ Renumbered: Photo is now #1
+   └─ ✅ No TypeScript errors
+
+═══════════════════════════════════════════════════════════════════
+                  STATUS: ✅ COMPLETE & READY
+═══════════════════════════════════════════════════════════════════
+
+Test it: Visit any review page (e.g., /university/usyd/unit/buss2000/review)
+You should see only 2 verification options now!

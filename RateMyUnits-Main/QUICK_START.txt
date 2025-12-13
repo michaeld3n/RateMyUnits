@@ -1,0 +1,75 @@
+╔════════════════════════════════════════════════════════════════╗
+║          SUPABASE DATABASE RESET - QUICK START                 ║
+╚════════════════════════════════════════════════════════════════╝
+
+📋 STEP 1: DROP OLD TABLES (30 seconds)
+   ┌────────────────────────────────────────────────────────────┐
+   │ 1. Go to Supabase SQL Editor                               │
+   │ 2. Copy/paste: supabase/drop-all-tables.sql               │
+   │ 3. Click RUN                                               │
+   │ 4. See: "All tables dropped successfully!"                 │
+   └────────────────────────────────────────────────────────────┘
+
+📋 STEP 2: CREATE NEW SCHEMA (30 seconds)
+   ┌────────────────────────────────────────────────────────────┐
+   │ 1. New Query in SQL Editor                                 │
+   │ 2. Copy/paste: supabase/schema-clean.sql                  │
+   │ 3. Click RUN                                               │
+   │ 4. See: "Reviews table created successfully!"              │
+   └────────────────────────────────────────────────────────────┘
+
+📋 STEP 3: TEST IT (10 seconds)
+   ┌────────────────────────────────────────────────────────────┐
+   │ Run: ./test-supabase.sh                                    │
+   │ Expected: ✅ SUCCESS! All tests passed!                    │
+   └────────────────────────────────────────────────────────────┘
+
+╔════════════════════════════════════════════════════════════════╗
+║                      WHAT CHANGED?                             ║
+╚════════════════════════════════════════════════════════════════╝
+
+❌ REMOVED:
+   • Email verification
+   • verification_codes table
+   • Email service integration
+   • Complex verification logic
+
+✅ ADDED:
+   • Simple Photo OR Skip verification
+   • Clean 1-table database
+   • Auto-calculated ratings
+   • Auto photo cleanup
+
+╔════════════════════════════════════════════════════════════════╗
+║                   VERIFICATION OPTIONS                         ║
+╚════════════════════════════════════════════════════════════════╝
+
+   Option 1: PHOTO                    Option 2: SKIP
+   ├─ Upload student ID               ├─ No photo needed
+   ├─ Sets is_verified=true           ├─ Sets is_verified=false
+   ├─ Photo stored temporarily        ├─ Submit immediately
+   └─ Auto-deleted when approved      └─ Still moderated
+
+╔════════════════════════════════════════════════════════════════╗
+║                    DATABASE STRUCTURE                          ║
+╚════════════════════════════════════════════════════════════════╝
+
+   BEFORE (Complex):                  AFTER (Simple):
+   ├─ reviews                         └─ reviews (that's it!)
+   ├─ verification_codes                 ├─ 12 rating components
+   ├─ units                              ├─ auto overall rating
+   └─ universities                       ├─ photo storage
+                                        └─ moderation status
+
+╔════════════════════════════════════════════════════════════════╗
+║                        NEED HELP?                              ║
+╚════════════════════════════════════════════════════════════════╝
+
+   📖 Full Guide: DATABASE_RESET_GUIDE.md
+   📊 Summary: DATABASE_UPDATE_SUMMARY.md
+   🧪 Test: ./test-supabase.sh
+   🌐 Dashboard: https://supabase.com/dashboard/project/moyzkmqfwbpvffpkvggu
+
+═══════════════════════════════════════════════════════════════════
+                  Total Time: ~2 minutes | Difficulty: Easy
+═══════════════════════════════════════════════════════════════════
