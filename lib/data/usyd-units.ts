@@ -419,5 +419,7 @@ export const usydUnits: Omit<Unit, 'university' | 'universitySlug'>[] = [
 { id: 'bmet2901', code: 'BMET2901', name: 'Anatomy and Physiology for Engineers', faculty: 'Engineering', majors: ['Biomedical Engineering'] },
 { id: 'info1111', code: 'INFO1111', name: 'Computing 1A Professionalism', faculty: 'Engineering', majors: ['Software Engineering'] },
 { id: 'comp2022', code: 'COMP2022', name: 'Models of Computation', faculty: 'Engineering', majors: ['Software Engineering'] },
+{ id: 'engf1112', code: 'ENGF1112', name: 'Intro to Engineering B', faculty: 'Engineering', majors: ['Engineering Core'] },
+{ id: 'engg1800', code: 'ENGG1800', name: 'Intro to Engineering A', faculty: 'Engineering', majors: ['Engineering Core'] },
 
 ];

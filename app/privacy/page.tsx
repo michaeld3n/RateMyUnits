@@ -10,49 +10,49 @@ export default function PrivacyPolicyPage() {
   return (
     <>
       <Header />
-      <main className={`min-h-screen pt-28 pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
-        <div className="max-w-4xl mx-auto px-6 md:px-8">
+      <main className={`min-h-screen pt-16 md:pt-28 pb-6 md:pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+        <div className="max-w-4xl mx-auto px-2 md:px-6 lg:px-8">
           {/* Header */}
-          <div className="mb-12">
-            <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+          <div className="mb-3 md:mb-12">
+            <h1 className={`text-lg md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               Privacy Policy
             </h1>
-            <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-[9px] md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
               Last Updated: December 12, 2025
             </p>
           </div>
 
           {/* Content */}
-          <div className={`space-y-8 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <div className={`space-y-2 md:space-y-8 text-[10px] md:text-sm lg:text-base leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             
             {/* Introduction */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 The Simple Version
               </h2>
-              <p className="mb-4">
+              <p className="mb-1.5 md:mb-4">
                 RateMyUnits is a free platform for students to anonymously review university units. <strong>We don't have user accounts</strong>, so we don't collect much personal information. Here's what we do collect and why:
               </p>
-              <ul className="list-disc list-inside space-y-2">
+              <ul className="list-disc list-inside space-y-0.5 md:space-y-2">
                 <li><strong>Cookies</strong> - To remember your preferences (like dark mode) and measure site traffic</li>
                 <li><strong>Analytics</strong> - To understand how people use the site and make it better</li>
                 <li><strong>Ads (Future)</strong> - We'll show ads to keep the site free. No tracking across other websites.</li>
               </ul>
-              <p className="mt-4">
+              <p className="mt-1.5 md:mt-4">
                 That's basically it! Keep reading for the detailed version if you want more info.
               </p>
             </section>
 
             {/* What We Collect */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 What We Collect
               </h2>
               
-              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-sm md:text-base lg:text-lg xl:text-xl font-semibold mb-2 md:mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 When You Submit a Review
               </h3>
-              <ul className="list-disc list-inside space-y-2 mb-4">
+              <ul className="list-disc list-inside space-y-1 md:space-y-2 mb-2 md:mb-4">
                 <li><strong>Review Content:</strong> Your ratings, comments, and unit feedback (posted anonymously)</li>
                 <li><strong>Email (Optional):</strong> If you want a copy of your review emailed to you</li>
                 <li><strong>Verification (Sometimes):</strong> Student ID or transcript to verify you took the unit (deleted within 30 days)</li>

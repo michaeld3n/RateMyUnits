@@ -247,29 +247,29 @@ export default function DegreePage() {
       
       <Header />
 
-      <main className="pt-28 pb-16 relative z-10">
-        <div className="max-w-7xl mx-auto px-6">
+      <main className="pt-20 md:pt-28 pb-10 md:pb-16 relative z-10">
+        <div className="max-w-7xl mx-auto px-3 md:px-6">
         {/* Breadcrumb */}
-        <div className="mb-8 flex items-center gap-2 text-sm">
+        <div className="mb-4 md:mb-8 flex items-center gap-1.5 md:gap-2 text-[10px] md:text-sm overflow-x-auto whitespace-nowrap">
           <Link href="/universities" className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
-            University Directory
+            Universities
           </Link>
           <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
-          <Link href={`/university/${slug}`} className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+          <Link href={`/university/${slug}`} className={`hover:underline truncate ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
             {university.name}
           </Link>
           <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
-          <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}>{degreeName}</span>
+          <span className={`truncate ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{degreeName}</span>
         </div>
 
         {/* Degree Info Card */}
-        <div className={`rounded-2xl overflow-hidden border shadow-xl mb-12 ${
+        <div className={`rounded-xl md:rounded-2xl overflow-hidden border shadow-xl mb-6 md:mb-12 ${
           theme === 'dark' 
             ? 'bg-slate-800 border-slate-700' 
             : 'bg-white border-gray-200'
         }`}>
           {/* Header with University Logo Background */}
-          <div className="relative h-56 overflow-hidden">
+          <div className="relative h-32 md:h-56 overflow-hidden">
             {/* Background - University Logo */}
             <div className="absolute inset-0">
               <img
@@ -287,11 +287,11 @@ export default function DegreePage() {
             }`} />
             
             {/* Content Container */}
-            <div className="absolute inset-0 flex items-center px-8">
-              <div className="flex items-center gap-6">
+            <div className="absolute inset-0 flex items-center px-3 md:px-8">
+              <div className="flex items-center gap-2 md:gap-6 w-full">
                 {/* University Logo on Left */}
                 <Link href={`/university/${slug}`} className="flex-shrink-0">
-                  <div className="w-28 h-28 rounded-xl shadow-2xl overflow-hidden hover:opacity-80 transition-opacity">
+                  <div className="w-14 h-14 md:w-28 md:h-28 rounded-lg md:rounded-xl shadow-2xl overflow-hidden hover:opacity-80 transition-opacity">
                     <img
                       src={university.logo}
                       alt={`${university.name} logo`}
@@ -301,21 +301,21 @@ export default function DegreePage() {
                 </Link>
 
                 {/* Degree Information on Right */}
-                <div className="flex-1">
-                  <h1 className="text-4xl font-bold mb-2 text-white drop-shadow-lg">
+                <div className="flex-1 min-w-0">
+                  <h1 className="text-base md:text-4xl font-bold mb-1 md:mb-2 text-white drop-shadow-lg truncate">
                     {degreeName}
                   </h1>
-                  <p className="text-base text-white/90 mb-2">
+                  <p className="text-[10px] md:text-base text-white/90 mb-1 md:mb-2 truncate">
                     {university.name}
                   </p>
-                  <div className="flex items-center gap-3">
-                    <span className="px-3 py-1 rounded-full text-sm font-semibold bg-white/20 text-white backdrop-blur-sm">
+                  <div className="flex items-center gap-1.5 md:gap-3 text-[9px] md:text-sm flex-wrap">
+                    <span className="px-2 md:px-3 py-0.5 md:py-1 rounded-full font-semibold bg-white/20 text-white backdrop-blur-sm whitespace-nowrap">
                       Undergraduate
                     </span>
-                    <span className="text-sm text-white/90">
+                    <span className="text-white/90 whitespace-nowrap">
                       {units.length} Units
                     </span>
-                    <span className="text-sm text-white/90">
+                    <span className="hidden md:inline text-white/90">
                       • {majors.length} {degreeSlug === 'law' ? 'Topics' : 'Majors'}
                     </span>
                   </div>
@@ -325,8 +325,8 @@ export default function DegreePage() {
           </div>
 
           {/* Description Section */}
-          <div className="p-8">
-            <p className={`text-base leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <div className="p-3 md:p-8">
+            <p className={`text-xs md:text-base leading-relaxed line-clamp-2 md:line-clamp-none ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
               {description}
             </p>
           </div>
@@ -334,24 +334,24 @@ export default function DegreePage() {
 
         {/* Majors Section */}
         {majors.length > 0 && (
-          <div className={`mb-12 rounded-2xl overflow-hidden border shadow-xl ${
+          <div className={`mb-4 md:mb-12 rounded-lg md:rounded-2xl overflow-hidden border shadow-md md:shadow-xl ${
             theme === 'dark' 
               ? 'bg-slate-800 border-slate-700' 
               : 'bg-white border-gray-200'
           }`}>
-            <div className="p-8">
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <div className="p-2 md:p-8">
+              <h2 className={`text-xs md:text-2xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 {degreeSlug === 'law' ? 'Topics in this Degree' : 'Majors in this Degree'}
               </h2>
-              <p className={`text-sm mb-6 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-[8px] md:text-sm mb-1.5 md:mb-6 leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 {degreeSlug === 'law' 
-                  ? 'Law degrees do not have formal majors. Click on a topic below to filter units by focus area, or search for a topic in the search bar'
-                  : 'Click on a major below to filter units, or search for a major name in the search bar'
+                  ? 'Click on a topic to filter units'
+                  : 'Click on a major to filter units'
                 }
               </p>
               <div 
                 ref={majorsContainerRef}
-                className="flex flex-wrap gap-2"
+                className="flex flex-wrap gap-0.5 md:gap-2"
                 style={{
                   maxHeight: majorsExpanded ? 'none' : '104px',
                   overflow: 'hidden',
@@ -362,7 +362,7 @@ export default function DegreePage() {
                   <button
                     key={index}
                     onClick={() => setSearchQuery(major)}
-                    className={`px-4 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer ${
+                    className={`px-1.5 md:px-4 py-0.5 md:py-2 rounded-full text-[8px] md:text-sm font-semibold transition-all cursor-pointer ${
                       searchQuery.toLowerCase() === major.toLowerCase()
                         ? theme === 'dark' 
                           ? 'bg-teal-600 text-white hover:bg-teal-500' 
@@ -380,23 +380,13 @@ export default function DegreePage() {
                 <div className="flex justify-center">
                   <button
                     onClick={() => setMajorsExpanded(!majorsExpanded)}
-                    className={`mt-4 px-6 py-2 rounded-lg text-sm font-semibold cursor-pointer flex items-center gap-2 ${
+                    className={`mt-1.5 md:mt-4 px-2.5 md:px-6 py-0.5 md:py-2 rounded-md md:rounded-lg text-[9px] md:text-sm font-semibold cursor-pointer ${
                       theme === 'dark' 
                         ? 'bg-slate-800 text-blue-400 hover:bg-slate-700 hover:text-blue-300' 
                         : 'bg-gray-100 text-blue-600 hover:bg-gray-200 hover:text-blue-700'
                     } transition-all`}
                   >
-                    {majorsExpanded ? (
-                      <>
-                        <span>Show Less</span>
-                        <span className="text-lg">⬆️</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Show More</span>
-                        <span className="text-lg">⬇️</span>
-                      </>
-                    )}
+                    {majorsExpanded ? 'Show Less' : 'Show More'}
                   </button>
                 </div>
               )}
@@ -405,17 +395,17 @@ export default function DegreePage() {
         )}
 
         {/* Search Section */}
-        <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-3xl shadow-2xl p-8 mb-12`}>
-          <h2 className={`text-2xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+        <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-xl md:rounded-3xl shadow-2xl p-4 md:p-8 mb-6 md:mb-12`}>
+          <h2 className={`text-base md:text-2xl font-bold mb-3 md:mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
             Browse from {units.length} {units.length === 1 ? 'unit' : 'units'}
           </h2>
-          <div className="relative mb-8">
+          <div className="relative mb-4 md:mb-8">
             <input
               type="text"
               placeholder="Search by unit code, name, or major..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className={`w-full px-6 py-4 rounded-xl border-2 transition-all ${
+              className={`w-full px-4 md:px-6 py-3 md:py-4 rounded-lg md:rounded-xl border-2 text-xs md:text-base transition-all ${
                 theme === 'dark'
                   ? 'bg-slate-800 border-slate-700 text-white placeholder-gray-500 focus:border-blue-500'
                   : 'bg-white border-gray-200 text-gray-900 placeholder-gray-400 focus:border-blue-500'
@@ -426,7 +416,7 @@ export default function DegreePage() {
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className={`absolute right-4 top-1/2 -translate-y-1/2 px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
+                className={`absolute right-2 md:right-4 top-1/2 -translate-y-1/2 px-2 md:px-3 py-1 rounded-lg text-[10px] md:text-sm font-medium transition-colors ${
                   theme === 'dark'
                     ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -439,8 +429,8 @@ export default function DegreePage() {
 
           {/* Search Results Count */}
           {searchQuery && (
-            <div className="mb-4">
-              <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            <div className="mb-3 md:mb-4">
+              <p className={`text-[10px] md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 {displayedUnits.length} {displayedUnits.length === 1 ? 'result' : 'results'} found
                 {displayedUnits.length === 0 && ' - try a different search term'}
               </p>
@@ -448,19 +438,19 @@ export default function DegreePage() {
           )}
           
           {units.length === 0 ? (
-            <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-2xl p-12 text-center`}>
-              <p className={`text-lg ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-xl md:rounded-2xl p-6 md:p-12 text-center`}>
+              <p className={`text-sm md:text-lg ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 No units available yet for this degree. Check back soon!
               </p>
             </div>
           ) : displayedUnits.length === 0 && searchQuery ? (
-            <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-2xl p-12 text-center`}>
-              <p className={`text-lg ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} mb-4`}>
+            <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-xl md:rounded-2xl p-6 md:p-12 text-center`}>
+              <p className={`text-sm md:text-lg ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} mb-3 md:mb-4`}>
                 No units match your search for &quot;{searchQuery}&quot;
               </p>
               <button
                 onClick={() => setSearchQuery('')}
-                className={`px-6 py-2 rounded-lg font-semibold ${
+                className={`px-4 md:px-6 py-2 rounded-lg text-xs md:text-base font-semibold ${
                   theme === 'dark'
                     ? 'bg-blue-600 text-white hover:bg-blue-700'
                     : 'bg-blue-600 text-white hover:bg-blue-700'
@@ -471,26 +461,26 @@ export default function DegreePage() {
             </div>
           ) : isLoadingStats && Object.keys(unitReviewCounts).length === 0 ? (
             /* Loading Skeleton - Show while fetching review stats */
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-2 gap-2 md:gap-6">
               {[1, 2, 3, 4, 5, 6].map(i => (
                 <div
                   key={i}
-                  className={`p-6 rounded-lg border animate-pulse ${
+                  className={`p-4 md:p-6 rounded-lg border animate-pulse ${
                     theme === 'dark'
                       ? 'bg-slate-800 border-slate-700'
                       : 'bg-white border-gray-200'
                   }`}
                 >
-                  <div className={`h-6 rounded mb-3 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                  <div className={`h-4 rounded mb-2 w-3/4 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                  <div className={`h-4 rounded w-1/2 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                  <div className={`h-5 md:h-6 rounded mb-2 md:mb-3 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                  <div className={`h-3 md:h-4 rounded mb-1.5 md:mb-2 w-3/4 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                  <div className={`h-3 md:h-4 rounded w-1/2 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`} />
                 </div>
               ))}
             </div>
           ) : (
             <>
               {/* Units Grid */}
-              <div ref={unitsGridRef} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div ref={unitsGridRef} className="grid grid-cols-2 md:grid-cols-2 gap-2 md:gap-6">
                 {displayedUnits.map((unit) => (
                   <UnitCard
                     key={unit.id}
@@ -506,13 +496,13 @@ export default function DegreePage() {
 
               {/* Show More / Show All / Show Less buttons */}
               {!searchQuery && filteredUnits.length > 6 && (
-                <div className="text-center mt-8">
-                  <div className="flex gap-4 justify-center">
+                <div className="text-center mt-6 md:mt-8">
+                  <div className="flex gap-2 md:gap-4 justify-center flex-wrap">
                     {/* Show More Button (adds 6 units) - only if not showing all */}
                     {visibleCount < filteredUnits.length && visibleCount >= 6 && (
                       <button
                         onClick={() => setVisibleCount(prev => prev + 6)}
-                        className={`px-6 py-3 rounded-lg font-medium transition-all cursor-pointer ${
+                        className={`px-4 md:px-6 py-2 md:py-3 rounded-lg text-xs md:text-base font-medium transition-all cursor-pointer ${
                           theme === 'dark'
                             ? 'bg-blue-600 hover:bg-blue-700 text-white'
                             : 'bg-blue-600 hover:bg-blue-700 text-white'
@@ -526,7 +516,7 @@ export default function DegreePage() {
                     {visibleCount === 6 && filteredUnits.length > 6 && (
                       <button
                         onClick={() => setVisibleCount(filteredUnits.length)}
-                        className={`px-6 py-3 rounded-lg font-medium transition-all cursor-pointer ${
+                        className={`px-4 md:px-6 py-2 md:py-3 rounded-lg text-xs md:text-base font-medium transition-all cursor-pointer ${
                           theme === 'dark'
                             ? 'bg-slate-700 hover:bg-slate-600 text-white'
                             : 'bg-gray-600 hover:bg-gray-700 text-white'
@@ -540,7 +530,7 @@ export default function DegreePage() {
                     {visibleCount > 6 && (
                       <button
                         onClick={() => setVisibleCount(prev => Math.max(6, prev - 6))}
-                        className={`px-6 py-3 rounded-lg font-medium transition-all cursor-pointer ${
+                        className={`px-4 md:px-6 py-2 md:py-3 rounded-lg text-xs md:text-base font-medium transition-all cursor-pointer ${
                           theme === 'dark'
                             ? 'bg-slate-700 hover:bg-slate-600 text-white'
                             : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
@@ -550,7 +540,7 @@ export default function DegreePage() {
                       </button>
                     )}
                   </div>
-                  <p className={`text-sm mt-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p className={`text-[10px] md:text-sm mt-2 md:mt-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                     Showing {displayedUnits.length} of {filteredUnits.length} units
                   </p>
                 </div>

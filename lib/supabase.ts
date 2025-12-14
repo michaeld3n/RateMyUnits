@@ -158,7 +158,7 @@ export async function getReviewStats(unitCode: string): Promise<ReviewStats | nu
     };
 
     reviews.forEach(review => {
-      const rating = (review.overall_rating || 0) * 2; // Convert to 10-point scale
+      const rating = (review.overall_rating || 0); // Already on 10-point scale
       if (rating >= 0 && rating < 1) ratingDistribution['0-1']++;
       else if (rating >= 1 && rating < 2) ratingDistribution['1-2']++;
       else if (rating >= 2 && rating < 3) ratingDistribution['2-3']++;

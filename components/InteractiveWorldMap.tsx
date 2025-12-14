@@ -105,7 +105,19 @@ function MapController() {
 
 function CityMarker({ city, theme }: { city: CityData; theme: 'dark' | 'light' }) {
   const router = useRouter();
+  const [isMobile, setIsMobile] = useState(false);
   const isActive = city.status === 'active';
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const handleUniversityClick = (slug: string) => {
     if (isActive) {
@@ -116,14 +128,14 @@ function CityMarker({ city, theme }: { city: CityData; theme: 'dark' | 'light' }
   return (
     <CircleMarker
       center={city.coordinates}
-      radius={isActive ? 8 : 6}
+      radius={isMobile ? (isActive ? 4 : 3) : (isActive ? 8 : 6)}
       pathOptions={{
         fillColor: isActive 
           ? (theme === 'dark' ? '#10b981' : '#059669') // Green for active
           : (theme === 'dark' ? '#64748b' : '#94a3b8'),
         fillOpacity: isActive ? 1 : 0.7,
         color: '#fff',
-        weight: 2,
+        weight: isMobile ? 1 : 2,
         dashArray: isActive ? undefined : '4, 4'
       }}
       eventHandlers={{
@@ -305,15 +317,15 @@ export default function InteractiveWorldMap({ theme }: InteractiveWorldMapProps)
       </MapContainer>
       
       {/* Legend - positioned above map tiles with high z-index */}
-      <div className={`absolute bottom-4 left-4 p-3 rounded-lg shadow-lg backdrop-blur-md z-[1000] pointer-events-none ${
+      <div className={`absolute bottom-2 left-2 p-1.5 md:p-3 rounded-md md:rounded-lg shadow-lg backdrop-blur-md z-[1000] pointer-events-none ${
         theme === 'dark' ? 'bg-slate-800/95 text-white border border-slate-700' : 'bg-white/95 text-gray-900 border border-gray-200'
       }`}>
-        <div className="flex items-center gap-2 mb-2 text-sm">
-          <div className={`w-4 h-4 rounded ${theme === 'dark' ? 'bg-emerald-500' : 'bg-emerald-600'}`}></div>
+        <div className="flex items-center gap-1 md:gap-2 mb-1 md:mb-2 text-[8px] md:text-sm">
+          <div className={`w-2 h-2 md:w-4 md:h-4 rounded ${theme === 'dark' ? 'bg-emerald-500' : 'bg-emerald-600'}`}></div>
           <span>Active Regions</span>
         </div>
-        <div className="flex items-center gap-2 text-sm">
-          <div className={`w-4 h-4 rounded ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`}></div>
+        <div className="flex items-center gap-1 md:gap-2 text-[8px] md:text-sm">
+          <div className={`w-2 h-2 md:w-4 md:h-4 rounded ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`}></div>
           <span>Coming Soon</span>
         </div>
       </div>

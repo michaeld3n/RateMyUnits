@@ -52,7 +52,9 @@ const universities: Record<string, { name: string; logo: string }> = {
 
 // Star Rating Component with partial stars
 function StarRating({ rating, theme, showValue = true }: { rating: number; theme: string; showValue?: boolean }) {
-  const fullStars = Math.floor(rating);
+  // Convert 5-star rating to 10-star scale for display
+  const ratingOutOf10 = rating * 2;
+  const fullStars = Math.floor(rating); // Still use 5 stars visually
   const partialStar = rating - fullStars;
   const emptyStars = 5 - Math.ceil(rating);
 
@@ -256,6 +258,9 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
     return `rgb(${r}, ${g}, 0)`;
   };
 
+  // Convert 5-star rating to 10-star scale for display
+  const ratingOutOf10 = review.overall_rating * 2;
+
   return (
     <div
       className={`border ${
@@ -265,9 +270,9 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
       {/* Compact Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <span className="text-lg" style={{ color: getRatingColor(review.overall_rating) }}>★</span>
-          <span className="text-lg font-bold" style={{ color: getRatingColor(review.overall_rating) }}>
-            {review.overall_rating.toFixed(1)}
+          <span className="text-lg" style={{ color: getRatingColor(ratingOutOf10) }}>★</span>
+          <span className="text-lg font-bold" style={{ color: getRatingColor(ratingOutOf10) }}>
+            {ratingOutOf10.toFixed(1)}
           </span>
           <span className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             {review.display_name}
@@ -728,7 +733,7 @@ export default function UnitPage() {
             {/* Component Ratings */}
             <div className="mt-6">
               <h3 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
-                Component Ratings
+                Component Ratings (out of 5)
               </h3>
               <p className={`text-xs mb-4 italic ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 Note: Higher ratings indicate more favorable outcomes across all dimensions

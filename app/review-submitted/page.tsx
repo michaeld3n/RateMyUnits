@@ -17,22 +17,22 @@ export default function ReviewSubmittedPage() {
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
       <Header />
-      <main className="pt-28 pb-12">
-        <div className="max-w-3xl mx-auto px-6">
+      <main className="pt-20 md:pt-28 pb-6 md:pb-12">
+        <div className="max-w-3xl mx-auto px-2 md:px-6">
           {/* Main Card */}
-          <div className={`rounded-2xl ${
+          <div className={`rounded-lg md:rounded-2xl ${
             theme === 'dark' ? 'bg-slate-900' : 'bg-white'
           } shadow-xl transition-all duration-500 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
             
             {/* Content */}
-            <div className="p-8 md:p-10">
+            <div className="p-4 md:p-10">
               {/* Success Icon */}
-              <div className="flex justify-center mb-6">
-                <div className={`w-20 h-20 rounded-full flex items-center justify-center ${
+              <div className="flex justify-center mb-3 md:mb-6">
+                <div className={`w-12 h-12 md:w-20 md:h-20 rounded-full flex items-center justify-center ${
                   theme === 'dark' ? 'bg-green-500' : 'bg-green-500'
                 } shadow-lg`}>
                   <svg
-                    className="w-10 h-10 text-white"
+                    className="w-6 h-6 md:w-10 md:h-10 text-white"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"

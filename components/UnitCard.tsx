@@ -19,12 +19,12 @@ interface UnitCardProps {
 }
 
 // Star Rating Component with partial stars
-function StarRating({ rating, size = 'sm', useGradient = false }: { rating: number; size?: 'sm' | 'lg'; useGradient?: boolean }) {
+function StarRating({ rating, size = 'sm', useGradient = false }: { rating: number; size?: 'xs' | 'sm' | 'lg'; useGradient?: boolean }) {
   const fullStars = Math.floor(rating);
   const partialStar = rating - fullStars;
   const emptyStars = 5 - Math.ceil(rating);
   
-  const sizeClass = size === 'lg' ? 'text-xl' : 'text-sm';
+  const sizeClass = size === 'lg' ? 'text-xl' : size === 'xs' ? 'text-[10px]' : 'text-sm';
 
   // Calculate gradient color for overall rating (0-10 scale)
   const getRatingColor = (rating: number) => {
@@ -44,35 +44,37 @@ function StarRating({ rating, size = 'sm', useGradient = false }: { rating: numb
   const starColor = useGradient ? getRatingColor(rating) : undefined;
 
   return (
-    <div className="flex gap-0.5">
-      {/* Full stars */}
-      {[...Array(fullStars)].map((_, i) => (
-        <span 
-          key={`full-${i}`} 
-          className={`${sizeClass} ${!useGradient && 'text-yellow-500'}`}
-          style={useGradient ? { color: starColor } : undefined}
-        >
-          ★
-        </span>
-      ))}
-      
-      {/* Partial star */}
-      {partialStar > 0 && (
-        <span className={`${sizeClass} relative`}>
-          <span className="text-gray-300">★</span>
+    <div className="flex items-center gap-2">
+      <div className="flex gap-0.5">
+        {/* Full stars */}
+        {[...Array(fullStars)].map((_, i) => (
           <span 
-            className={`absolute top-0 left-0 overflow-hidden ${!useGradient && 'text-yellow-500'}`}
-            style={useGradient ? { width: `${partialStar * 100}%`, color: starColor } : { width: `${partialStar * 100}%` }}
+            key={`full-${i}`} 
+            className={`${sizeClass} ${!useGradient && 'text-yellow-500'}`}
+            style={useGradient ? { color: starColor } : undefined}
           >
             ★
           </span>
-        </span>
-      )}
-      
-      {/* Empty stars */}
-      {[...Array(emptyStars)].map((_, i) => (
-        <span key={`empty-${i}`} className={`${sizeClass} text-gray-300`}>★</span>
-      ))}
+        ))}
+        
+        {/* Partial star */}
+        {partialStar > 0 && (
+          <span className={`${sizeClass} relative`}>
+            <span className="text-gray-300">★</span>
+            <span 
+              className={`absolute top-0 left-0 overflow-hidden ${!useGradient && 'text-yellow-500'}`}
+              style={useGradient ? { width: `${partialStar * 100}%`, color: starColor } : { width: `${partialStar * 100}%` }}
+            >
+              ★
+            </span>
+          </span>
+        )}
+        
+        {/* Empty stars */}
+        {[...Array(emptyStars)].map((_, i) => (
+          <span key={`empty-${i}`} className={`${sizeClass} text-gray-300`}>★</span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -94,9 +96,50 @@ export default function UnitCard({
         theme === 'dark' 
           ? 'border-slate-700 bg-slate-800 hover:bg-slate-750' 
           : 'border-gray-200 bg-white hover:bg-gray-50'
-      } rounded-xl p-4 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5`}
+      } rounded-lg md:rounded-xl p-2 md:p-4 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5`}
     >
-      <div className="flex gap-6 items-center">
+      {/* Mobile Layout (2 per row) */}
+      <div className="md:hidden">
+        <div className="mb-2">
+          <h3 className={`text-xs font-bold mb-0.5 truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            {unit.code}
+          </h3>
+          <p className={`text-[10px] mb-1 leading-tight line-clamp-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+            {unit.name}
+          </p>
+          <span className={`inline-block px-1.5 py-0.5 rounded-full text-[8px] font-semibold ${
+            theme === 'dark' ? 'bg-purple-900 text-purple-200' : 'bg-purple-100 text-purple-800'
+          }`}>
+            {unit.faculty}
+          </span>
+        </div>
+
+        {/* Overall Rating Only */}
+        <div className={`pt-2 border-t ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
+          <div className="flex items-center justify-between">
+            <span className={`text-[9px] font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              OVERALL
+            </span>
+            <div className="flex items-center gap-0.5">
+              {reviewCount > 0 ? (
+                <>
+                  <StarRating rating={averageRating} size="xs" useGradient={true} />
+                  <span className={`text-[9px] ml-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                    ({reviewCount})
+                  </span>
+                </>
+              ) : (
+                <span className={`text-[9px] ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>
+                  No reviews
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Layout (existing) */}
+      <div className="hidden md:flex gap-6 items-center">
         {/* Left Side - Unit Info */}
         <div className="flex-1 min-w-0">
           <h3 className={`text-xl font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>

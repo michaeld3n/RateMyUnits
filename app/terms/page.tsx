@@ -10,27 +10,27 @@ export default function TermsOfServicePage() {
   return (
     <>
       <Header />
-      <main className={`min-h-screen pt-28 pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
-        <div className="max-w-4xl mx-auto px-6 md:px-8">
+      <main className={`min-h-screen pt-16 md:pt-28 pb-6 md:pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+        <div className="max-w-4xl mx-auto px-2 md:px-6 lg:px-8">
           {/* Header */}
-          <div className="mb-12">
-            <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+          <div className="mb-3 md:mb-12">
+            <h1 className={`text-lg md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               Terms of Service
             </h1>
-            <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-[9px] md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
               Last Updated: December 12, 2025
             </p>
           </div>
 
           {/* Content */}
-          <div className={`space-y-8 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <div className={`space-y-2 md:space-y-8 text-[10px] md:text-sm lg:text-base leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             
             {/* Agreement */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Welcome to RateMyUnits
               </h2>
-              <p className="mb-4">
+              <p className="mb-1.5 md:mb-4">
                 RateMyUnits is a free platform for students to anonymously share and read reviews of university units. By using this site, you agree to these simple terms. If you don't agree, please don't use the site.
               </p>
               <p>
@@ -40,13 +40,13 @@ export default function TermsOfServicePage() {
 
             {/* Review Submission */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Submitting Reviews
               </h2>
-              <p className="mb-4">
+              <p className="mb-1.5 md:mb-4">
                 <strong>No accounts needed!</strong> Reviews are submitted anonymously. When you submit a review:
               </p>
-              <ul className="list-disc list-inside space-y-2 mb-4">
+              <ul className="list-disc list-inside space-y-0.5 md:space-y-2 mb-1.5 md:mb-4">
                 <li>You must have actually taken the unit you're reviewing</li>
                 <li>Your review should be honest and based on your real experience</li>
                 <li>Don't submit multiple reviews for the same unit</li>

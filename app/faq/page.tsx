@@ -128,24 +128,24 @@ export default function FAQPage() {
 		<div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
 			<Header />
 
-			<main className="relative pt-32 pb-20 px-6">
+			<main className="relative pt-16 md:pt-32 pb-6 md:pb-20 px-2 md:px-6">
 				<div className="max-w-4xl mx-auto">
 					{/* Hero Section */}
 					<motion.div
-						className="text-center mb-16"
+						className="text-center mb-4 md:mb-16"
 						initial={{ opacity: 0, y: 20 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.6 }}
 					>
 						<h1
-							className={`text-5xl md:text-6xl font-bold mb-6 ${
+							className={`text-lg md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-1.5 md:mb-6 ${
 								theme === 'dark' ? 'text-white' : 'text-gray-900'
 							}`}
 						>
 							Frequently Asked Questions
 						</h1>
 						<p
-							className={`text-xl ${
+							className={`text-[10px] md:text-base lg:text-xl px-2 ${
 								theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
 							}`}
 						>
@@ -157,20 +157,20 @@ export default function FAQPage() {
 					{faqs.map((section, categoryIndex) => (
 						<motion.div
 							key={categoryIndex}
-							className="mb-12"
+							className="mb-3 md:mb-12"
 							initial={{ opacity: 0, y: 20 }}
 							animate={{ opacity: 1, y: 0 }}
 							transition={{ duration: 0.5, delay: categoryIndex * 0.1 }}
 						>
 							<h2
-								className={`text-2xl font-bold mb-6 ${
+								className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-2 md:mb-6 ${
 									theme === 'dark' ? 'text-blue-400' : 'text-blue-600'
 								}`}
 							>
 								{section.category}
 							</h2>
 
-							<div className="space-y-4">
+							<div className="space-y-1.5 md:space-y-4">
 								{section.questions.map((item, questionIndex) => {
 									const key = `${categoryIndex}-${questionIndex}`;
 									const isOpen = openIndex === key;
@@ -178,7 +178,7 @@ export default function FAQPage() {
 									return (
 										<div
 											key={questionIndex}
-											className={`rounded-xl border overflow-hidden transition-all ${
+											className={`rounded-lg md:rounded-xl border overflow-hidden transition-all ${
 												theme === 'dark'
 													? 'bg-slate-900/50 border-slate-800'
 													: 'bg-white border-gray-200'
@@ -186,19 +186,19 @@ export default function FAQPage() {
 										>
 											<button
 												onClick={() => toggleQuestion(categoryIndex, questionIndex)}
-												className={`w-full p-6 text-left flex items-center justify-between hover:bg-opacity-80 transition-colors cursor-pointer ${
+												className={`w-full p-2.5 md:p-6 text-left flex items-center justify-between hover:bg-opacity-80 transition-colors cursor-pointer ${
 													theme === 'dark' ? 'hover:bg-slate-800/50' : 'hover:bg-gray-50'
 												}`}
 											>
 												<h3
-													className={`text-lg font-semibold pr-4 ${
+													className={`text-[10px] md:text-base lg:text-lg font-semibold pr-1.5 md:pr-4 ${
 														theme === 'dark' ? 'text-white' : 'text-gray-900'
 													}`}
 												>
 													{item.q}
 												</h3>
 												<svg
-													className={`w-6 h-6 shrink-0 transition-transform ${
+													className={`w-4 h-4 md:w-6 md:h-6 shrink-0 transition-transform ${
 														isOpen ? 'rotate-180' : ''
 													} ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
 													fill="none"
@@ -216,11 +216,11 @@ export default function FAQPage() {
 
 											{isOpen && (
 												<div
-													className={`px-6 pb-6 ${
+													className={`px-2.5 md:px-6 pb-2.5 md:pb-6 text-[10px] md:text-sm ${
 														theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
 													}`}
 												>
-													<div className="whitespace-pre-line leading-relaxed">
+													<div className="whitespace-pre-line leading-tight md:leading-relaxed">
 														{item.a}
 													</div>
 												</div>

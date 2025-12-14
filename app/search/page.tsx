@@ -115,87 +115,87 @@ function SearchContent() {
   return (
     <>
       <Header />
-      <div className={`min-h-screen pt-24 pb-12 px-4 ${theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
+      <div className={`min-h-screen pt-16 md:pt-24 pb-6 md:pb-12 px-2 md:px-4 ${theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-3xl font-bold mb-8">Search Results</h1>
+          <h1 className="text-base md:text-3xl font-bold mb-3 md:mb-8">Search Results</h1>
           
           {/* Search Input */}
-          <form onSubmit={handleSearch} className="mb-10 relative">
+          <form onSubmit={handleSearch} className="mb-4 md:mb-10 relative">
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search units or universities..."
-              className={`w-full px-6 py-4 pl-14 rounded-xl text-lg shadow-lg border ${
+              className={`w-full px-3 md:px-6 py-2 md:py-4 pl-8 md:pl-14 rounded-lg md:rounded-xl text-xs md:text-lg shadow-lg border ${
                 theme === 'dark' 
                   ? 'bg-slate-800 border-slate-700 text-white placeholder-gray-400 focus:border-blue-500' 
                   : 'bg-white border-gray-200 text-gray-900 placeholder-gray-400 focus:border-blue-500'
               } focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all`}
             />
-            <Search className={`absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 ${
+            <Search className={`absolute left-2 md:left-5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-6 md:h-6 ${
               theme === 'dark' ? 'text-gray-400' : 'text-gray-500'
             }`} />
           </form>
 
           {/* Results */}
           {isSearching ? (
-            <div className="space-y-8 animate-pulse">
+            <div className="space-y-3 md:space-y-8 animate-pulse">
               {/* Skeleton for Universities */}
-              <div className="space-y-4">
-                <div className={`h-6 w-48 rounded ${theme === 'dark' ? 'bg-slate-800' : 'bg-gray-200'}`}></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5 md:space-y-4">
+                <div className={`h-3 md:h-6 w-24 md:w-48 rounded ${theme === 'dark' ? 'bg-slate-800' : 'bg-gray-200'}`}></div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5 md:gap-4">
                   {[1, 2].map(i => (
-                    <div key={i} className={`h-24 rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-gray-200'}`}></div>
+                    <div key={i} className={`h-16 md:h-24 rounded-lg md:rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-gray-200'}`}></div>
                   ))}
                 </div>
               </div>
               {/* Skeleton for Units */}
-              <div className="space-y-4">
-                <div className={`h-6 w-32 rounded ${theme === 'dark' ? 'bg-slate-800' : 'bg-gray-200'}`}></div>
-                <div className="space-y-3">
+              <div className="space-y-2 md:space-y-4">
+                <div className={`h-4 md:h-6 w-24 md:w-32 rounded ${theme === 'dark' ? 'bg-slate-800' : 'bg-gray-200'}`}></div>
+                <div className="space-y-2 md:space-y-3">
                   {[1, 2, 3, 4].map(i => (
-                    <div key={i} className={`h-28 rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-gray-200'}`}></div>
+                    <div key={i} className={`h-20 md:h-28 rounded-lg md:rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-gray-200'}`}></div>
                   ))}
                 </div>
               </div>
             </div>
           ) : query ? (
-            <div className="space-y-10">
+            <div className="space-y-6 md:space-y-10">
               {/* Universities Section */}
               {filteredUniversities.length > 0 && (
                 <section>
-                  <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                    <School className="w-5 h-5 text-blue-500" />
+                  <h2 className="text-sm md:text-xl font-semibold mb-2 md:mb-4 flex items-center gap-1.5 md:gap-2">
+                    <School className="w-3.5 h-3.5 md:w-5 md:h-5 text-blue-500" />
                     Universities ({filteredUniversities.length})
                   </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
                     {filteredUniversities.map(uni => (
                       <Link 
                         key={uni.slug} 
                         href={`/university/${uni.slug}`}
                         className="group block"
                       >
-                        <div className={`h-full rounded-xl transition-all duration-300 hover:shadow-xl ${
+                        <div className={`h-full rounded-lg md:rounded-xl transition-all duration-300 hover:shadow-xl ${
                           theme === 'dark' 
                             ? 'bg-slate-800 border border-slate-700 hover:border-slate-600' 
                             : 'bg-white border border-gray-200 hover:border-gray-300 shadow-sm'
                         }`}>
                           
                           {/* University Logo Header */}
-                          <div className={`p-6 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-100'}`}>
-                            <div className="flex items-center gap-4">
+                          <div className={`p-3 md:p-6 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-100'}`}>
+                            <div className="flex items-center gap-2 md:gap-4">
                               <img 
                                 src={uni.logo} 
                                 alt={`${uni.name} logo`}
-                                className="h-16 w-16 object-contain rounded-lg bg-white p-1"
+                                className="h-10 w-10 md:h-16 md:w-16 object-contain rounded-lg bg-white p-1"
                               />
                               <div className="flex-1">
-                                <h3 className={`text-lg font-bold mb-1 ${
+                                <h3 className={`text-sm md:text-lg font-bold mb-0.5 md:mb-1 ${
                                   theme === 'dark' ? 'text-white' : 'text-gray-900'
                                 }`}>
                                   {uni.slug === 'unsw' ? 'University of NSW' : uni.name}
                                 </h3>
-                                <div className={`flex items-center gap-1.5 text-sm ${
+                                <div className={`flex items-center gap-1 md:gap-1.5 text-[10px] md:text-sm ${
                                   theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
                                 }`}>
                                   <span>📍</span>
@@ -206,15 +206,15 @@ function SearchContent() {
                           </div>
 
                           {/* Action Footer */}
-                          <div className={`px-6 py-4 flex items-center justify-between ${
+                          <div className={`px-3 md:px-6 py-2 md:py-4 flex items-center justify-between ${
                             theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-50'
-                          } rounded-b-xl`}>
-                            <span className={`text-sm font-medium ${
+                          } rounded-b-lg md:rounded-b-xl`}>
+                            <span className={`text-xs md:text-sm font-medium ${
                               theme === 'dark' ? 'text-blue-400' : 'text-blue-600'
                             }`}>
                               View University
                             </span>
-                            <ArrowRight className={`w-5 h-5 transition-transform group-hover:translate-x-1 ${
+                            <ArrowRight className={`w-3.5 h-3.5 md:w-5 md:h-5 transition-transform group-hover:translate-x-1 ${
                               theme === 'dark' ? 'text-blue-400' : 'text-blue-600'
                             }`} />
                           </div>
@@ -228,18 +228,18 @@ function SearchContent() {
               {/* Units Section */}
               {filteredUnits.length > 0 && (
                 <section>
-                  <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-emerald-500" />
+                  <h2 className="text-sm md:text-xl font-semibold mb-2 md:mb-4 flex items-center gap-1.5 md:gap-2">
+                    <BookOpen className="w-3.5 h-3.5 md:w-5 md:h-5 text-emerald-500" />
                     Units ({filteredUnits.length})
                   </h2>
-                  <div className="grid grid-cols-1 gap-3">
+                  <div className="grid grid-cols-1 gap-2 md:gap-3">
                     {filteredUnits.map(unit => {
                       const styles = getUniStyles(unit.university, theme === 'dark');
                       return (
                         <Link 
                           key={`${unit.university}-${unit.code}`} 
                           href={`/university/${unit.university}/unit/${unit.code.toLowerCase()}`}
-                          className={`p-5 rounded-xl border transition-all hover:translate-x-1 ${
+                          className={`p-3 md:p-5 rounded-lg md:rounded-xl border transition-all hover:translate-x-1 ${
                             theme === 'dark' 
                               ? 'bg-slate-800 border-slate-700 hover:border-emerald-500/50' 
                               : 'bg-white border-gray-200 hover:border-emerald-500/50 shadow-sm'
@@ -247,28 +247,28 @@ function SearchContent() {
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex-1">
-                              <div className="flex items-center gap-3 mb-2">
-                                <span className={`text-xs font-bold px-2.5 py-1 rounded-md border uppercase tracking-wide ${styles.badge}`}>
+                              <div className="flex items-center gap-2 md:gap-3 mb-1 md:mb-2">
+                                <span className={`text-[9px] md:text-xs font-bold px-1.5 md:px-2.5 py-0.5 md:py-1 rounded-md border uppercase tracking-wide ${styles.badge}`}>
                                   {unit.uniName}
                                 </span>
                               </div>
-                              <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-                                <span className={`font-mono font-bold text-2xl ${styles.code}`}>
+                              <div className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 md:gap-1 sm:gap-2 md:sm:gap-3">
+                                <span className={`font-mono font-bold text-base md:text-2xl ${styles.code}`}>
                                   {unit.code}
                                 </span>
-                                <h3 className={`font-medium text-lg ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                                <h3 className={`font-medium text-xs md:text-lg ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                                   {unit.name}
                                 </h3>
                               </div>
                             </div>
-                            <ArrowRight className={`w-6 h-6 ml-4 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`} />
+                            <ArrowRight className={`w-4 h-4 md:w-6 md:h-6 ml-2 md:ml-4 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`} />
                           </div>
                         </Link>
                       );
                     })}
                   </div>
                   {filteredUnits.length === 20 && (
-                    <p className={`text-center mt-4 text-sm ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>
+                    <p className={`text-center mt-2 md:mt-4 text-xs md:text-sm ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>
                       Showing top 20 results. Try a more specific search.
                     </p>
                   )}
@@ -277,22 +277,22 @@ function SearchContent() {
 
               {/* No Results */}
               {filteredUniversities.length === 0 && filteredUnits.length === 0 && (
-                <div className="text-center py-12">
-                  <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 ${
+                <div className="text-center py-8 md:py-12">
+                  <div className={`inline-flex items-center justify-center w-12 h-12 md:w-16 md:h-16 rounded-full mb-3 md:mb-4 ${
                     theme === 'dark' ? 'bg-slate-800 text-gray-600' : 'bg-gray-100 text-gray-400'
                   }`}>
-                    <Search className="w-8 h-8" />
+                    <Search className="w-6 h-6 md:w-8 md:h-8" />
                   </div>
-                  <h3 className="text-xl font-bold mb-2">No results found</h3>
-                  <p className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>
+                  <h3 className="text-base md:text-xl font-bold mb-1 md:mb-2">No results found</h3>
+                  <p className={`text-xs md:text-base ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                     We couldn't find any universities or units matching "{query}".
                   </p>
                 </div>
               )}
             </div>
           ) : (
-            <div className="text-center py-12">
-              <p className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>
+            <div className="text-center py-8 md:py-12">
+              <p className={`text-xs md:text-base ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 Type above to search for universities or units.
               </p>
             </div>

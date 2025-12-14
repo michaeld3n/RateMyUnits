@@ -81,9 +81,9 @@ export async function POST(request: NextRequest) {
     }
     
     // Validate overall rating
-    if (data.ratings.overall === undefined || data.ratings.overall < 0 || data.ratings.overall > 5) {
+    if (data.ratings.overall === undefined || data.ratings.overall < 0 || data.ratings.overall > 10) {
       return NextResponse.json(
-        { error: 'Invalid overall rating. Must be between 0 and 5.' },
+        { error: 'Invalid overall rating. Must be between 0 and 10.' },
         { status: 400 }
       );
     }
@@ -189,6 +189,25 @@ export async function POST(request: NextRequest) {
       }
     }
     
+    // Calculate overall rating server-side to ensure consistency (Mean of 12 components * 2)
+    // This ensures the overall rating is always exactly derived from the components
+    const componentSum = 
+      data.ratings.instructional_clarity +
+      data.ratings.workload +
+      data.ratings.difficulty +
+      data.ratings.assessment_fairness +
+      data.ratings.content_clarity +
+      data.ratings.support_access +
+      data.ratings.value_for_effort +
+      data.ratings.enjoyment +
+      data.ratings.stress +
+      data.ratings.career_relevance +
+      data.ratings.learning_value +
+      data.ratings.satisfaction;
+      
+    // Calculate average (0-5 scale) then multiply by 2 for 0-10 scale
+    const calculatedOverallRating = (componentSum / 12) * 2;
+
     // Insert review into Supabase
     console.log('💾 Inserting review into database...');
     
@@ -196,8 +215,8 @@ export async function POST(request: NextRequest) {
     const reviewInsertData: any = {
       unit_id: unitData.id,
       
-      // Overall rating (required)
-      overall_rating: data.ratings.overall,
+      // Overall rating (Calculated server-side)
+      overall_rating: calculatedOverallRating,
       
       // Dimension ratings (using schema column names)
       instructional_clarity: data.ratings.instructional_clarity,

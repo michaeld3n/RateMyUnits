@@ -127,43 +127,43 @@ export default function StatisticsPage() {
         : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'
     }`}>
       <Header />
-      <main className="flex-1 pt-28 pb-16 px-6 relative z-10">
+      <main className="flex-1 pt-16 md:pt-28 pb-6 md:pb-16 px-2 md:px-6 relative z-10">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="text-center mb-12">
-            <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+          <div className="text-center mb-4 md:mb-12">
+            <h1 className={`text-lg md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               📊 Platform <span className="text-blue-600">Statistics</span>
             </h1>
-            <p className={`text-lg ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+            <p className={`text-[10px] md:text-sm lg:text-lg px-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
               Real-time insights into our growing community
             </p>
           </div>
 
           {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-6 mb-4 md:mb-12">
             {stats.map((stat, index) => (
               <div
                 key={index}
-                className={`rounded-2xl p-8 shadow-xl transition-all duration-300 hover:scale-105 ${
+                className={`rounded-lg md:rounded-2xl p-2.5 md:p-6 lg:p-8 shadow-lg md:shadow-xl transition-all duration-300 hover:scale-105 ${
                   theme === 'dark'
                     ? 'bg-slate-900 border border-slate-800'
                     : 'bg-white border border-gray-200'
                 }`}
               >
-                <div className="flex items-center gap-4 mb-4">
-                  <div className={`text-5xl p-4 rounded-xl bg-gradient-to-br ${stat.color}`}>
+                <div className="flex items-center gap-1.5 md:gap-4 mb-1 md:mb-4">
+                  <div className={`text-xl md:text-3xl lg:text-4xl xl:text-5xl p-1.5 md:p-3 lg:p-4 rounded-md md:rounded-xl bg-gradient-to-br ${stat.color}`}>
                     {stat.icon}
                   </div>
                   <div className="flex-1">
-                    <div className={`text-4xl font-bold bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}>
+                    <div className={`text-lg md:text-2xl lg:text-3xl xl:text-4xl font-bold bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}>
                       {stat.value.toLocaleString()}
                     </div>
-                    <div className={`text-lg font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <div className={`text-[10px] md:text-sm lg:text-base xl:text-lg font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                       {stat.label}
                     </div>
                   </div>
                 </div>
-                <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`text-[8px] md:text-xs lg:text-sm leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   {stat.description}
                 </p>
               </div>
@@ -171,13 +171,13 @@ export default function StatisticsPage() {
           </div>
 
           {/* University Breakdown Table */}
-          <div className={`rounded-2xl overflow-hidden ${
+          <div className={`rounded-lg md:rounded-2xl overflow-hidden ${
             theme === 'dark'
               ? 'bg-slate-900 border border-slate-800'
               : 'bg-white border border-gray-200'
           }`}>
-            <div className="p-6 md:p-8">
-              <h2 className={`text-2xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <div className="p-2 md:p-6 lg:p-8">
+              <h2 className={`text-sm md:text-xl lg:text-2xl font-bold mb-2 md:mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 University Breakdown
               </h2>
               
@@ -238,49 +238,49 @@ export default function StatisticsPage() {
               </div>
 
               {/* Mobile Cards */}
-              <div className="md:hidden space-y-4">
+              <div className="md:hidden space-y-2">
                 {universityBreakdown.map((uni) => (
                   <div 
                     key={uni.slug}
-                    className={`rounded-xl p-4 ${
+                    className={`rounded-lg p-2.5 ${
                       theme === 'dark' ? 'bg-slate-800' : 'bg-gray-50'
                     }`}
                   >
                     <Link href={`/university/${uni.slug}`}>
-                      <h3 className={`font-bold mb-3 text-lg ${theme === 'dark' ? 'text-white' : 'text-gray-900'} hover:underline hover:text-blue-600 transition-colors`}>
+                      <h3 className={`font-bold mb-2 text-xs ${theme === 'dark' ? 'text-white' : 'text-gray-900'} hover:underline hover:text-blue-600 transition-colors`}>
                         {uni.name}
                       </h3>
                     </Link>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <div className={`text-xs mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-[8px] mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           Degrees
                         </div>
-                        <div className={`text-lg font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                        <div className={`text-sm font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
                           {uni.degrees}
                         </div>
                       </div>
                       <div>
-                        <div className={`text-xs mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-[8px] mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           Majors
                         </div>
-                        <div className={`text-lg font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                        <div className={`text-sm font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
                           {uni.majors}
                         </div>
                       </div>
                       <div>
-                        <div className={`text-xs mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-[8px] mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           Units
                         </div>
-                        <div className={`text-lg font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                        <div className={`text-sm font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
                           {uni.units}
                         </div>
                       </div>
                       <div>
-                        <div className={`text-xs mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-[8px] mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           Reviews
                         </div>
-                        <div className={`text-lg font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                        <div className={`text-sm font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
                           {isLoading ? '...' : (universityReviews[uni.slug] || 0).toLocaleString()}
                         </div>
                       </div>

@@ -253,17 +253,17 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
       
       <Header />
 
-      <main className="pt-28 pb-16 relative z-10">
-        <div className="max-w-7xl mx-auto px-8">
+      <main className="pt-20 md:pt-28 pb-10 md:pb-16 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           
           {/* University Info Card */}
-          <div className={`rounded-2xl overflow-hidden border shadow-xl ${
+          <div className={`rounded-xl md:rounded-2xl overflow-hidden border shadow-xl ${
             theme === 'dark' 
               ? 'bg-slate-800 border-slate-700' 
               : 'bg-white border-gray-200'
           }`}>
             {/* Header with Background Image */}
-            <div className="relative h-56 overflow-hidden">
+            <div className="relative h-28 md:h-48 lg:h-56 overflow-hidden">
               {/* Background Image (if available) or Logo Background */}
               <div className="absolute inset-0">
                 {uniInfo?.backgroundImage ? (
@@ -291,11 +291,11 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
               }`} />
               
               {/* Content Container */}
-              <div className="absolute inset-0 flex items-center px-8">
-                <div className="flex items-center gap-6">
+              <div className="absolute inset-0 flex items-center px-2 md:px-6 lg:px-8">
+                <div className="flex items-center gap-2 md:gap-4 lg:gap-6">
                   {/* Logo Icon on Left */}
                   <div className="flex-shrink-0">
-                    <div className="w-28 h-28 rounded-xl shadow-2xl overflow-hidden">
+                    <div className="w-12 h-12 md:w-20 md:h-20 lg:w-28 lg:h-28 rounded-md md:rounded-lg lg:rounded-xl shadow-2xl overflow-hidden">
                       <Image
                         src={uniInfo?.logo || ''}
                         alt={`${universityName} logo`}
@@ -308,13 +308,13 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
                   
                   {/* Text Content on Right */}
                   <div className="flex-grow">
-                    <h1 className="text-4xl font-bold mb-2 text-white drop-shadow-lg">
+                    <h1 className="text-sm md:text-2xl lg:text-3xl xl:text-4xl font-bold mb-0.5 md:mb-2 text-white drop-shadow-lg">
                       {universityName}
                     </h1>
-                    <p className="text-base text-white/90 drop-shadow-md mb-1">
+                    <p className="text-[10px] md:text-sm lg:text-base text-white/90 drop-shadow-md mb-0 md:mb-1">
                       📍 {uniInfo?.location}
                     </p>
-                    <p className="text-sm text-white/80 drop-shadow-md">
+                    <p className="hidden md:block text-xs lg:text-sm text-white/80 drop-shadow-md">
                       {uniInfo?.country === 'Australia' ? '🇦🇺 Australia' : '🇳🇿 New Zealand'}
                     </p>
                   </div>
@@ -323,69 +323,17 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
 
               {/* Social Media Links - Bottom Right */}
               {uniInfo?.socialLinks && (
-                <div className="absolute bottom-4 right-4 flex gap-2">
+                <div className="absolute bottom-1 md:bottom-2 lg:bottom-3 xl:bottom-4 right-1 md:right-2 lg:right-3 xl:right-4 flex gap-1 md:gap-1.5 lg:gap-2">
                   {uniInfo.socialLinks.website && (
                     <a
                       href={uniInfo.socialLinks.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-all hover:scale-110 shadow-lg"
+                      className="w-6 h-6 md:w-9 md:h-9 lg:w-10 lg:h-10 xl:w-11 xl:h-11 rounded-md bg-white/95 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-all hover:scale-110 shadow-lg"
                       title="Website"
                     >
-                      <svg className="w-5 h-5 text-gray-800" fill="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-3.5 h-3.5 md:w-5 md:h-5 lg:w-5.5 lg:h-5.5 xl:w-6 xl:h-6 text-gray-800" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
-                      </svg>
-                    </a>
-                  )}
-                  {uniInfo.socialLinks.instagram && (
-                    <a
-                      href={uniInfo.socialLinks.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-all hover:scale-110 shadow-lg"
-                      title="Instagram"
-                    >
-                      <svg className="w-5 h-5 text-gray-800" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                      </svg>
-                    </a>
-                  )}
-                  {uniInfo.socialLinks.linkedin && (
-                    <a
-                      href={uniInfo.socialLinks.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-all hover:scale-110 shadow-lg"
-                      title="LinkedIn"
-                    >
-                      <svg className="w-5 h-5 text-gray-800" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                      </svg>
-                    </a>
-                  )}
-                  {uniInfo.socialLinks.facebook && (
-                    <a
-                      href={uniInfo.socialLinks.facebook}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-all hover:scale-110 shadow-lg"
-                      title="Facebook"
-                    >
-                      <svg className="w-5 h-5 text-gray-800" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                      </svg>
-                    </a>
-                  )}
-                  {uniInfo.socialLinks.twitter && (
-                    <a
-                      href={uniInfo.socialLinks.twitter}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-all hover:scale-110 shadow-lg"
-                      title="Twitter / X"
-                    >
-                      <svg className="w-5 h-5 text-gray-800" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
                       </svg>
                     </a>
                   )}
@@ -394,23 +342,12 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
                       href={uniInfo.socialLinks.reddit}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-all hover:scale-110 shadow-lg"
+                      className="w-6 h-6 md:w-9 md:h-9 lg:w-10 lg:h-10 xl:w-11 xl:h-11 rounded-md bg-white/95 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-all hover:scale-110 shadow-lg"
                       title="Reddit"
                     >
-                      <svg className="w-5 h-5 text-gray-800" fill="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-3.5 h-3.5 md:w-5 md:h-5 lg:w-5.5 lg:h-5.5 xl:w-6 xl:h-6 text-gray-800" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/>
                       </svg>
-                    </a>
-                  )}
-                  {uniInfo.socialLinks.wikipedia && (
-                    <a
-                      href={uniInfo.socialLinks.wikipedia}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-all hover:scale-110 shadow-lg"
-                      title="Wikipedia"
-                    >
-                      <span className="text-xl font-bold text-gray-800" style={{ fontFamily: 'Georgia, serif' }}>W</span>
                     </a>
                   )}
                 </div>
@@ -418,44 +355,44 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
             </div>
             
             {/* Content */}
-            <div className="p-8">
+            <div className="p-3 md:p-6 lg:p-8">
               {uniInfo && (
                 <>
-                  <p className={`text-base mb-6 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                  <p className={`text-xs md:text-sm lg:text-base mb-3 md:mb-6 line-clamp-2 md:line-clamp-none ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                     {uniInfo.description}
                   </p>
                   
-                  {/* Stats Grid */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                  {/* Stats Grid - Hidden on Mobile */}
+                  <div className="hidden md:grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 lg:gap-6">
                     <div className="text-center">
-                      <div className={`text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                      <div className={`text-xs lg:text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                         🏛️ ESTABLISHED
                       </div>
-                      <div className={`text-3xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+                      <div className={`text-2xl lg:text-3xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
                         {uniInfo.established}
                       </div>
                     </div>
                     <div className="text-center">
-                      <div className={`text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                      <div className={`text-xs lg:text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                         👥 STUDENTS
                       </div>
-                      <div className={`text-3xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+                      <div className={`text-2xl lg:text-3xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
                         {uniInfo.students}
                       </div>
                     </div>
                     <div className="text-center">
-                      <div className={`text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                      <div className={`text-xs lg:text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                         📚 SUPPORTED UNITS
                       </div>
-                      <div className={`text-3xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+                      <div className={`text-2xl lg:text-3xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
                         {units.length}
                       </div>
                     </div>
                     <div className="text-center">
-                      <div className={`text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                      <div className={`text-xs lg:text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                         🎓 SUPPORTED DEGREES
                       </div>
-                      <div className={`text-3xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+                      <div className={`text-2xl lg:text-3xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
                         {degrees.length}
                       </div>
                     </div>
@@ -466,16 +403,16 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
           </div>
 
           {/* Supported Degrees */}
-          <div className="mb-12 mt-5">
-            <h2 className={`text-3xl font-bold mb-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-700'}`}>
+          <div className="mb-8 md:mb-12 mt-4 md:mt-5">
+            <h2 className={`text-xl md:text-2xl lg:text-3xl font-bold mb-2 md:mb-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-700'}`}>
               Supported Degrees
             </h2>
-            <p className={`mb-6 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`mb-4 md:mb-6 text-xs md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
               {degrees.length} Degrees available
             </p>
             
             {degrees.length > 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
                 {degrees.map(degree => {
                   const degreeWithStats = degreeStats.find(d => d.slug === degree.slug);
                   const majorCount = degreeWithStats?.majorCount || 0;
@@ -484,16 +421,16 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
                     <Link
                       key={degree.slug}
                       href={`/university/${university}/degree/${degree.slug}`}
-                      className={`p-4 rounded-lg border transition-all hover:shadow-lg hover:scale-105 ${
+                      className={`p-3 md:p-4 rounded-lg border transition-all hover:shadow-lg hover:scale-105 ${
                         theme === 'dark'
                           ? 'bg-slate-800 border-slate-700 hover:border-blue-500'
                           : 'bg-white border-gray-200 hover:border-blue-500'
                       }`}
                     >
-                      <h3 className={`text-sm font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      <h3 className={`text-xs md:text-sm font-bold mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                         {degree.name}
                       </h3>
-                      <p className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                      <p className={`text-[10px] md:text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                         Degree | {majorCount} Major{majorCount !== 1 ? 's' : ''}/Subject{majorCount !== 1 ? 's' : ''}
                       </p>
                     </Link>
@@ -508,11 +445,11 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
           </div>
 
           {/* Units & Reviews */}
-          <div className="mt-8">
-            <h2 className={`text-3xl font-bold mb-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-700'}`}>
+          <div className="mt-6 md:mt-8">
+            <h2 className={`text-xl md:text-2xl lg:text-3xl font-bold mb-2 md:mb-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-700'}`}>
               Units & Reviews
             </h2>
-            <p className={`mb-6 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`mb-4 md:mb-6 text-xs md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
               {searchTerm 
                 ? `Showing ${displayedUnits.length} of ${units.length} Units • Sorted by reviews` 
                 : visibleCount >= sortedUnits.length
@@ -521,13 +458,13 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
             </p>
             
             {/* Search */}
-            <div className="mb-6">
+            <div className="mb-4 md:mb-6">
               <input
                 type="text"
                 placeholder="Search units by code or name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className={`w-full px-4 py-3 rounded-lg border ${
+                className={`w-full px-3 md:px-4 py-2 md:py-3 rounded-lg border text-sm md:text-base ${
                   theme === 'dark'
                     ? 'bg-slate-800 border-slate-700 text-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
                     : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
@@ -539,7 +476,7 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
               <>
                 {/* Loading Skeleton - Show while fetching review stats */}
                 {isLoadingStats && Object.keys(unitReviewCounts).length === 0 ? (
-                  <div className="grid md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-2 md:grid-cols-2 gap-2 md:gap-6">
                     {[1, 2, 3, 4, 5, 6].map(i => (
                       <div
                         key={i}
@@ -559,7 +496,7 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
                   /* Units Grid - 2 columns */
                   <>
                     {displayedUnits.length > 0 && (
-                      <div className="grid md:grid-cols-2 gap-6">
+                      <div className="grid grid-cols-2 md:grid-cols-2 gap-2 md:gap-6">
                         {displayedUnits.map(unit => {
                           const reviewData = unitReviewCounts[unit.code];
                           const reviewCount = reviewData?.count || 0;
@@ -638,49 +575,49 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
           </div>
 
           {/* University Statistics Section */}
-          <div className={`mt-16 mb-12 rounded-2xl overflow-hidden border shadow-xl ${
+          <div className={`mt-8 md:mt-16 mb-6 md:mb-12 rounded-lg md:rounded-2xl overflow-hidden border shadow-md md:shadow-xl ${
             theme === 'dark' 
               ? 'bg-slate-800 border-slate-700' 
               : 'bg-white border-gray-200'
           }`}>
-            <div className={`p-6 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-              <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <div className={`p-3 md:p-6 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
+              <h2 className={`text-base md:text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 University Statistics
               </h2>
-              <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-[10px] md:text-sm mt-0.5 md:mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 Unit and review breakdown by degree
               </p>
             </div>
             
-            <div className="p-6">
-              {/* Degree Stats Grid */}
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+            <div className="p-3 md:p-6">
+              {/* Degree Stats Grid - 4 per row on mobile */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 md:gap-4 mb-3 md:mb-6">
                 {degreeStats.map(stat => (
                   <div
                     key={stat.slug}
-                    className={`p-4 rounded-lg border ${
+                    className={`p-1.5 md:p-4 rounded-md md:rounded-lg border ${
                       theme === 'dark'
                         ? 'bg-slate-900 border-slate-700'
                         : 'bg-gray-50 border-gray-200'
                     }`}
                   >
-                    <h3 className={`font-semibold mb-3 text-sm ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    <h3 className={`font-semibold mb-1 md:mb-3 text-[9px] md:text-sm truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {stat.name}
                     </h3>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-1 md:gap-3">
                       <div>
-                        <div className={`text-xs font-medium mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-[7px] md:text-xs font-medium mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           📚 UNITS
                         </div>
-                        <div className={`text-2xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+                        <div className={`text-sm md:text-2xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
                           {stat.unitCount}
                         </div>
                       </div>
                       <div>
-                        <div className={`text-xs font-medium mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-[7px] md:text-xs font-medium mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           ⭐ REVIEWS
                         </div>
-                        <div className={`text-2xl font-bold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>
+                        <div className={`text-sm md:text-2xl font-bold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>
                           {stat.reviewCount}
                         </div>
                       </div>
@@ -690,28 +627,28 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
               </div>
 
               {/* Total Stats */}
-              <div className={`p-6 rounded-xl border-2 ${
+              <div className={`p-3 md:p-6 rounded-lg md:rounded-xl border md:border-2 ${
                 theme === 'dark'
                   ? 'bg-gradient-to-r from-blue-900/20 to-purple-900/20 border-blue-500/30'
                   : 'bg-gradient-to-r from-blue-50 to-purple-50 border-blue-300'
               }`}>
-                <h3 className={`text-lg font-bold mb-4 text-center ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <h3 className={`text-sm md:text-lg font-bold mb-2 md:mb-4 text-center ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   {universityName} Totals
                 </h3>
-                <div className="grid grid-cols-2 gap-6">
+                <div className="grid grid-cols-2 gap-3 md:gap-6">
                   <div className="text-center">
-                    <div className={`text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <div className={`text-[9px] md:text-sm font-semibold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                       📚 TOTAL UNITS
                     </div>
-                    <div className={`text-5xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+                    <div className={`text-2xl md:text-5xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
                       {totalUnits}
                     </div>
                   </div>
                   <div className="text-center">
-                    <div className={`text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <div className={`text-[9px] md:text-sm font-semibold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                       ⭐ TOTAL REVIEWS
                     </div>
-                    <div className={`text-5xl font-bold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>
+                    <div className={`text-2xl md:text-5xl font-bold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>
                       {totalReviews}
                     </div>
                   </div>

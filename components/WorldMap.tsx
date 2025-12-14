@@ -23,15 +23,26 @@ function MapController() {
 export default function WorldMap({ theme }: WorldMapProps) {
   const [geoData, setGeoData] = useState<FeatureCollection | null>(null);
   const [isClient, setIsClient] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
+    
+    // Check if mobile on mount
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
     
     // Fetch simplified world GeoJSON
     fetch('https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json')
       .then(res => res.json())
       .then(data => setGeoData(data))
       .catch(err => console.error('Error loading map data:', err));
+    
+    return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
   if (!isClient || !geoData) {
@@ -119,12 +130,12 @@ export default function WorldMap({ theme }: WorldMapProps) {
         {/* Sydney, Australia */}
         <CircleMarker
           center={[-33.8688, 151.2093]}
-          radius={8}
+          radius={isMobile ? 4 : 8}
           pathOptions={{
             fillColor: theme === 'dark' ? '#10b981' : '#059669', // Green for active
             fillOpacity: 1,
             color: '#fff',
-            weight: 2
+            weight: isMobile ? 1 : 2
           }}
         >
           <Popup>
@@ -139,12 +150,12 @@ export default function WorldMap({ theme }: WorldMapProps) {
         {/* Auckland, New Zealand */}
         <CircleMarker
           center={[-36.8485, 174.7633]}
-          radius={8}
+          radius={isMobile ? 4 : 8}
           pathOptions={{
             fillColor: theme === 'dark' ? '#10b981' : '#059669', // Green for active
             fillOpacity: 1,
             color: '#fff',
-            weight: 2
+            weight: isMobile ? 1 : 2
           }}
         >
           <Popup>
@@ -160,12 +171,12 @@ export default function WorldMap({ theme }: WorldMapProps) {
         {/* Melbourne, Australia */}
         <CircleMarker
           center={[-37.8136, 144.9631]}
-          radius={6}
+          radius={isMobile ? 3 : 6}
           pathOptions={{
             fillColor: theme === 'dark' ? '#64748b' : '#94a3b8',
             fillOpacity: 0.7,
             color: '#fff',
-            weight: 2,
+            weight: isMobile ? 1 : 2,
             dashArray: '4, 4'
           }}
         >
@@ -181,12 +192,12 @@ export default function WorldMap({ theme }: WorldMapProps) {
         {/* Brisbane, Australia */}
         <CircleMarker
           center={[-27.4705, 153.0260]}
-          radius={6}
+          radius={isMobile ? 3 : 6}
           pathOptions={{
             fillColor: theme === 'dark' ? '#64748b' : '#94a3b8',
             fillOpacity: 0.7,
             color: '#fff',
-            weight: 2,
+            weight: isMobile ? 1 : 2,
             dashArray: '4, 4'
           }}
         >
@@ -202,12 +213,12 @@ export default function WorldMap({ theme }: WorldMapProps) {
         {/* Canberra, Australia */}
         <CircleMarker
           center={[-35.2809, 149.1300]}
-          radius={6}
+          radius={isMobile ? 3 : 6}
           pathOptions={{
             fillColor: theme === 'dark' ? '#64748b' : '#94a3b8',
             fillOpacity: 0.7,
             color: '#fff',
-            weight: 2,
+            weight: isMobile ? 1 : 2,
             dashArray: '4, 4'
           }}
         >
@@ -223,12 +234,12 @@ export default function WorldMap({ theme }: WorldMapProps) {
         {/* Dunedin, New Zealand */}
         <CircleMarker
           center={[-45.8788, 170.5028]}
-          radius={6}
+          radius={isMobile ? 3 : 6}
           pathOptions={{
             fillColor: theme === 'dark' ? '#64748b' : '#94a3b8',
             fillOpacity: 0.7,
             color: '#fff',
-            weight: 2,
+            weight: isMobile ? 1 : 2,
             dashArray: '4, 4'
           }}
         >
@@ -244,12 +255,12 @@ export default function WorldMap({ theme }: WorldMapProps) {
         {/* Wellington, New Zealand */}
         <CircleMarker
           center={[-41.2865, 174.7762]}
-          radius={6}
+          radius={isMobile ? 3 : 6}
           pathOptions={{
             fillColor: theme === 'dark' ? '#64748b' : '#94a3b8',
             fillOpacity: 0.7,
             color: '#fff',
-            weight: 2,
+            weight: isMobile ? 1 : 2,
             dashArray: '4, 4'
           }}
         >
@@ -265,12 +276,12 @@ export default function WorldMap({ theme }: WorldMapProps) {
         {/* Christchurch, New Zealand */}
         <CircleMarker
           center={[-43.5321, 172.6362]}
-          radius={6}
+          radius={isMobile ? 3 : 6}
           pathOptions={{
             fillColor: theme === 'dark' ? '#64748b' : '#94a3b8',
             fillOpacity: 0.7,
             color: '#fff',
-            weight: 2,
+            weight: isMobile ? 1 : 2,
             dashArray: '4, 4'
           }}
         >
@@ -285,15 +296,15 @@ export default function WorldMap({ theme }: WorldMapProps) {
       </MapContainer>
       
       {/* Legend - positioned above map tiles with high z-index */}
-      <div className={`absolute bottom-4 left-4 p-3 rounded-lg shadow-lg backdrop-blur-md z-[1000] pointer-events-none ${
+      <div className={`absolute bottom-2 left-2 p-1.5 md:p-3 rounded-md md:rounded-lg shadow-lg backdrop-blur-md z-[1000] pointer-events-none ${
         theme === 'dark' ? 'bg-slate-800/95 text-white border border-slate-700' : 'bg-white/95 text-gray-900 border border-gray-200'
       }`}>
-        <div className="flex items-center gap-2 mb-2 text-sm">
-          <div className={`w-4 h-4 rounded ${theme === 'dark' ? 'bg-emerald-500' : 'bg-emerald-600'}`}></div>
+        <div className="flex items-center gap-1 md:gap-2 mb-1 md:mb-2 text-[8px] md:text-sm">
+          <div className={`w-2 h-2 md:w-4 md:h-4 rounded ${theme === 'dark' ? 'bg-emerald-500' : 'bg-emerald-600'}`}></div>
           <span>Active Regions</span>
         </div>
-        <div className="flex items-center gap-2 text-sm">
-          <div className={`w-4 h-4 rounded ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`}></div>
+        <div className="flex items-center gap-1 md:gap-2 text-[8px] md:text-sm">
+          <div className={`w-2 h-2 md:w-4 md:h-4 rounded ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`}></div>
           <span>Coming Soon</span>
         </div>
       </div>

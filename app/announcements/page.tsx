@@ -11,6 +11,14 @@ export default function AnnouncementsPage() {
 
   const announcements = [
     {
+      id: 11,
+      type: 'Update',
+      title: 'Mobile Optimization Complete',
+      date: '14 Dec 2025',
+      content: 'Comprehensive mobile optimization across the entire site is now complete. All pages have been refined for mobile devices with consistent sizing, improved layouts, and better touch interactions on any screen size.',
+      badge: 'Updated'
+    },
+    {
       id: 10,
       type: 'Major Update',
       title: 'Complete Platform Revamp: Search, Mobile & Infrastructure',
@@ -113,18 +121,18 @@ export default function AnnouncementsPage() {
   return (
     <>
       <Header />
-      <main className={`min-h-screen flex flex-col pt-28 pb-16 px-6 relative overflow-hidden ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+      <main className={`min-h-screen flex flex-col pt-16 md:pt-28 pb-6 md:pb-16 px-2 md:px-6 relative overflow-hidden ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
         
         <div className="relative z-10 flex-1">
         <div className="max-w-5xl mx-auto">
           {/* Header */}
-          <div className="text-center mb-12">
-            <h1 className={`text-5xl font-bold mb-4 ${
+          <div className="text-center mb-3 md:mb-12">
+            <h1 className={`text-lg md:text-4xl lg:text-5xl font-bold mb-1 md:mb-4 ${
               theme === 'dark' ? 'text-white' : 'text-gray-900'
             }`}>
               Announcements
             </h1>
-            <p className={`text-lg ${
+            <p className={`text-[10px] md:text-sm lg:text-lg px-2 ${
               theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
             }`}>
               Latest updates, features, and patch notes from the RateMyUnits team
@@ -132,38 +140,38 @@ export default function AnnouncementsPage() {
           </div>
 
           {/* Announcements Timeline */}
-          <div className="space-y-6">
+          <div className="space-y-2 md:space-y-6">
             {announcements.map((announcement, index) => (
               <div
                 key={announcement.id}
-                className={`rounded-xl p-6 border-2 transition-all hover:shadow-lg ${
+                className={`rounded-lg md:rounded-xl p-2.5 md:p-6 border-2 transition-all hover:shadow-lg ${
                   theme === 'dark'
                     ? 'bg-slate-800/90 border-slate-700 hover:border-slate-600'
                     : 'bg-white/95 border-gray-200 hover:border-blue-300'
                 }`}
               >
-                <div className="flex items-start justify-between gap-4 mb-3">
+                <div className="flex items-start justify-between gap-1.5 md:gap-4 mb-1.5 md:mb-3">
                   <div>
-                    <h3 className={`text-xl font-bold mb-1 ${
+                    <h3 className={`text-xs md:text-lg lg:text-xl font-bold mb-0.5 ${
                       theme === 'dark' ? 'text-white' : 'text-gray-900'
                     }`}>
                       {announcement.title}
                     </h3>
-                    <p className={`text-sm ${
+                    <p className={`text-[9px] md:text-sm ${
                       theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
                     }`}>
                       {announcement.type} • {announcement.date}
                     </p>
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap ${getBadgeColor(announcement.badge)}`}>
+                  <span className={`px-1.5 md:px-3 py-0.5 md:py-1 rounded-full text-[8px] md:text-xs font-semibold border whitespace-nowrap ${getBadgeColor(announcement.badge)}`}>
                     {announcement.badge}
                   </span>
                 </div>
-                <div className={`${
+                <div className={`text-[10px] md:text-sm lg:text-base leading-tight md:leading-normal ${
                   theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
                 }`}>
                   {announcement.content.split('\n').map((paragraph, idx) => (
-                    <p key={idx} className={idx > 0 ? 'mt-3' : ''}>
+                    <p key={idx} className={idx > 0 ? 'mt-1.5 md:mt-3' : ''}>
                       {paragraph}
                     </p>
                   ))}
@@ -173,17 +181,17 @@ export default function AnnouncementsPage() {
           </div>
 
           {/* Bottom Info */}
-          <div className={`mt-12 p-6 rounded-xl border-2 text-center ${
+          <div className={`mt-4 md:mt-12 p-2.5 md:p-6 rounded-lg md:rounded-xl border-2 text-center ${
             theme === 'dark'
               ? 'bg-slate-800/50 border-slate-700'
               : 'bg-white border-gray-200'
           }`}>
-            <p className={`font-semibold mb-2 ${
+            <p className={`font-semibold mb-1 md:mb-2 text-xs md:text-base ${
               theme === 'dark' ? 'text-white' : 'text-gray-900'
             }`}>
               Stay Updated
             </p>
-            <p className={`text-sm mb-4 ${
+            <p className={`text-[9px] md:text-sm mb-2 md:mb-4 ${
               theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
             }`}>
               Follow us on Instagram for the latest news and updates
@@ -192,9 +200,9 @@ export default function AnnouncementsPage() {
               href="https://www.instagram.com/ratemyunits"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg hover:shadow-xl transition-all"
+              className="inline-flex items-center gap-1.5 md:gap-2 px-3 md:px-6 py-1.5 md:py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg text-[10px] md:text-sm hover:shadow-xl transition-all"
             >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3.5 h-3.5 md:w-5 md:h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
               </svg>
               @ratemyunits

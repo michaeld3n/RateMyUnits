@@ -118,7 +118,7 @@ export default function Hero() {
   };
 
   return (
-    <div className={`min-h-screen relative overflow-hidden max-w-full ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-cyan-50 via-purple-50 to-pink-50'}`}>
+    <div className={`min-h-[85vh] md:min-h-screen relative overflow-hidden max-w-full ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-cyan-50 via-purple-50 to-pink-50'}`}>
       {/* Background Image Slideshow */}
       <div className="absolute inset-0">
         {backgroundImages.map((imageUrl, index) => (
@@ -138,22 +138,22 @@ export default function Hero() {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col items-center justify-center h-screen px-6 pt-12 text-center max-w-full overflow-x-hidden">
+      <div className="relative z-10 flex flex-col items-center justify-center min-h-[85vh] md:h-screen px-4 md:px-6 pt-16 md:pt-12 pb-8 md:pb-0 text-center max-w-full overflow-x-hidden">
         {/* Main Heading with Cycling Text */}
-        <div className="mb-0 w-full flex items-center justify-center">
-          <div className="relative h-[130px] md:h-[150px] flex items-center justify-center overflow-visible">
+        <div className="mb-2 md:mb-0 w-full flex items-center justify-center">
+          <div className="relative h-[80px] md:h-[130px] lg:h-[150px] flex items-center justify-center overflow-visible">
             {showAnimation ? (
               <LogoAnimation 
-                className="text-5xl md:text-7xl" 
+                className="text-3xl md:text-5xl lg:text-7xl" 
                 onComplete={() => setShowAnimation(false)} 
               />
             ) : (
-              <div className="flex items-center justify-center gap-2 md:gap-3 text-5xl md:text-7xl font-bold leading-none">
+              <div className="flex items-center justify-center gap-1 md:gap-2 lg:gap-3 text-3xl md:text-5xl lg:text-7xl font-bold leading-none">
                 <div className="flex items-center relative" style={{ paddingLeft: '1.6em' }}>
                   <div className="absolute left-0 top-0 bottom-0 flex items-center">
                     <img src="/RMULogoFinale.png" alt="Logo" className="w-[1.3em] h-[1.3em] object-contain" />
                   </div>
-                  <div className={`flex items-baseline whitespace-nowrap ${theme === 'dark' ? '' : 'bg-white/80 backdrop-blur-sm px-3 py-1 rounded-xl'}`}>
+                  <div className={`flex items-baseline whitespace-nowrap ${theme === 'dark' ? '' : 'bg-white/80 backdrop-blur-sm px-2 md:px-3 py-0.5 md:py-1 rounded-lg md:rounded-xl'}`}>
                     <span className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>RateMy</span>
                     <span className="text-blue-600">Units.com</span>
                   </div>
@@ -164,19 +164,19 @@ export default function Hero() {
         </div>
 
         {/* Tagline */}
-        <p className={`text-sm md:text-base lg:text-lg mb-6 md:mb-7 max-w-2xl px-4 ${theme === 'dark' ? 'text-white/90' : 'text-black font-medium'}`}>
+        <p className={`text-xs md:text-sm lg:text-base mb-4 md:mb-6 lg:mb-7 max-w-2xl px-4 ${theme === 'dark' ? 'text-white/90' : 'text-black font-medium'}`}>
           Plan your future education, with past student experience.
         </p>
 
         {/* Search Box */}
-        <div className={`w-full max-w-2xl mb-8 md:mb-10 rounded-xl md:rounded-2xl shadow-xl border p-4 md:p-6 relative z-50 ${
+        <div className={`w-full max-w-2xl mb-4 md:mb-8 lg:mb-10 rounded-lg md:rounded-xl lg:rounded-2xl shadow-xl border p-3 md:p-4 lg:p-6 relative z-50 ${
           theme === 'dark'
             ? 'bg-slate-800/90 border-white/10'
             : 'bg-white/90 border-white/30'
         }`}>
           {/* Search Type Toggle - Futuristic Design */}
-          <div className="flex justify-center mb-6">
-            <div className={`relative flex p-1.5 rounded-full ${
+          <div className="flex justify-center mb-3 md:mb-4 lg:mb-6">
+            <div className={`relative flex p-1 md:p-1.5 rounded-full ${
               theme === 'dark' 
                 ? 'bg-slate-950/50 border border-slate-700/50 backdrop-blur-xl' 
                 : 'bg-gray-100/50 border border-gray-200/50 backdrop-blur-xl'
@@ -185,7 +185,7 @@ export default function Hero() {
                 <button
                   key={type}
                   onClick={() => setSearchType(type)}
-                  className={`relative px-8 py-2.5 rounded-full text-sm font-medium transition-colors duration-300 z-10 cursor-pointer ${
+                  className={`relative px-4 md:px-6 lg:px-8 py-1.5 md:py-2 lg:py-2.5 rounded-full text-xs md:text-sm font-medium transition-colors duration-300 z-10 cursor-pointer ${
                     searchType === type
                       ? (theme === 'dark' ? 'text-white' : 'text-gray-900')
                       : (theme === 'dark' ? 'text-slate-400 hover:text-slate-200' : 'text-gray-500 hover:text-gray-700')
@@ -210,13 +210,13 @@ export default function Hero() {
 
           {/* Search Input */}
           <div className="relative z-[60]" ref={searchRef}>
-            <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-2 md:gap-3">
+            <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-2">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={searchType === 'units' ? 'Search for unit codes or unit names' : 'Search for Universities...'}
-                className={`flex-1 px-4 md:px-5 py-2.5 md:py-3 rounded-lg md:rounded-xl text-sm md:text-base border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                className={`flex-1 px-3 md:px-4 lg:px-5 py-2 md:py-2.5 lg:py-3 rounded-lg md:rounded-xl text-sm md:text-base border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                   theme === 'dark'
                     ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
                     : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
@@ -224,7 +224,7 @@ export default function Hero() {
               />
               <button
                 type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 md:py-3 rounded-lg md:rounded-xl font-medium transition-colors text-sm md:text-base cursor-pointer whitespace-nowrap"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 md:px-6 py-2 md:py-2.5 lg:py-3 rounded-lg md:rounded-xl font-medium transition-colors text-sm md:text-base cursor-pointer whitespace-nowrap"
               >
                 Search
               </button>
@@ -232,7 +232,7 @@ export default function Hero() {
 
             {/* Search Results Dropdown */}
             {showDropdown && (
-              <div className={`absolute left-0 right-0 mt-2 rounded-lg md:rounded-xl shadow-2xl border overflow-hidden z-[60] max-h-[60vh] overflow-y-auto ${
+              <div className={`absolute left-0 right-0 mt-1 md:mt-2 rounded-lg md:rounded-xl shadow-2xl border overflow-hidden z-[60] max-h-[50vh] md:max-h-[60vh] overflow-y-auto ${
                 theme === 'dark'
                   ? 'bg-slate-800 border-slate-700'
                   : 'bg-white border-gray-200'
@@ -241,16 +241,16 @@ export default function Hero() {
                   <button
                     key={unit.id}
                     onClick={() => handleUnitClick(unit)}
-                    className={`w-full text-left px-4 md:px-5 py-3 transition-colors border-b last:border-b-0 cursor-pointer ${
+                    className={`w-full text-left px-3 md:px-4 lg:px-5 py-2 md:py-3 transition-colors border-b last:border-b-0 cursor-pointer ${
                       theme === 'dark'
                         ? 'border-slate-700 hover:bg-slate-700'
                         : 'border-gray-100 hover:bg-gray-50'
                     }`}
                   >
-                    <div className={`font-semibold text-sm md:text-base ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    <div className={`font-semibold text-xs md:text-sm lg:text-base ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {unit.code}: {unit.name}
                     </div>
-                    <div className={`text-xs md:text-sm mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                    <div className={`text-[10px] md:text-xs lg:text-sm mt-0.5 md:mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                       {unit.university} | {unit.faculty}
                     </div>
                   </button>
@@ -259,16 +259,16 @@ export default function Hero() {
                   <button
                     key={university.slug}
                     onClick={() => handleUniversityClick(university)}
-                    className={`w-full text-left px-4 md:px-5 py-3 transition-colors border-b last:border-b-0 cursor-pointer ${
+                    className={`w-full text-left px-3 md:px-4 lg:px-5 py-2 md:py-3 transition-colors border-b last:border-b-0 cursor-pointer ${
                       theme === 'dark'
                         ? 'border-slate-700 hover:bg-slate-700'
                         : 'border-gray-100 hover:bg-gray-50'
                     }`}
                   >
-                    <div className={`font-semibold text-sm md:text-base ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    <div className={`font-semibold text-xs md:text-sm lg:text-base ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {university.name}
                     </div>
-                    <div className={`text-xs md:text-sm mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                    <div className={`text-[10px] md:text-xs lg:text-sm mt-0.5 md:mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                       {university.location}, {university.country}
                     </div>
                   </button>
@@ -277,7 +277,7 @@ export default function Hero() {
             )}
           </div>
 
-          <p className={`text-xs mt-3 md:mt-4 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+          <p className={`text-xs mt-2 md:mt-3 lg:mt-4 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
             {searchType === 'universities' 
               ? 'Find your university'
               : 'Search units and courses'}
@@ -285,7 +285,7 @@ export default function Hero() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-10 w-full max-w-3xl px-4">
+        <div className="grid grid-cols-3 md:grid-cols-3 gap-2 md:gap-4 lg:gap-6 mb-4 md:mb-8 lg:mb-10 w-full max-w-3xl px-2 md:px-4">
           {[
             { number: 3, emoji: '🎓', label: 'Universities' },
             { number: getTotalUnits(), emoji: '📚', label: 'Units Covered' },
@@ -293,22 +293,23 @@ export default function Hero() {
           ].map((stat) => (
             <div
               key={stat.label}
-              className={`rounded-xl md:rounded-2xl p-4 md:p-5 shadow-xl border ${
+              className={`rounded-lg md:rounded-xl lg:rounded-2xl p-2 md:p-4 lg:p-5 shadow-xl border ${
                 theme === 'dark'
                   ? 'bg-white/20 border-white/20'
                   : 'bg-white/90 border-white/60'
               }`}
             >
-              <div className={`text-2xl md:text-3xl lg:text-4xl font-bold mb-1 flex items-center justify-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                <span className="text-xl md:text-2xl lg:text-3xl">{stat.emoji}</span>
+              <div className={`text-lg md:text-2xl lg:text-3xl xl:text-4xl font-bold mb-0.5 md:mb-1 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <span className="text-base md:text-xl lg:text-2xl xl:text-3xl">{stat.emoji}</span>
                 <CountUp 
                   to={stat.number} 
-                  duration={2.5}
+                  duration={5}
+                  delay={0.2}
                   separator=","
                   className={theme === 'dark' ? 'text-white' : 'text-gray-900'}
                 />
               </div>
-              <div className={`text-xs md:text-sm lg:text-base font-medium ${theme === 'dark' ? 'text-white/80' : 'text-gray-700'}`}>
+              <div className={`text-[10px] md:text-xs lg:text-sm xl:text-base font-medium ${theme === 'dark' ? 'text-white/80' : 'text-gray-700'}`}>
                 {stat.label}
               </div>
             </div>
@@ -318,7 +319,7 @@ export default function Hero() {
         {/* Button - Floating */}
         <Link
           href="/universities"
-          className={`px-6 md:px-8 py-3 md:py-3.5 rounded-lg md:rounded-xl font-semibold transition-all duration-300 hover:scale-105 shadow-lg text-sm md:text-base ${
+          className={`px-5 md:px-6 lg:px-8 py-2.5 md:py-3 lg:py-3.5 rounded-lg md:rounded-xl font-semibold transition-all duration-300 hover:scale-105 shadow-lg text-sm md:text-base ${
             theme === 'dark'
               ? 'bg-white text-blue-900 hover:bg-gray-100'
               : 'bg-blue-600 text-white hover:bg-blue-700'

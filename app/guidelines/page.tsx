@@ -10,23 +10,23 @@ export default function GuidelinesPage() {
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
       <Header />
-      <main className="mx-auto max-w-4xl px-6 py-10 pt-28">
+      <main className="mx-auto max-w-4xl px-2 md:px-6 py-4 md:py-10 pt-16 md:pt-28">
         {/* Page Header */}
-        <div className="text-center mb-12">
-          <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+        <div className="text-center mb-3 md:mb-12">
+          <h1 className={`text-lg md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
             Content/Moderation Policy
           </h1>
-          <p className={`text-lg max-w-2xl mx-auto ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+          <p className={`text-[10px] md:text-base lg:text-lg max-w-2xl mx-auto px-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
             RateMyUnits helps students choose better. To keep it fair and legal, please follow these rules.
           </p>
         </div>
 
         {/* Main Guidelines */}
-        <div className={`rounded-2xl p-8 mb-8 shadow-lg ${theme === 'dark' ? 'bg-slate-900/50 border border-slate-800' : 'bg-white border border-gray-200'}`}>
-          <h2 className={`text-2xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+        <div className={`rounded-lg md:rounded-2xl p-2.5 md:p-6 lg:p-8 mb-2 md:mb-8 shadow-lg ${theme === 'dark' ? 'bg-slate-900/50 border border-slate-800' : 'bg-white border border-gray-200'}`}>
+          <h2 className={`text-xs md:text-xl lg:text-2xl font-bold mb-2 md:mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
             Our Guidelines
           </h2>
-          <ol className={`space-y-4 list-decimal pl-6 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <ol className={`space-y-1.5 md:space-y-4 list-decimal pl-3 md:pl-6 text-[9px] md:text-sm lg:text-base leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             <li>
               <strong className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>Focus on the unit, not people.</strong> Discuss materials, assessments, workload, difficulty, and support. Do not name or attack staff or students.
             </li>
@@ -55,11 +55,11 @@ export default function GuidelinesPage() {
         </div>
 
         {/* What Belongs */}
-        <div className={`rounded-2xl p-8 mb-8 shadow-lg ${theme === 'dark' ? 'bg-slate-900/50 border border-slate-800' : 'bg-white border border-gray-200'}`}>
-          <h2 className={`text-2xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+        <div className={`rounded-lg md:rounded-2xl p-2.5 md:p-6 lg:p-8 mb-2 md:mb-8 shadow-lg ${theme === 'dark' ? 'bg-slate-900/50 border border-slate-800' : 'bg-white border border-gray-200'}`}>
+          <h2 className={`text-xs md:text-xl lg:text-2xl font-bold mb-2 md:mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
             What belongs in a good review
           </h2>
-          <ul className={`list-disc space-y-2 pl-6 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <ul className={`list-disc space-y-1 md:space-y-2 pl-3 md:pl-6 text-[9px] md:text-sm lg:text-base leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             <li>Workload (hours/week) and assessment structure</li>
             <li>Clarity of materials and alignment of lectures/exams</li>
             <li>Availability of support/resources (labs, forums, consults)</li>
@@ -68,11 +68,11 @@ export default function GuidelinesPage() {
         </div>
 
         {/* What Doesn't Belong */}
-        <div className={`rounded-2xl p-8 mb-8 shadow-lg ${theme === 'dark' ? 'bg-slate-900/50 border border-slate-800' : 'bg-white border border-gray-200'}`}>
-          <h2 className={`text-2xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+        <div className={`rounded-lg md:rounded-2xl p-2.5 md:p-6 lg:p-8 mb-2 md:mb-8 shadow-lg ${theme === 'dark' ? 'bg-slate-900/50 border border-slate-800' : 'bg-white border border-gray-200'}`}>
+          <h2 className={`text-xs md:text-xl lg:text-2xl font-bold mb-2 md:mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
             What doesn&apos;t belong
           </h2>
-          <ul className={`list-disc space-y-2 pl-6 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <ul className={`list-disc space-y-1 md:space-y-2 pl-3 md:pl-6 text-[9px] md:text-sm lg:text-base leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             <li>Names or identifying details of staff/students</li>
             <li>Accusations about individuals or off-topic rants</li>
             <li>Private documents, chats, or links with PII</li>
@@ -80,20 +80,20 @@ export default function GuidelinesPage() {
         </div>
 
         {/* Review Process */}
-        <div className={`rounded-2xl p-8 mb-8 ${theme === 'dark' ? 'bg-gradient-to-r from-blue-900/30 to-purple-900/30 border border-blue-800' : 'bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200'}`}>
-          <div className="flex items-start gap-4">
-            <div className="text-3xl">🛡️</div>
+        <div className={`rounded-xl md:rounded-2xl p-4 md:p-6 lg:p-8 mb-4 md:mb-8 ${theme === 'dark' ? 'bg-gradient-to-r from-blue-900/30 to-purple-900/30 border border-blue-800' : 'bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200'}`}>
+          <div className="flex items-start gap-2 md:gap-4">
+            <div className="text-xl md:text-2xl lg:text-3xl">🛡️</div>
             <div>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 className={`text-lg md:text-xl lg:text-2xl font-bold mb-2 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Review Process & Moderation
               </h2>
-              <p className={`mb-3 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+              <p className={`mb-2 md:mb-3 text-xs md:text-sm lg:text-base ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                 All reviews submitted to RateMyUnits go through a moderation process before being published. Our team reviews each submission to ensure it meets our community guidelines.
               </p>
-              <p className={`mb-3 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+              <p className={`mb-2 md:mb-3 text-xs md:text-sm lg:text-base ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                 <strong className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>Reviews that violate these guidelines will be rejected.</strong> This includes reviews that name individuals, contain personal information, include hateful content, or fail to focus on the unit itself.
               </p>
-              <p className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+              <p className={`text-xs md:text-sm lg:text-base ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                 We aim to keep RateMyUnits a safe, helpful, and legal platform for students. Thank you for helping us maintain a respectful community!
               </p>
             </div>

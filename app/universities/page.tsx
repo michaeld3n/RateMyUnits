@@ -123,15 +123,15 @@ export default function UniversitiesPage() {
   return (
     <>
       <Header />
-      <main className={`min-h-screen pt-28 pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+      <main className={`min-h-screen pt-20 md:pt-28 pb-12 md:pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
         
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           {/* Header Section */}
-          <div className="text-center mb-8">
-            <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+          <div className="text-center mb-5 md:mb-8">
+            <h1 className={`text-2xl md:text-4xl lg:text-5xl font-bold mb-2 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               Universities <span className="text-blue-600">Directory</span>
             </h1>
-            <p className={`text-lg mb-8 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+            <p className={`text-sm md:text-base lg:text-lg mb-4 md:mb-8 px-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
               Browse universities and explore student reviews
             </p>
 
@@ -143,7 +143,7 @@ export default function UniversitiesPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search universities by name, location, or country..."
-                  className={`w-full px-5 py-3.5 rounded-xl border text-base focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
+                  className={`w-full px-4 md:px-5 py-2.5 md:py-3.5 rounded-lg md:rounded-xl border text-sm md:text-base focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
                     theme === 'dark'
                       ? 'bg-slate-800 border-slate-700 text-white placeholder-gray-400'
                       : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
@@ -163,71 +163,71 @@ export default function UniversitiesPage() {
 
           {/* Results count */}
           {searchQuery && (
-            <div className={`text-center mb-6 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            <div className={`text-center mb-4 md:mb-6 text-xs md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
               Found {filteredUniversities.length} {filteredUniversities.length === 1 ? 'university' : 'universities'}
             </div>
           )}
           
           {/* University Cards */}
           {filteredUniversities.length === 0 ? (
-            <div className={`text-center py-16 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <div className="text-5xl mb-4">🔍</div>
-              <p className="text-lg font-medium mb-2">No universities found</p>
-              <p className="text-sm">Try adjusting your search terms</p>
+            <div className={`text-center py-12 md:py-16 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <div className="text-3xl md:text-5xl mb-3 md:mb-4">🔍</div>
+              <p className="text-base md:text-lg font-medium mb-1 md:mb-2">No universities found</p>
+              <p className="text-xs md:text-sm">Try adjusting your search terms</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-20">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 lg:gap-6 mb-12 md:mb-20">
           {filteredUniversities.map((university) => (
             <Link
               key={university.slug}
               href={`/university/${university.slug}`}
               className="group block"
             >
-              <div className={`h-full rounded-xl transition-all duration-300 hover:shadow-xl ${
+              <div className={`h-full rounded-lg md:rounded-xl transition-all duration-300 hover:shadow-xl ${
                 theme === 'dark' 
                   ? 'bg-slate-900 border border-slate-800 hover:border-slate-700' 
                   : 'bg-white border border-gray-200 hover:border-gray-300 shadow-sm'
               }`}>
                 
                 {/* University Logo Header */}
-                <div className={`p-6 border-b ${theme === 'dark' ? 'border-slate-800' : 'border-gray-100'}`}>
-                  <div className="flex items-center gap-4">
+                <div className={`p-3 md:p-4 lg:p-6 border-b ${theme === 'dark' ? 'border-slate-800' : 'border-gray-100'}`}>
+                  <div className="flex flex-col md:flex-row items-center gap-2 md:gap-3 lg:gap-4">
                     <img 
                       src={university.logo} 
                       alt={`${university.name} logo`}
-                      className="h-16 w-16 object-contain rounded-lg"
+                      className="h-14 w-14 md:h-12 md:w-12 lg:h-16 lg:w-16 object-contain rounded-lg"
                     />
-                    <div className="flex-1">
-                      <h3 className={`text-lg font-bold mb-1 ${
+                    <div className="flex-1 text-center md:text-left">
+                      <h3 className={`text-xs md:text-sm lg:text-base xl:text-lg font-bold mb-0.5 md:mb-1 ${
                         theme === 'dark' ? 'text-white' : 'text-gray-900'
                       }`}>
                         {university.slug === 'unsw' ? 'University of NSW' : university.name}
                       </h3>
-                      <div className={`flex items-center gap-1.5 text-sm ${
+                      <div className={`flex items-center justify-center md:justify-start gap-1 md:gap-1.5 text-[10px] md:text-xs lg:text-sm ${
                         theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
                       }`}>
                         <span>📍</span>
-                        <span>{university.location}, {university.country}</span>
+                        <span>{university.location}</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Stats Grid */}
-                <div className="p-6">
-                  <div className="grid grid-cols-3 gap-4 mb-5">
+                {/* Stats Grid - Hidden on mobile */}
+                <div className="hidden md:block p-4 lg:p-6">
+                  <div className="grid grid-cols-3 gap-2 md:gap-3 lg:gap-4 mb-3 md:mb-4 lg:mb-5">
                     {/* Subjects/Majors */}
                     <div className="text-center">
-                      <div className={`text-xs font-semibold mb-1.5 uppercase tracking-wide ${
+                      <div className={`text-[10px] md:text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
                         theme === 'dark' ? 'text-gray-500' : 'text-gray-500'
                       }`}>
                         Subjects
                       </div>
-                      <div className={`text-2xl font-bold ${
+                      <div className={`text-base md:text-xl lg:text-2xl font-bold ${
                         theme === 'dark' ? 'text-blue-400' : 'text-blue-600'
                       }`}>
                         {isLoading ? (
-                          <span className="text-lg">...</span>
+                          <span className="text-sm md:text-base lg:text-lg">...</span>
                         ) : (
                           <CountUp 
                             to={universityStats[university.slug]?.majors || 0}
@@ -240,16 +240,16 @@ export default function UniversitiesPage() {
                     
                     {/* Units */}
                     <div className="text-center">
-                      <div className={`text-xs font-semibold mb-1.5 uppercase tracking-wide ${
+                      <div className={`text-[10px] md:text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
                         theme === 'dark' ? 'text-gray-500' : 'text-gray-500'
                       }`}>
                         Units
                       </div>
-                      <div className={`text-2xl font-bold ${
+                      <div className={`text-base md:text-xl lg:text-2xl font-bold ${
                         theme === 'dark' ? 'text-blue-400' : 'text-blue-600'
                       }`}>
                         {isLoading ? (
-                          <span className="text-lg">...</span>
+                          <span className="text-sm md:text-base lg:text-lg">...</span>
                         ) : (
                           <CountUp 
                             to={universityStats[university.slug]?.units || 0}
@@ -262,16 +262,16 @@ export default function UniversitiesPage() {
 
                     {/* Reviews */}
                     <div className="text-center">
-                      <div className={`text-xs font-semibold mb-1.5 uppercase tracking-wide ${
+                      <div className={`text-[10px] md:text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
                         theme === 'dark' ? 'text-gray-500' : 'text-gray-500'
                       }`}>
                         Reviews
                       </div>
-                      <div className={`text-2xl font-bold ${
+                      <div className={`text-base md:text-xl lg:text-2xl font-bold ${
                         theme === 'dark' ? 'text-blue-400' : 'text-blue-600'
                       }`}>
                         {isLoading ? (
-                          <span className="text-lg">...</span>
+                          <span className="text-sm md:text-base lg:text-lg">...</span>
                         ) : (
                           <CountUp 
                             to={universityStats[university.slug]?.reviews || 0}
@@ -283,8 +283,8 @@ export default function UniversitiesPage() {
                     </div>
                   </div>
                   
-                  {/* CTA Button */}
-                  <button className={`w-full py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                  {/* CTA Button - Hidden on mobile */}
+                  <button className={`w-full py-2 md:py-2.5 rounded-lg text-xs md:text-sm font-semibold transition-all cursor-pointer ${
                     theme === 'dark'
                       ? 'bg-blue-600 hover:bg-blue-700 text-white'
                       : 'bg-blue-600 hover:bg-blue-700 text-white'
@@ -299,12 +299,12 @@ export default function UniversitiesPage() {
           )}
 
           {/* Interactive Map Section */}
-          <div className="mt-20">
-            <div className="text-center mb-12">
-              <h2 className={`text-3xl md:text-4xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+          <div className="mt-12 md:mt-20">
+            <div className="text-center mb-8 md:mb-12">
+              <h2 className={`text-2xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-4 px-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Find Your <span className="text-blue-600">University</span>
               </h2>
-              <p className={`text-lg ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+              <p className={`text-sm md:text-base lg:text-lg px-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                 Click on any city marker to view universities and navigate directly
               </p>
             </div>
