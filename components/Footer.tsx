@@ -139,7 +139,7 @@ export default function Footer() {
               Contact
             </Link>
           </div>
-          <p className={`text-[9px] md:text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>&copy; 2025 RateMyUnits. All rights reserved.</p>
+          <p className={`text-[9px] md:text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>&copy; 2026 RateMyUnits. All rights reserved.</p>
         </div>
       </div>
     </footer>

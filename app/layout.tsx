@@ -130,7 +130,7 @@ export default function RootLayout({
               <Analytics />
             </Suspense>
             <MobileNotification />
-            <CookieConsent />
+            {/* <CookieConsent /> */}
             {children}
           </BackgroundProvider>
         </ThemeProvider>

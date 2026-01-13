@@ -28,7 +28,7 @@ const universities: University[] = [
   {
     name: 'University of Sydney',
     slug: 'usyd',
-    location: 'Sydney, NSW',
+    location: 'Sydney, NSW, Australia',
     country: 'Australia',
     logo: 'https://www.caigeproject.org.au/wp-content/uploads/2016/08/USYD-Facebook-square-red-logo.jpg',
     wikipedia: 'https://en.wikipedia.org/wiki/University_of_Sydney'
@@ -36,7 +36,7 @@ const universities: University[] = [
   {
     name: 'University of Auckland',
     slug: 'uoa',
-    location: 'Auckland',
+    location: 'Auckland, New Zealand',
     country: 'New Zealand',
     logo: 'https://yt3.googleusercontent.com/RbbFtqxq1ZuxSTLipvnFYpI8eGclhRenzmj-KFJ9-c2_2gSZ9YTzHRkzgIu1aQw3PsCswppA=s900-c-k-c0x00ffffff-no-rj',
     wikipedia: 'https://en.wikipedia.org/wiki/University_of_Auckland'
@@ -44,7 +44,7 @@ const universities: University[] = [
   {
     name: 'University of New South Wales',
     slug: 'unsw',
-    location: 'Sydney, NSW',
+    location: 'Sydney, NSW, Australia',
     country: 'Australia',
     logo: 'https://yt3.googleusercontent.com/X-KOdLUueDG3TjTYG04ZBEHPSrZqJ13tz6arnGPPhDbAaSXiAEFBdv2xfsedPV7fCFN0zHkG=s900-c-k-c0x00ffffff-no-rj',
     wikipedia: 'https://en.wikipedia.org/wiki/University_of_New_South_Wales'

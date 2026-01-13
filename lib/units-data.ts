@@ -44,21 +44,21 @@ export const allUniversities: University[] = [
   {
     slug: 'usyd',
     name: 'University of Sydney',
-    location: 'Sydney, NSW',
+    location: 'Sydney, NSW, Australia',
     country: 'Australia',
     nicknames: ['USYD', 'Sydney Uni', 'Sydney University', 'USyd']
   },
   {
     slug: 'uoa',
     name: 'University of Auckland',
-    location: 'Auckland',
+    location: 'Auckland, New Zealand',
     country: 'New Zealand',
     nicknames: ['UOA', 'Auckland Uni', 'Auckland University', 'UoA']
   },
   {
     slug: 'unsw',
     name: 'University of New South Wales',
-    location: 'Sydney, NSW',
+    location: 'Sydney, NSW, Australia',
     country: 'Australia',
     nicknames: ['UNSW', 'UNSW Sydney', 'New South Wales', 'NSW Uni']
   }

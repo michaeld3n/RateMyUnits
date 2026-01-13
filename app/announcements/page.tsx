@@ -11,6 +11,14 @@ export default function AnnouncementsPage() {
 
   const announcements = [
     {
+      id: 12,
+      type: 'Update',
+      title: 'Back from Vacation - Mobile Refinements & About Page Updates',
+      date: '10 Jan 2026',
+      content: 'Happy New Year. Just got back from vacation and resumed work on improving the site.\n\n**What\'s New:**\n• **Region Pages Mobile Optimization**: The Australia and New Zealand region pages are now ultra-compact for mobile. Everything you see on desktop is now miniaturized to fit perfectly on your phone - 3-column grids, tiny university cards, the whole package. It\'s dense but readable.\n\n• **About Page Vision Update**: Rewrote "The Vision" section to better explain why RateMyUnits is different. Focused on our 12 comprehensive rating components and the fact that we review units, not lecturers. This distinction matters for understanding your actual study experience.\n\n• **Button & Text Centering**: Fixed a bunch of small alignment issues on the region pages. All those "View Units" and "Suggest a University" buttons now have properly centered text.\n\nUni 2026 starts soon and we will begin a marketing push very soon. Ads have now launched but is fully managed by google adsense (crawler bot placement) as of now. Will plan better ad placement and restrict the amount of them soon. Our main aim now is to increase the natural traffic, SEO and the amount of reviews on the site.',
+      badge: 'Updated'
+    },
+    {
       id: 11,
       type: 'Update',
       title: 'Mobile Optimization Complete',

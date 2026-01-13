@@ -82,9 +82,14 @@ export default function AboutPage() {
                         The Vision
                       </h3>
                     </div>
-                    <p className={`text-xs md:text-sm lg:text-base leading-relaxed font-light ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                      For all the students on Reddit calling for a centralized unit-review platform, and for anyone feeling overwhelmed when choosing their units, RateMyUnits is here to help your university journey in course selection in the best way possible; real past student insights.
-                    </p>
+                    <div className={`text-[9px] md:text-[10px] lg:text-xs leading-relaxed font-light ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} space-y-1.5 md:space-y-2`}>
+                      <p>
+                        A university unit rating platform is not a new concept. However, as a student in Australia, the existing options are either too archaic, poorly maintained, or focused on professors rather than units. RateMyUnits takes a different approach by evaluating units across <span className={`font-semibold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>12 comprehensive components</span> that capture the entire student experience, from workload and assessment to teaching quality and real-world applicability.
+                      </p>
+                      <p>
+                        Most importantly, we focus on <span className={`font-semibold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>units of study, not individual lecturers</span>. What matters most is the unit structure, content, and overall experience. For all the students on Reddit calling for a centralized platform, RateMyUnits is here to transform your university journey through real past student insights.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
