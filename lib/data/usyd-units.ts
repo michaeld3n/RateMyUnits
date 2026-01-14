@@ -423,5 +423,12 @@ export const usydUnits: Omit<Unit, 'university' | 'universitySlug'>[] = [
 { id: 'comp2022', code: 'COMP2022', name: 'Models of Computation', faculty: 'Engineering', majors: ['Software Engineering'] },
 { id: 'engf1112', code: 'ENGF1112', name: 'Intro to Engineering B', faculty: 'Engineering', majors: ['Engineering Core'] },
 { id: 'engg1800', code: 'ENGG1800', name: 'Intro to Engineering A', faculty: 'Engineering', majors: ['Engineering Core'] },
+{ id: 'math1964', code: 'MATH1964', name: 'Discrete Mathematics for Computation (Adv)', faculty: 'Science', majors: ['Mathematics'] },
+{ id: 'math2088', code: 'MATH2088', name: 'Number Theory and Cryptography', faculty: 'Science', majors: ['Mathematics'] },
+{ id: 'math2988', code: 'MATH2988', name: 'Number Theory and Cryptography Adv', faculty: 'Science', majors: ['Mathematics'] },
+{ id: 'math2021', code: 'MATH2021', name: 'Vector Calculus and Differential Equations', faculty: 'Science', majors: ['Mathematics'] },
+{ id: 'math2921', code: 'MATH2921', name: 'Vector Calculus and Differential Eqs (Adv)', faculty: 'Science', majors: ['Mathematics'] },
+{ id: 'math2922', code: 'MATH2922', name: 'Linear and Abstract Algebra (Advanced)', faculty: 'Science', majors: ['Mathematics'] },
+{ id: 'phys1901', code: 'PHYS1901', name: 'Physics 1A (Advanced)', faculty: 'Science', majors: ['Physics'] },
 
 ];
