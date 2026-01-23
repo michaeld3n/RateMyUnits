@@ -241,6 +241,7 @@ export function getUnitCountByUniversity(universitySlug: string): number {
 // Get unit count for a specific degree at a specific university
 export function getUnitCountByDegree(degreeSlug: string, universitySlug: string): number {
   const degreeMap: Record<string, string> = {
+    // USYD
     'business': 'Business',
     'science': 'Science',
     'engineering': 'Engineering',
@@ -248,10 +249,27 @@ export function getUnitCountByDegree(degreeSlug: string, universitySlug: string)
     'law': 'Law',
     'medicine-health': 'Medicine and Health',
     'architecture-design-planning': 'Architecture, Design and Planning',
-    'music': 'Music'
+    'music': 'Music',
+
+    // UNSW
+    'business-school': 'Business School',
+    'arts-design-architecture': 'Arts, Design & Architecture',
+    'law-justice': 'Law & Justice',
+    
+    // UOA
+    'arts-education': 'Arts & Education',
+    'creative-arts-industries': 'Creative Arts & Industries',
+    'medical-health-sciences': 'Medical & Health Sciences'
   };
   
-  const degreeName = degreeMap[degreeSlug];
+  let degreeName = degreeMap[degreeSlug];
+  
+  // If not found in the static map, try to lookup from the specific university's degree map
+  if (!degreeName) {
+     const uniMap = getDegreeMapByUniversity(universitySlug);
+     degreeName = uniMap[degreeSlug];
+  }
+  
   if (!degreeName) return 0;
   
   return allUnits.filter(unit => 
@@ -263,15 +281,31 @@ export function getUnitCountByDegree(degreeSlug: string, universitySlug: string)
 // Get degree counts breakdown for a university
 export function getDegreeCountsByUniversity(universitySlug: string): Record<string, number> {
   const degrees = getDegreesByUniversity(universitySlug);
+  
+  // Create a mapping to standardize degree names to slugs
   const degreeSlugMap: Record<string, string> = {
-    'Commerce': 'commerce',
+    // USYD
+    'Business': 'business',
     'Science': 'science',
     'Engineering': 'engineering',
     'Arts and Social Sciences': 'arts-social-sciences',
     'Law': 'law',
     'Medicine and Health': 'medicine-health',
     'Architecture, Design and Planning': 'architecture-design-planning',
-    'Music': 'music'
+    'Music': 'music',
+    
+    // UNSW
+    'Business School': 'business-school',
+    // 'Science' and 'Engineering' are shared/handled above
+    'Arts, Design & Architecture': 'arts-design-architecture',
+    'Medicine & Health': 'medicine-health',
+    'Law & Justice': 'law-justice',
+
+    // UOA
+     'Arts & Education': 'arts-education',
+     // 'Business', 'Engineering', 'Law', 'Science' are shared
+     'Creative Arts & Industries': 'creative-arts-industries',
+     'Medical & Health Sciences': 'medical-health-sciences'     
   };
   
   const counts: Record<string, number> = {};

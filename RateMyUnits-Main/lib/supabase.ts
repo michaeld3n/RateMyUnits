@@ -48,18 +48,31 @@ export interface ReviewStats {
  * @param unitCode - The unit code (e.g., 'BUSS1000')
  * @returns Review statistics or null if no reviews found
  */
-export async function getReviewStats(unitCode: string): Promise<ReviewStats | null> {
+export async function getReviewStats(unitCode: string, universitySlug: string = 'usyd'): Promise<ReviewStats | null> {
   if (!supabase) {
     console.warn('Supabase client not initialized');
     return null;
   }
 
   try {
-    // First, get the unit_id from the units table
+    // First, find the university ID
+    const { data: uni, error: uniError } = await supabase
+      .from('universities')
+      .select('id')
+      .eq('slug', universitySlug)
+      .single();
+
+    if (uniError || !uni) {
+      console.warn(`University ${universitySlug} not found in database`);
+      return null;
+    }
+
+    // Now get the unit that belongs to this university
     const { data: unit, error: unitError } = await supabase
       .from('units')
       .select('id')
       .eq('code', unitCode)
+      .eq('university_id', uni.id)
       .single();
 
     if (unitError || !unit) {
@@ -189,7 +202,7 @@ export async function getReviewStats(unitCode: string): Promise<ReviewStats | nu
  * @param unitCode - The unit code
  * @param limit - Number of reviews to fetch (default: 5)
  */
-export async function getRecentReviews(unitCode: string, limit: number = 5) {
+export async function getRecentReviews(unitCode: string, universitySlug: string = 'usyd', limit: number = 5) {
   if (!supabase) {
     console.warn('⚠️ Supabase client not initialized');
     return [];
@@ -198,11 +211,24 @@ export async function getRecentReviews(unitCode: string, limit: number = 5) {
   try {
     console.log('🔍 getRecentReviews: Looking for unit with code:', unitCode);
     
+    // First, find the university ID
+    const { data: uni, error: uniError } = await supabase
+      .from('universities')
+      .select('id')
+      .eq('slug', universitySlug)
+      .single();
+
+    if (uniError || !uni) {
+      console.warn(`University ${universitySlug} not found in database`, uniError);
+      return [];
+    }
+
     // Get the unit_id
     const { data: unit, error: unitError } = await supabase
       .from('units')
       .select('id')
       .eq('code', unitCode)
+      .eq('university_id', uni.id)
       .single();
 
     if (unitError || !unit) {

@@ -449,14 +449,14 @@ export default function UnitPage() {
       console.log('🔍 Fetching reviews for unit:', unit.code);
       setLoading(true);
       try {
+        const uniSlug = Array.isArray(params.university) ? params.university[0] : params.university;
+        
         const [stats, recentReviews] = await Promise.all([
-          getReviewStats(unit.code),
-          getRecentReviews(unit.code, 10)
+          getReviewStats(unit.code, uniSlug),
+          getRecentReviews(unit.code, uniSlug, 10)
         ]);
         
         console.log('📊 Review stats:', stats);
-        console.log('📝 Reviews fetched:', recentReviews);
-        
         setReviewStats(stats);
         setReviews(recentReviews as Review[]);
       } catch (error) {
