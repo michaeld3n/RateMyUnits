@@ -29,8 +29,7 @@ const cityData: CityData[] = [
     coordinates: [-33.8688, 151.2093],
     status: 'active',
     universities: [
-      { name: 'University of Sydney', slug: 'usyd', shortName: 'USYD' },
-      { name: 'University of New South Wales', slug: 'unsw', shortName: 'UNSW' }
+      { name: 'University of Sydney', slug: 'usyd', shortName: 'USYD' }
     ]
   },
   {
@@ -97,7 +96,13 @@ function MapController() {
   const map = useMap();
   
   useEffect(() => {
-    map.setView([-30, 150], 3);
+    // Wait for next tick to ensure map is fully initialized
+    const timer = setTimeout(() => {
+      if (map) {
+        map.setView([-30, 150], 3);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [map]);
   
   return null;

@@ -9,7 +9,6 @@ import { useEffect, useState } from 'react';
 import { getAllUnitsSync } from '@/lib/units-data';
 import { usydMajorsByDegree } from '@/lib/data/usyd-units';
 import { uoaMajorsByDegree } from '@/lib/data/uoa-units';
-import { unswMajorsByDegree } from '@/lib/data/unsw-units';
 import CountUp from '@/components/CountUp';
 import dynamic from 'next/dynamic';
 
@@ -40,21 +39,12 @@ const universities: University[] = [
     country: 'New Zealand',
     logo: 'https://yt3.googleusercontent.com/RbbFtqxq1ZuxSTLipvnFYpI8eGclhRenzmj-KFJ9-c2_2gSZ9YTzHRkzgIu1aQw3PsCswppA=s900-c-k-c0x00ffffff-no-rj',
     wikipedia: 'https://en.wikipedia.org/wiki/University_of_Auckland'
-  },
-  {
-    name: 'University of New South Wales',
-    slug: 'unsw',
-    location: 'Sydney, NSW, Australia',
-    country: 'Australia',
-    logo: 'https://yt3.googleusercontent.com/X-KOdLUueDG3TjTYG04ZBEHPSrZqJ13tz6arnGPPhDbAaSXiAEFBdv2xfsedPV7fCFN0zHkG=s900-c-k-c0x00ffffff-no-rj',
-    wikipedia: 'https://en.wikipedia.org/wiki/University_of_New_South_Wales'
   }
 ];
 
 const majorMapsByUni: Record<string, Record<string, string[]>> = {
   'usyd': usydMajorsByDegree,
-  'uoa': uoaMajorsByDegree,
-  'unsw': unswMajorsByDegree
+  'uoa': uoaMajorsByDegree
 };
 
 export default function UniversitiesPage() {
@@ -221,7 +211,7 @@ export default function UniversitiesPage() {
                       <div className={`text-[10px] md:text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
                         theme === 'dark' ? 'text-gray-500' : 'text-gray-500'
                       }`}>
-                        Subjects
+                        Majors/Subjects
                       </div>
                       <div className={`text-base md:text-xl lg:text-2xl font-bold ${
                         theme === 'dark' ? 'text-blue-400' : 'text-blue-600'

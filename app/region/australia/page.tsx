@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { getAllUnitsSync } from '@/lib/units-data';
 import { usydMajorsByDegree } from '@/lib/data/usyd-units';
-import { unswMajorsByDegree } from '@/lib/data/unsw-units';
 
 export default function AustraliaPage() {
   const { theme } = useTheme();
@@ -19,19 +18,11 @@ export default function AustraliaPage() {
       location: 'Sydney, NSW, Australia',
       country: 'Australia',
       logo: 'https://www.caigeproject.org.au/wp-content/uploads/2016/08/USYD-Facebook-square-red-logo.jpg'
-    },
-    {
-      name: 'University of New South Wales',
-      slug: 'unsw',
-      location: 'Sydney, NSW, Australia',
-      country: 'Australia',
-      logo: 'https://yt3.googleusercontent.com/X-KOdLUueDG3TjTYG04ZBEHPSrZqJ13tz6arnGPPhDbAaSXiAEFBdv2xfsedPV7fCFN0zHkG=s900-c-k-c0x00ffffff-no-rj'
     }
   ];
 
   const majorMapsByUni: Record<string, Record<string, string[]>> = {
-    'usyd': usydMajorsByDegree,
-    'unsw': unswMajorsByDegree
+    'usyd': usydMajorsByDegree
   };
 
   const [universityStats, setUniversityStats] = useState<Record<string, { 

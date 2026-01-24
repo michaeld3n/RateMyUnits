@@ -139,7 +139,7 @@ export default function UniversityCard({
             <div className={`text-xs ${
               theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
             }`}>
-              Degrees
+              Majors/Subjects
             </div>
           </div>
         </div>

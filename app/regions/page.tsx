@@ -82,11 +82,11 @@ export default function RegionsPage() {
       name: 'Australia',
       flag: '🇦🇺',
       slug: 'australia',
-      universities: '2 / 43',
+      universities: '1 / 43',
       totalStudents: '1.5M+',
       internationalStudents: '440K+',
       worldRanking: '7 in Top 100',
-      topUniversities: 'USYD, UNSW, UoM',
+      topUniversities: 'USYD, UoM',
       description: 'Australia is the 3rd most popular study destination globally, known for cutting-edge research, innovative teaching methods, and exceptional student support services.',
       highlights: [
         '7 universities in global top 100',
