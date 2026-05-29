@@ -167,18 +167,8 @@ export default function Header() {
             </form>
           </div>
 
-          {/* Right side - Contact + Theme Toggle */}
+          {/* Right side - Theme Toggle */}
           <div className="flex items-center gap-3">
-            <Link 
-              href="/contact" 
-              className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                pathname === '/contact' 
-                  ? theme === 'dark' ? 'bg-slate-800 text-white' : 'bg-gray-100 text-gray-900'
-                  : theme === 'dark' ? 'text-gray-300 hover:text-white hover:bg-slate-800' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
-              }`}
-            >
-              Contact
-            </Link>
             
             {/* Theme Toggle Button */}
             <button
@@ -296,13 +286,6 @@ export default function Header() {
                 className={`px-2.5 md:px-3 py-1.5 md:py-2 rounded-md text-xs md:text-sm ${pathname === '/work-with-us' ? 'font-bold' : 'font-medium'} ${theme === 'dark' ? 'text-gray-300 hover:bg-slate-800 hover:text-white' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'}`}
               >
                 Work With Us
-              </Link>
-              <Link 
-                href="/contact" 
-                onClick={() => setMobileMenuOpen(false)}
-                className={`px-2.5 md:px-3 py-1.5 md:py-2 rounded-md text-xs md:text-sm ${pathname === '/contact' ? 'font-bold' : 'font-medium'} ${theme === 'dark' ? 'text-red-400 hover:bg-slate-800 hover:text-red-300' : 'text-red-600 hover:bg-gray-100 hover:text-red-700'}`}
-              >
-                Contact
               </Link>
             </div>
           </div>

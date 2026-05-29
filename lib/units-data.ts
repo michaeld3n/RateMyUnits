@@ -19,10 +19,12 @@
 import { usydUnits, usydDegrees, usydMajorsByDegree } from './data/usyd-units';
 import { uoaUnits, uoaDegrees, uoaMajorsByDegree } from './data/uoa-units';
 import { unswUnits, unswDegrees, unswMajorsByDegree } from './data/unsw-units';
+import { uwaUnits, uwaDegrees, uwaMajorsByDegree } from './data/uwa-units';
 
 export interface Unit {
   id: string;
   code: string;
+  displayCode?: string; // Human-readable code shown in the UI (strips university suffix from duplicates)
   name: string;
   university: string;
   universitySlug: string;
@@ -61,6 +63,13 @@ export const allUniversities: University[] = [
     location: 'Sydney, NSW, Australia',
     country: 'Australia',
     nicknames: ['UNSW', 'UNSW Sydney', 'New South Wales', 'NSW Uni']
+  },
+  {
+    slug: 'uwa',
+    name: 'University of Western Australia',
+    location: 'Perth, WA, Australia',
+    country: 'Australia',
+    nicknames: ['UWA', 'UWA Perth', 'Western Australia']
   }
 ];
 
@@ -84,6 +93,11 @@ export const allUnits: Unit[] = [
     university: 'University of New South Wales',
     universitySlug: 'unsw' as const
   })),
+  ...uwaUnits.map(unit => ({
+    ...unit,
+    university: 'University of Western Australia',
+    universitySlug: 'uwa' as const
+  })),
 ];
 
 // Helper function to get units by degree (extracts degree from faculty field)
@@ -104,7 +118,8 @@ function getDegreeMapByUniversity(universitySlug: string): Record<string, string
   const degreeMapsByUni: Record<string, Record<string, string>> = {
     'usyd': usydDegrees,
     'uoa': uoaDegrees,
-    'unsw': unswDegrees
+    'unsw': unswDegrees,
+    'uwa': uwaDegrees
   };
   return degreeMapsByUni[universitySlug] || {};
 }
@@ -135,7 +150,8 @@ export function getMajorsByDegree(degreeSlug: string, universitySlug: string): s
 export const allMajorsByDegree: Record<string, Record<string, string[]>> = {
   usyd: usydMajorsByDegree,
   uoa: uoaMajorsByDegree,
-  unsw: unswMajorsByDegree
+  unsw: unswMajorsByDegree,
+  uwa: uwaMajorsByDegree
 };
 
 // Get ALL possible majors for a degree (including those with 0 units)

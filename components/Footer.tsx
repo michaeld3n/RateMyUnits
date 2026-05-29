@@ -28,9 +28,9 @@ export default function Footer() {
               </h4>
               <Link 
                 href="/contact" 
-                className={`inline-block hover:text-blue-400 transition-colors text-[10px] md:text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}
+                className={`inline-block hover:text-blue-400 transition-colors text-sm md:text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}
               >
-                Get in touch →
+                Get in touch
               </Link>
             </div>
           </div>
@@ -39,7 +39,7 @@ export default function Footer() {
             <h4 className={`text-xs md:text-xl font-bold mb-1 md:mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               Quick Links
             </h4>
-            <ul className="space-y-0.5 md:space-y-2 text-[10px] md:text-base">
+            <ul className="space-y-1 md:space-y-2 text-sm md:text-base">
               <li>
                 <Link href="/about" className={`hover:text-blue-400 transition-colors ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                   About
@@ -68,7 +68,7 @@ export default function Footer() {
             <h4 className={`text-xs md:text-xl font-bold mb-1 md:mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               Resources
             </h4>
-            <ul className="space-y-0.5 md:space-y-2 text-[10px] md:text-base">
+            <ul className="space-y-1 md:space-y-2 text-sm md:text-base">
               <li>
                 <Link href="/work-with-us" className={`hover:text-blue-400 transition-colors ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                   Work With Us
@@ -93,9 +93,9 @@ export default function Footer() {
             </h4>
             <Link 
               href="/regions" 
-              className={`inline-block hover:text-blue-400 transition-colors text-[10px] md:text-base mb-2 md:mb-4 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}
+              className={`inline-block hover:text-blue-400 transition-colors text-sm md:text-base mb-2 md:mb-4 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}
             >
-              View All Regions →
+              View All Regions
             </Link>
             
             <h4 className={`text-xs md:text-xl font-bold mb-1 md:mb-3 mt-2 md:mt-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -106,7 +106,7 @@ export default function Footer() {
                 href="https://www.instagram.com/ratemyunits"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex items-center gap-1 md:gap-1.5 px-2 py-1 md:px-4 md:py-2 rounded-md md:rounded-lg transition-colors text-[10px] md:text-base ${
+                className={`inline-flex items-center gap-1 md:gap-1.5 px-2 py-1 md:px-4 md:py-2 rounded-md md:rounded-lg transition-colors text-sm md:text-base ${
                   theme === 'dark' 
                     ? 'bg-slate-800 hover:bg-slate-700 text-gray-300' 
                     : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
@@ -122,7 +122,7 @@ export default function Footer() {
         </div>
         
         <div className={`border-t pt-2 md:pt-6 text-center ${theme === 'dark' ? 'border-slate-800' : 'border-gray-200'}`}>
-          <div className={`flex flex-wrap justify-center gap-x-2 md:gap-x-4 gap-y-0.5 md:gap-y-1 mb-1.5 md:mb-3 text-[9px] md:text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+          <div className={`flex flex-wrap justify-center gap-x-3 md:gap-x-4 gap-y-1 md:gap-y-1 mb-2 md:mb-3 text-xs md:text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
             <Link href="/privacy" className="hover:text-blue-400 transition-colors">
               Privacy Policy
             </Link>
@@ -139,7 +139,7 @@ export default function Footer() {
               Contact
             </Link>
           </div>
-          <p className={`text-[9px] md:text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>&copy; 2026 RateMyUnits. All rights reserved.</p>
+          <p className={`text-xs md:text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>&copy; 2026 RateMyUnits. All rights reserved.</p>
         </div>
       </div>
     </footer>

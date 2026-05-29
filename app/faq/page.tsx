@@ -145,7 +145,7 @@ export default function FAQPage() {
 							Frequently Asked Questions
 						</h1>
 						<p
-							className={`text-[10px] md:text-base lg:text-xl px-2 ${
+							className={`text-sm md:text-base lg:text-xl px-2 ${
 								theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
 							}`}
 						>
@@ -191,7 +191,7 @@ export default function FAQPage() {
 												}`}
 											>
 												<h3
-													className={`text-[10px] md:text-base lg:text-lg font-semibold pr-1.5 md:pr-4 ${
+													className={`text-sm md:text-base lg:text-lg font-semibold pr-1.5 md:pr-4 ${
 														theme === 'dark' ? 'text-white' : 'text-gray-900'
 													}`}
 												>
@@ -216,7 +216,7 @@ export default function FAQPage() {
 
 											{isOpen && (
 												<div
-													className={`px-2.5 md:px-6 pb-2.5 md:pb-6 text-[10px] md:text-sm ${
+													className={`px-2.5 md:px-6 pb-2.5 md:pb-6 text-sm md:text-sm ${
 														theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
 													}`}
 												>

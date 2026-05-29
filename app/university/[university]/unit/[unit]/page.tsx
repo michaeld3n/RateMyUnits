@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import AdUnit from '@/components/AdUnit';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -47,6 +48,10 @@ const universities: Record<string, { name: string; logo: string }> = {
   unsw: {
     name: 'University of New South Wales',
     logo: 'https://yt3.googleusercontent.com/X-KOdLUueDG3TjTYG04ZBEHPSrZqJ13tz6arnGPPhDbAaSXiAEFBdv2xfsedPV7fCFN0zHkG=s900-c-k-c0x00ffffff-no-rj'
+  },
+  uwa: {
+    name: 'University of Western Australia',
+    logo: 'https://coursera-university-assets.s3.amazonaws.com/fa/e5fc20724e11e5bf36bff635f1f3bb/UWA-Full-Ver-CMYK3.png'
   }
 };
 
@@ -93,7 +98,7 @@ function StarRating({ rating, theme, showValue = true }: { rating: number; theme
       
       {/* Numerical value */}
       {showValue && (
-        <span className={`text-[10px] md:text-sm font-medium ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+        <span className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
           {rating.toFixed(1)}/5
         </span>
       )}
@@ -274,14 +279,14 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
           <span className="text-sm md:text-lg font-bold" style={{ color: getRatingColor(ratingOutOf10) }}>
             {ratingOutOf10.toFixed(1)}
           </span>
-          <span className={`text-[10px] md:text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <span className={`text-sm md:text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             {review.display_name}
           </span>
-          <span className={`text-[9px] md:text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
+          <span className={`text-xs md:text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
             {formatDate(review.created_at)}
           </span>
         </div>
-        <span className={`text-[9px] md:text-xs px-1.5 md:px-2 py-0.5 md:py-1 rounded whitespace-nowrap ${
+        <span className={`text-xs md:text-xs px-1.5 md:px-2 py-0.5 md:py-1 rounded whitespace-nowrap ${
           theme === 'dark' ? 'bg-slate-700 text-gray-400' : 'bg-gray-100 text-gray-600'
         }`}>
           {review.semester} {review.year}
@@ -291,7 +296,7 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
       {/* Review Content (only show if text exists) */}
       {review.review_text && review.review_text.trim() !== '' && (
         <div className="mb-2 md:mb-3">
-          <p className={`text-[10px] md:text-sm leading-tight md:leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <p className={`text-sm md:text-sm leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             {review.review_text}
           </p>
         </div>
@@ -302,10 +307,10 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
         <div className={`mb-2 md:mb-3 p-2 md:p-3 rounded-md md:rounded-lg ${
           theme === 'dark' ? 'bg-slate-700/50' : 'bg-blue-50'
         }`}>
-          <div className={`text-[9px] md:text-xs font-semibold mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-700'}`}>
+          <div className={`text-xs md:text-xs font-semibold mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-700'}`}>
             💡 Study Tips
           </div>
-          <p className={`text-[10px] md:text-sm leading-tight md:leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <p className={`text-sm md:text-sm leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             {review.study_tips}
           </p>
         </div>
@@ -313,71 +318,71 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
 
       {/* Component Ratings - 2 Rows Grid */}
       <div className="mb-2 md:mb-3">
-        <p className={`text-[7px] md:text-[10px] font-semibold mb-0.5 md:mb-1.5 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
+        <p className={`text-xs md:text-[10px] font-semibold mb-1 md:mb-1.5 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
           COMPONENT RATINGS
         </p>
-        <div className="grid grid-cols-12 md:grid-cols-6 gap-x-0.5 md:gap-x-2 gap-y-0.5 md:gap-y-1">
+        <div className="grid grid-cols-6 md:grid-cols-6 gap-x-1 md:gap-x-2 gap-y-1 md:gap-y-1">
           {/* Row 1: Academic Components */}
           {review.instructional_clarity > 0 && (
-            <span className={`text-[6px] md:text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-[7px] md:text-sm">📚</span> <span className="hidden md:inline">Teaching: </span><span className="font-semibold">{review.instructional_clarity.toFixed(1)}</span>
+            <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <span className="text-sm">📚</span> <span className="hidden md:inline">Teaching: </span><span className="font-semibold">{review.instructional_clarity.toFixed(1)}</span>
             </span>
           )}
           {review.difficulty > 0 && (
-            <span className={`text-[6px] md:text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-[7px] md:text-sm">🎯</span> <span className="hidden md:inline">Difficulty: </span><span className="font-semibold">{review.difficulty.toFixed(1)}</span>
+            <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <span className="text-sm">🎯</span> <span className="hidden md:inline">Difficulty: </span><span className="font-semibold">{review.difficulty.toFixed(1)}</span>
             </span>
           )}
           {review.workload > 0 && (
-            <span className={`text-[6px] md:text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-[7px] md:text-sm">⏱️</span> <span className="hidden md:inline">Workload: </span><span className="font-semibold">{review.workload.toFixed(1)}</span>
+            <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <span className="text-sm">⏱️</span> <span className="hidden md:inline">Workload: </span><span className="font-semibold">{review.workload.toFixed(1)}</span>
             </span>
           )}
           {review.assessment_fairness > 0 && (
-            <span className={`text-[6px] md:text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-[7px] md:text-sm">✅</span> <span className="hidden md:inline">Assessment: </span><span className="font-semibold">{review.assessment_fairness.toFixed(1)}</span>
+            <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <span className="text-sm">✅</span> <span className="hidden md:inline">Assessment: </span><span className="font-semibold">{review.assessment_fairness.toFixed(1)}</span>
             </span>
           )}
           {review.content_clarity > 0 && (
-            <span className={`text-[6px] md:text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-[7px] md:text-sm">📖</span> <span className="hidden md:inline">Organization: </span><span className="font-semibold">{review.content_clarity.toFixed(1)}</span>
+            <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <span className="text-sm">📖</span> <span className="hidden md:inline">Organization: </span><span className="font-semibold">{review.content_clarity.toFixed(1)}</span>
             </span>
           )}
           {review.support_access > 0 && (
-            <span className={`text-[6px] md:text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-[7px] md:text-sm">🆘</span> <span className="hidden md:inline">Support: </span><span className="font-semibold">{review.support_access.toFixed(1)}</span>
+            <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <span className="text-sm">🆘</span> <span className="hidden md:inline">Support: </span><span className="font-semibold">{review.support_access.toFixed(1)}</span>
             </span>
           )}
           
           {/* Row 2: Experience Components */}
           {review.enjoyment > 0 && (
-            <span className={`text-[6px] md:text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-[7px] md:text-sm">😊</span> <span className="hidden md:inline">Enjoyment: </span><span className="font-semibold">{review.enjoyment.toFixed(1)}</span>
+            <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <span className="text-sm">😊</span> <span className="hidden md:inline">Enjoyment: </span><span className="font-semibold">{review.enjoyment.toFixed(1)}</span>
             </span>
           )}
           {review.stress > 0 && (
-            <span className={`text-[6px] md:text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-[7px] md:text-sm">😰</span> <span className="hidden md:inline">Stress: </span><span className="font-semibold">{review.stress.toFixed(1)}</span>
+            <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <span className="text-sm">😰</span> <span className="hidden md:inline">Stress: </span><span className="font-semibold">{review.stress.toFixed(1)}</span>
             </span>
           )}
           {review.value_for_effort > 0 && (
-            <span className={`text-[6px] md:text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-[7px] md:text-sm">💪</span> <span className="hidden md:inline">Value: </span><span className="font-semibold">{review.value_for_effort.toFixed(1)}</span>
+            <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <span className="text-sm">💪</span> <span className="hidden md:inline">Value: </span><span className="font-semibold">{review.value_for_effort.toFixed(1)}</span>
             </span>
           )}
           {review.career_relevance > 0 && (
-            <span className={`text-[6px] md:text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-[7px] md:text-sm">💼</span> <span className="hidden md:inline">Career: </span><span className="font-semibold">{review.career_relevance.toFixed(1)}</span>
+            <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <span className="text-sm">💼</span> <span className="hidden md:inline">Career: </span><span className="font-semibold">{review.career_relevance.toFixed(1)}</span>
             </span>
           )}
           {review.learning_value > 0 && (
-            <span className={`text-[6px] md:text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-[7px] md:text-sm">🎓</span> <span className="hidden md:inline">Learning: </span><span className="font-semibold">{review.learning_value.toFixed(1)}</span>
+            <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <span className="text-sm">🎓</span> <span className="hidden md:inline">Learning: </span><span className="font-semibold">{review.learning_value.toFixed(1)}</span>
             </span>
           )}
           {review.satisfaction > 0 && (
-            <span className={`text-[6px] md:text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-[7px] md:text-sm">⭐</span> <span className="hidden md:inline">Satisfaction: </span><span className="font-semibold">{review.satisfaction.toFixed(1)}</span>
+            <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <span className="text-sm">⭐</span> <span className="hidden md:inline">Satisfaction: </span><span className="font-semibold">{review.satisfaction.toFixed(1)}</span>
             </span>
           )}
         </div>
@@ -387,7 +392,7 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
       <div className={`flex items-center gap-1.5 md:gap-3 pt-2 md:pt-3 border-t ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
         <button
           onClick={() => handleVote('like')}
-          className={`flex items-center gap-0.5 md:gap-1.5 px-1.5 md:px-3 py-0.5 md:py-1.5 rounded text-[8px] md:text-xs transition-all ${
+          className={`flex items-center gap-0.5 md:gap-1.5 px-2 md:px-3 py-1 md:py-1.5 rounded text-xs md:text-xs transition-all ${
             userVote === 'like'
               ? 'bg-green-600 text-white cursor-pointer'
               : theme === 'dark'
@@ -395,14 +400,14 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
               : 'bg-gray-200 text-gray-700 hover:bg-gray-300 cursor-pointer'
           }`}
         >
-          <span className="text-[9px] md:text-sm">👍</span>
+          <span className="text-sm">👍</span>
           <span className="font-medium">{likeCount}</span>
           <span>Helpful</span>
         </button>
         
         <button
           onClick={() => handleVote('dislike')}
-          className={`flex items-center gap-0.5 md:gap-1.5 px-1.5 md:px-3 py-0.5 md:py-1.5 rounded text-[8px] md:text-xs transition-all ${
+          className={`flex items-center gap-0.5 md:gap-1.5 px-2 md:px-3 py-1 md:py-1.5 rounded text-xs md:text-xs transition-all ${
             userVote === 'dislike'
               ? 'bg-red-600 text-white cursor-pointer'
               : theme === 'dark'
@@ -410,7 +415,7 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
               : 'bg-gray-200 text-gray-700 hover:bg-gray-300 cursor-pointer'
           }`}
         >
-          <span className="text-[9px] md:text-sm">👎</span>
+          <span className="text-sm">👎</span>
           <span className="font-medium">{dislikeCount}</span>
           <span>Not Helpful</span>
         </button>
@@ -516,16 +521,16 @@ export default function UnitPage() {
       <main className="pt-16 md:pt-24 pb-6 md:pb-16 relative z-10">
         <div className="max-w-5xl mx-auto px-2 md:px-6">
           {/* Breadcrumb */}
-          <div className="mb-2 md:mb-6 flex items-center justify-center gap-1 md:gap-2 text-[8px] md:text-sm text-center">
+          <div className="mb-2 md:mb-6 flex items-center justify-center flex-wrap gap-x-1 gap-y-0.5 md:gap-x-2 text-[11px] md:text-sm text-center">
             <Link href="/universities" className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
               Universities
             </Link>
             <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
-            <Link href={`/university/${universitySlug}`} className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+            <Link href={`/university/${universitySlug}`} className={`hover:underline max-w-[120px] sm:max-w-none truncate ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
               {university.name}
             </Link>
             <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
-            <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}>{unit.code}</span>
+            <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}>{unit.displayCode ?? unit.code}</span>
           </div>
 
           {/* Unit Header */}
@@ -534,9 +539,9 @@ export default function UnitPage() {
               <div className="flex-1">
                 <div className="flex items-center gap-1.5 md:gap-3 mb-1.5 md:mb-2">
                   <h1 className={`text-lg md:text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                    {unit.code}
+                    {unit.displayCode ?? unit.code}
                   </h1>
-                  <span className={`px-1.5 md:px-3 py-0.5 md:py-1 rounded-full text-[9px] md:text-xs font-semibold ${
+                  <span className={`px-1.5 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-semibold ${
                     theme === 'dark' ? 'bg-blue-900 text-blue-200' : 'bg-blue-100 text-blue-800'
                   }`}>
                     {unit.faculty}
@@ -559,18 +564,18 @@ export default function UnitPage() {
               theme === 'dark' ? 'bg-slate-800' : 'bg-gray-50'
             }`}>
               <div className="text-center">
-                <p className={`text-[8px] md:text-xs font-semibold mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`text-xs md:text-xs font-semibold mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   University
                 </p>
                 <Link 
                   href={`/university/${universitySlug}`}
-                  className={`text-[9px] md:text-lg font-bold ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'} transition-colors cursor-pointer block underline decoration-1 underline-offset-1 leading-tight`}
+                  className={`text-sm md:text-lg font-bold ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'} transition-colors cursor-pointer block underline decoration-1 underline-offset-1 leading-tight`}
                 >
                   {university.name}
                 </Link>
               </div>
               <div className="text-center">
-                <p className={`text-[8px] md:text-xs font-semibold mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`text-xs md:text-xs font-semibold mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   Major{unit.majors && unit.majors.length > 1 ? 's' : ''}
                 </p>
                 <div className="flex flex-wrap gap-0.5 md:gap-2 justify-center">
@@ -578,7 +583,7 @@ export default function UnitPage() {
                     unit.majors.map((major, index) => (
                       <span 
                         key={index}
-                        className={`px-1 md:px-3 py-0.5 md:py-1 rounded-full text-[8px] md:text-sm font-semibold ${
+                        className={`px-1 md:px-3 py-0.5 md:py-1 rounded-full text-xs md:text-sm font-semibold ${
                           theme === 'dark' ? 'bg-teal-900 text-teal-200' : 'bg-teal-100 text-teal-800'
                         }`}
                       >
@@ -586,14 +591,14 @@ export default function UnitPage() {
                       </span>
                     ))
                   ) : (
-                    <p className={`text-[8px] md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                    <p className={`text-xs md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                       Not specified
                     </p>
                   )}
                 </div>
               </div>
               <div className="text-center">
-                <p className={`text-[8px] md:text-xs font-semibold mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`text-xs font-semibold mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   Degree
                 </p>
                 <Link 
@@ -614,24 +619,24 @@ export default function UnitPage() {
               </p>
               {loading ? (
                 /* Loading Skeleton */
-                <div className="flex items-center gap-6 justify-center">
+                <div className="flex items-center gap-3 md:gap-6 justify-center">
                   {/* Left Side - Review Count Skeleton */}
                   <div className="text-center">
-                    <div className={`h-20 w-20 rounded-lg mb-2 animate-pulse ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'}`}></div>
-                    <div className={`h-4 w-16 rounded mx-auto animate-pulse ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'}`}></div>
+                    <div className={`h-10 w-10 md:h-20 md:w-20 rounded-lg mb-2 animate-pulse ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'}`}></div>
+                    <div className={`h-3 md:h-4 w-12 md:w-16 rounded mx-auto animate-pulse ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'}`}></div>
                   </div>
 
                   {/* Vertical Divider */}
-                  <div className={`w-px h-32 ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`}></div>
+                  <div className={`w-px h-16 md:h-32 ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`}></div>
 
                   {/* Right Side - Stars Skeleton */}
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="flex gap-1">
+                  <div className="flex flex-col items-center gap-1.5 md:gap-3">
+                    <div className="flex gap-0.5 md:gap-1">
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((star) => (
-                        <div key={star} className={`w-8 h-8 rounded animate-pulse ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'}`}></div>
+                        <div key={star} className={`w-4 h-4 md:w-8 md:h-8 rounded animate-pulse ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'}`}></div>
                       ))}
                     </div>
-                    <div className={`h-10 w-32 rounded animate-pulse ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'}`}></div>
+                    <div className={`h-6 md:h-10 w-24 md:w-32 rounded animate-pulse ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'}`}></div>
                   </div>
                 </div>
               ) : totalReviews > 0 ? (
@@ -696,33 +701,33 @@ export default function UnitPage() {
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center gap-6 justify-center">
+                <div className="flex items-center gap-3 md:gap-6 justify-center">
                   {/* Left Side - Review Count */}
                   <div className="text-center">
-                    <p className={`text-6xl font-bold ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`}>
+                    <p className={`text-3xl md:text-6xl font-bold ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`}>
                       0
                     </p>
-                    <p className={`text-base mt-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                    <p className={`text-xs md:text-base mt-1 md:mt-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                       reviews
                     </p>
                   </div>
 
                   {/* Vertical Divider */}
-                  <div className={`w-px h-32 ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`}></div>
+                  <div className={`w-px h-16 md:h-32 ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`}></div>
 
                   {/* Right Side - 10 Stars (Empty) */}
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="flex gap-1">
+                  <div className="flex flex-col items-center gap-1.5 md:gap-3">
+                    <div className="flex gap-0.5 md:gap-1">
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((star) => (
                         <span
                           key={star}
-                          className={`text-3xl ${theme === 'dark' ? 'text-gray-600' : 'text-gray-300'}`}
+                          className={`text-base md:text-3xl ${theme === 'dark' ? 'text-gray-600' : 'text-gray-300'}`}
                         >
                           ★
                         </span>
                       ))}
                     </div>
-                    <p className={`text-base italic ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p className={`text-xs md:text-base italic ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
                       No reviews yet
                     </p>
                   </div>
@@ -735,7 +740,7 @@ export default function UnitPage() {
               <h3 className="text-sm md:text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-1.5 md:mb-2">
                 Component Ratings (out of 5)
               </h3>
-              <p className={`text-[10px] md:text-xs mb-2 md:mb-4 italic ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-xs mb-2 md:mb-4 italic ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 Note: Higher ratings indicate more favorable outcomes across all dimensions
               </p>
 
@@ -884,14 +889,14 @@ export default function UnitPage() {
                   {/* Filter Toggle Button */}
                   <button
                     onClick={() => setFilterExpanded(!filterExpanded)}
-                    className={`px-3 md:px-4 py-1.5 md:py-2 rounded-md text-[10px] md:text-sm font-medium transition-all flex flex-row items-center justify-center gap-1.5 md:gap-2 cursor-pointer ${
+                    className={`px-3 md:px-4 py-1.5 md:py-2 rounded-md text-sm font-medium transition-all flex flex-row items-center justify-center gap-1.5 md:gap-2 cursor-pointer ${
                       theme === 'dark'
                         ? 'bg-slate-700 text-white hover:bg-slate-600'
                         : 'bg-gray-200 text-gray-900 hover:bg-gray-300'
                     }`}
                   >
                     <span>Filter & Sort</span>
-                    <span className="text-[8px] md:text-xs">▼</span>
+                    <span className="text-xs">▼</span>
                   </button>
 
                   {/* Dropdown Overlay */}
@@ -922,7 +927,7 @@ export default function UnitPage() {
                                     e.stopPropagation();
                                     setSortBy('likes');
                                   }}
-                                  className={`flex-1 px-1.5 md:px-2 py-1 md:py-1.5 rounded text-[9px] md:text-xs transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
+                                  className={`flex-1 px-1.5 md:px-2 py-1 md:py-1.5 rounded text-xs transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
                                     sortBy === 'likes'
                                       ? 'bg-blue-600 text-white'
                                       : theme === 'dark'
@@ -938,7 +943,7 @@ export default function UnitPage() {
                                     e.stopPropagation();
                                     setSortBy('controversial');
                                   }}
-                                  className={`flex-1 px-1.5 md:px-2 py-1 md:py-1.5 rounded text-[9px] md:text-xs transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
+                                  className={`flex-1 px-1.5 md:px-2 py-1 md:py-1.5 rounded text-xs transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
                                     sortBy === 'controversial'
                                       ? 'bg-blue-600 text-white'
                                       : theme === 'dark'
@@ -954,7 +959,7 @@ export default function UnitPage() {
                                     e.stopPropagation();
                                     setSortBy('recent');
                                   }}
-                                  className={`flex-1 px-1.5 md:px-2 py-1 md:py-1.5 rounded text-[9px] md:text-xs transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
+                                  className={`flex-1 px-1.5 md:px-2 py-1 md:py-1.5 rounded text-xs transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
                                     sortBy === 'recent'
                                       ? 'bg-blue-600 text-white'
                                       : theme === 'dark'
@@ -970,7 +975,7 @@ export default function UnitPage() {
                                     e.stopPropagation();
                                     setSortBy('rating');
                                   }}
-                                  className={`flex-1 px-1.5 md:px-2 py-1 md:py-1.5 rounded text-[9px] md:text-xs transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
+                                  className={`flex-1 px-1.5 md:px-2 py-1 md:py-1.5 rounded text-xs transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
                                     sortBy === 'rating'
                                       ? 'bg-blue-600 text-white'
                                       : theme === 'dark'
@@ -995,7 +1000,7 @@ export default function UnitPage() {
                                     e.stopPropagation();
                                     setSortOrder('asc');
                                   }}
-                                  className={`flex-1 px-1.5 md:px-2 py-1 md:py-1.5 rounded text-[9px] md:text-xs transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
+                                  className={`flex-1 px-1.5 md:px-2 py-1 md:py-1.5 rounded text-xs transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
                                     sortOrder === 'asc'
                                       ? 'bg-blue-600 text-white'
                                       : theme === 'dark'
@@ -1011,7 +1016,7 @@ export default function UnitPage() {
                                     e.stopPropagation();
                                     setSortOrder('desc');
                                   }}
-                                  className={`flex-1 px-1.5 md:px-2 py-1 md:py-1.5 rounded text-[9px] md:text-xs transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
+                                  className={`flex-1 px-1.5 md:px-2 py-1 md:py-1.5 rounded text-xs transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
                                     sortOrder === 'desc'
                                       ? 'bg-blue-600 text-white'
                                       : theme === 'dark'
@@ -1102,7 +1107,7 @@ export default function UnitPage() {
                         {displayCount < filteredCount && (
                           <button
                             onClick={() => setDisplayCount(prev => prev + 2)}
-                            className={`px-2 md:px-6 py-1 md:py-3 rounded text-[8px] md:text-base font-medium transition-all flex items-center justify-center ${
+                            className={`px-2 md:px-6 py-1 md:py-3 rounded text-[8px] md:text-base font-medium transition-all flex items-center justify-center cursor-pointer ${
                               theme === 'dark'
                                 ? 'bg-slate-700 text-white hover:bg-slate-600'
                                 : 'bg-gray-200 text-gray-900 hover:bg-gray-300'
@@ -1114,7 +1119,7 @@ export default function UnitPage() {
                         {displayCount > 2 && (
                           <button
                             onClick={() => setDisplayCount(2)}
-                            className={`px-2 md:px-6 py-1 md:py-3 rounded text-[8px] md:text-base font-medium transition-all flex items-center justify-center ${
+                            className={`px-2 md:px-6 py-1 md:py-3 rounded text-[8px] md:text-base font-medium transition-all flex items-center justify-center cursor-pointer ${
                               theme === 'dark'
                                 ? 'bg-slate-700 text-white hover:bg-slate-600'
                                 : 'bg-gray-200 text-gray-900 hover:bg-gray-300'
@@ -1132,6 +1137,8 @@ export default function UnitPage() {
           </div>
         </div>
       </main>
+      {/* Ad — above footer */}
+      <AdUnit slot="9606330226" className="max-w-4xl mx-auto px-4 py-6" />
       <Footer />
     </div>
   );

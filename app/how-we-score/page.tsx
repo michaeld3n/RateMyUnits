@@ -90,7 +90,7 @@ export default function HowWeScorePage() {
             }`}>
               How We Score Units
             </h1>
-            <p className={`text-[10px] md:text-sm lg:text-base xl:text-lg max-w-3xl mx-auto px-2 leading-tight md:leading-normal ${
+            <p className={`text-sm md:text-sm lg:text-base xl:text-lg max-w-3xl mx-auto px-2 leading-relaxed ${
               theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
             }`}>
               Our scoring system is designed to give you a comprehensive, honest view of each unit based on real student experiences.
@@ -111,7 +111,7 @@ export default function HowWeScorePage() {
                 The Basics
               </h2>
             </div>
-            <div className={`space-y-1.5 md:space-y-4 text-[10px] md:text-sm lg:text-base leading-tight md:leading-normal ${
+            <div className={`space-y-1.5 md:space-y-4 text-sm lg:text-base leading-relaxed ${
               theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
             }`}>
               <p>

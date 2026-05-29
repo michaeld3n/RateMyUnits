@@ -4,12 +4,14 @@ import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import AdUnit from '@/components/AdUnit';
 import UnitCard from '@/components/UnitCard';
 import { useTheme } from '@/contexts/ThemeContext';
 import { getAllUnitsSync } from '@/lib/units-data';
 import { usydDegrees, usydMajorsByDegree } from '@/lib/data/usyd-units';
 import { uoaDegrees, uoaMajorsByDegree } from '@/lib/data/uoa-units';
 import { unswDegrees, unswMajorsByDegree } from '@/lib/data/unsw-units';
+import { uwaDegrees, uwaMajorsByDegree } from '@/lib/data/uwa-units';
 import { getReviewStats } from '@/lib/supabase';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -90,13 +92,33 @@ const universityInfo: Record<string, {
       reddit: 'https://www.reddit.com/r/unsw',
       wikipedia: 'https://en.wikipedia.org/wiki/University_of_New_South_Wales'
     }
+  },
+  uwa: {
+    name: 'University of Western Australia',
+    established: '1911',
+    location: 'Perth, Australia',
+    students: '25,000+',
+    description: 'The University of Western Australia is Australia\'s fourth-oldest university, founded in 1911 and consistently ranked among the world\'s top 100 institutions. Located on a beautiful riverside campus in Crawley, Perth, UWA is a founding member of the Group of Eight — Australia\'s leading research universities. With over 25,000 students and a strong focus on research, innovation, and industry engagement, UWA offers programs across eight broad disciplinary areas spanning business, law, arts, engineering, computer science, science, health and medical sciences, and mathematics.',
+    logo: 'https://coursera-university-assets.s3.amazonaws.com/fa/e5fc20724e11e5bf36bff635f1f3bb/UWA-Full-Ver-CMYK3.png',
+    country: 'Australia',
+    backgroundImage: 'https://www.assethub.uwa.edu.au/api/public/content/9e1796e52c1247739fbba90a2c51b771?v=d9afcfb7',
+    socialLinks: {
+      website: 'https://www.uwa.edu.au',
+      instagram: 'https://www.instagram.com/uwa_uni',
+      linkedin: 'https://www.linkedin.com/school/university-of-western-australia',
+      facebook: 'https://www.facebook.com/universityofwesternaustralia',
+      twitter: 'https://twitter.com/uniofwa',
+      reddit: 'https://www.reddit.com/r/uwa',
+      wikipedia: 'https://en.wikipedia.org/wiki/University_of_Western_Australia'
+    }
   }
 };
 
 const degreeMapsByUni: Record<string, Record<string, string>> = {
   'usyd': usydDegrees,
   'uoa': uoaDegrees,
-  'unsw': unswDegrees
+  'unsw': unswDegrees,
+  'uwa': uwaDegrees
 };
 
 export default function UniversityPage({ params }: { params: Promise<{ university: string }> }) {
@@ -141,6 +163,7 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
         const response = await fetch('/api/reviews/stats/bulk', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
           body: JSON.stringify({ unitCodes })
         });
 
@@ -208,7 +231,8 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
   const majorMapsByUni: Record<string, Record<string, string[]>> = {
     'usyd': usydMajorsByDegree,
     'uoa': uoaMajorsByDegree,
-    'unsw': unswMajorsByDegree
+    'unsw': unswMajorsByDegree,
+    'uwa': uwaMajorsByDegree
   };
   const majorMap = majorMapsByUni[university] || {};
   
@@ -311,7 +335,7 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
                     <h1 className="text-sm md:text-2xl lg:text-3xl xl:text-4xl font-bold mb-0.5 md:mb-2 text-white drop-shadow-lg">
                       {universityName}
                     </h1>
-                    <p className="text-[10px] md:text-sm lg:text-base text-white/90 drop-shadow-md mb-0 md:mb-1">
+                    <p className="text-sm lg:text-base text-white/90 drop-shadow-md mb-0 md:mb-1">
                       📍 {uniInfo?.location}
                     </p>
                     <p className="hidden md:block text-xs lg:text-sm text-white/80 drop-shadow-md">
@@ -430,7 +454,7 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
                       <h3 className={`text-xs md:text-sm font-bold mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                         {degree.name}
                       </h3>
-                      <p className={`text-[10px] md:text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                      <p className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                         Degree | {majorCount} Major{majorCount !== 1 ? 's' : ''}/Subject{majorCount !== 1 ? 's' : ''}
                       </p>
                     </Link>
@@ -584,7 +608,7 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
               <h2 className={`text-base md:text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 University Statistics
               </h2>
-              <p className={`text-[10px] md:text-sm mt-0.5 md:mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-sm mt-0.5 md:mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 Unit and review breakdown by degree
               </p>
             </div>
@@ -601,12 +625,12 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
                         : 'bg-gray-50 border-gray-200'
                     }`}
                   >
-                    <h3 className={`font-semibold mb-1 md:mb-3 text-[9px] md:text-sm truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    <h3 className={`font-semibold mb-1 md:mb-3 text-xs md:text-sm truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {stat.name}
                     </h3>
                     <div className="grid grid-cols-2 gap-1 md:gap-3">
                       <div>
-                        <div className={`text-[7px] md:text-xs font-medium mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-xs font-medium mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           📚 UNITS
                         </div>
                         <div className={`text-sm md:text-2xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
@@ -614,7 +638,7 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
                         </div>
                       </div>
                       <div>
-                        <div className={`text-[7px] md:text-xs font-medium mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-xs font-medium mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           ⭐ REVIEWS
                         </div>
                         <div className={`text-sm md:text-2xl font-bold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>
@@ -637,7 +661,7 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
                 </h3>
                 <div className="grid grid-cols-2 gap-3 md:gap-6">
                   <div className="text-center">
-                    <div className={`text-[9px] md:text-sm font-semibold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <div className={`text-xs md:text-sm font-semibold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                       📚 TOTAL UNITS
                     </div>
                     <div className={`text-2xl md:text-5xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
@@ -645,7 +669,7 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
                     </div>
                   </div>
                   <div className="text-center">
-                    <div className={`text-[9px] md:text-sm font-semibold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <div className={`text-xs md:text-sm font-semibold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                       ⭐ TOTAL REVIEWS
                     </div>
                     <div className={`text-2xl md:text-5xl font-bold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>
@@ -659,6 +683,8 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
 
           </div>
         </main>
+        {/* Ad — above footer */}
+        <AdUnit slot="9606330226" className="max-w-6xl mx-auto px-4 py-6" />
         <Footer />
     </div>
   );

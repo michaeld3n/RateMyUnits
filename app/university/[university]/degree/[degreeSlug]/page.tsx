@@ -12,6 +12,7 @@ import { getAllUnitsSync, Unit } from '@/lib/units-data';
 import { usydDegrees, usydMajorsByDegree } from '@/lib/data/usyd-units';
 import { uoaDegrees, uoaMajorsByDegree } from '@/lib/data/uoa-units';
 import { unswDegrees, unswMajorsByDegree } from '@/lib/data/unsw-units';
+import { uwaDegrees, uwaMajorsByDegree } from '@/lib/data/uwa-units';
 import { getReviewStats } from '@/lib/supabase';
 
 interface University {
@@ -32,6 +33,10 @@ const universities: Record<string, University> = {
   unsw: {
     name: 'University of New South Wales',
     logo: 'https://yt3.googleusercontent.com/X-KOdLUueDG3TjTYG04ZBEHPSrZqJ13tz6arnGPPhDbAaSXiAEFBdv2xfsedPV7fCFN0zHkG=s900-c-k-c0x00ffffff-no-rj'
+  },
+  uwa: {
+    name: 'University of Western Australia',
+    logo: 'https://coursera-university-assets.s3.amazonaws.com/fa/e5fc20724e11e5bf36bff635f1f3bb/UWA-Full-Ver-CMYK3.png'
   }
 };
 
@@ -39,14 +44,16 @@ const universities: Record<string, University> = {
 const degreeMapsByUni: Record<string, Record<string, string>> = {
   'usyd': usydDegrees,
   'uoa': uoaDegrees,
-  'unsw': unswDegrees
+  'unsw': unswDegrees,
+  'uwa': uwaDegrees
 };
 
 // Major maps by university
 const majorMapsByUni: Record<string, Record<string, string[]>> = {
   'usyd': usydMajorsByDegree,
   'uoa': uoaMajorsByDegree,
-  'unsw': unswMajorsByDegree
+  'unsw': unswMajorsByDegree,
+  'uwa': uwaMajorsByDegree
 };
 
 // Degree descriptions - you can customize these
@@ -76,6 +83,16 @@ const degreeDescriptions: Record<string, Record<string, string>> = {
     'arts-social-sciences': 'Faculty of Arts, Design & Architecture • Established 1960 • 6,000+ students',
     'law': 'UNSW Law & Justice • Established 1971 • 3,000+ students',
     'medicine-health': 'Faculty of Medicine & Health • Established 2020 (merger) • 6,000+ students'
+  },
+  uwa: {
+    'business': 'UWA Business School • Established 1913 • 7,000+ students',
+    'law': 'UWA Law School • Established 1927 • 2,000+ students',
+    'arts-and-social-sciences': 'Faculty of Arts, Business, Law and Education • 8,000+ students',
+    'engineering': 'School of Engineering • Established 1900 • 4,500+ students',
+    'computer-science': 'School of Physics, Mathematics and Computing • 2,500+ students',
+    'science': 'Faculty of Science • Established 1913 • 6,000+ students',
+    'health-and-medical-sciences': 'Faculty of Health and Medical Sciences • 5,000+ students',
+    'mathematics-and-statistics': 'School of Physics, Mathematics and Computing • 1,500+ students'
   }
 };
 
@@ -250,7 +267,7 @@ export default function DegreePage() {
       <main className="pt-20 md:pt-28 pb-10 md:pb-16 relative z-10">
         <div className="max-w-7xl mx-auto px-3 md:px-6">
         {/* Breadcrumb */}
-        <div className="mb-4 md:mb-8 flex items-center gap-1.5 md:gap-2 text-[10px] md:text-sm overflow-x-auto whitespace-nowrap">
+        <div className="mb-4 md:mb-8 flex items-center gap-1.5 md:gap-2 text-sm overflow-x-auto whitespace-nowrap">
           <Link href="/universities" className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
             Universities
           </Link>
@@ -305,10 +322,10 @@ export default function DegreePage() {
                   <h1 className="text-base md:text-4xl font-bold mb-1 md:mb-2 text-white drop-shadow-lg truncate">
                     {degreeName}
                   </h1>
-                  <p className="text-[10px] md:text-base text-white/90 mb-1 md:mb-2 truncate">
+                  <p className="text-sm md:text-base text-white/90 mb-1 md:mb-2 truncate">
                     {university.name}
                   </p>
-                  <div className="flex items-center gap-1.5 md:gap-3 text-[9px] md:text-sm flex-wrap">
+                  <div className="flex items-center gap-1.5 md:gap-3 text-sm flex-wrap">
                     <span className="px-2 md:px-3 py-0.5 md:py-1 rounded-full font-semibold bg-white/20 text-white backdrop-blur-sm whitespace-nowrap">
                       Undergraduate
                     </span>
@@ -343,7 +360,7 @@ export default function DegreePage() {
               <h2 className={`text-xs md:text-2xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 {degreeSlug === 'law' ? 'Topics in this Degree' : 'Majors in this Degree'}
               </h2>
-              <p className={`text-[8px] md:text-sm mb-1.5 md:mb-6 leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-xs md:text-sm mb-1.5 md:mb-6 leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 {degreeSlug === 'law' 
                   ? 'Click on a topic to filter units'
                   : 'Click on a major to filter units'
@@ -362,7 +379,7 @@ export default function DegreePage() {
                   <button
                     key={index}
                     onClick={() => setSearchQuery(major)}
-                    className={`px-1.5 md:px-4 py-0.5 md:py-2 rounded-full text-[8px] md:text-sm font-semibold transition-all cursor-pointer ${
+                    className={`px-1.5 md:px-4 py-0.5 md:py-2 rounded-full text-xs md:text-sm font-semibold transition-all cursor-pointer ${
                       searchQuery.toLowerCase() === major.toLowerCase()
                         ? theme === 'dark' 
                           ? 'bg-teal-600 text-white hover:bg-teal-500' 
@@ -380,7 +397,7 @@ export default function DegreePage() {
                 <div className="flex justify-center">
                   <button
                     onClick={() => setMajorsExpanded(!majorsExpanded)}
-                    className={`mt-1.5 md:mt-4 px-2.5 md:px-6 py-0.5 md:py-2 rounded-md md:rounded-lg text-[9px] md:text-sm font-semibold cursor-pointer ${
+                    className={`mt-1.5 md:mt-4 px-2.5 md:px-6 py-0.5 md:py-2 rounded-md md:rounded-lg text-sm font-semibold cursor-pointer ${
                       theme === 'dark' 
                         ? 'bg-slate-800 text-blue-400 hover:bg-slate-700 hover:text-blue-300' 
                         : 'bg-gray-100 text-blue-600 hover:bg-gray-200 hover:text-blue-700'
@@ -416,7 +433,7 @@ export default function DegreePage() {
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className={`absolute right-2 md:right-4 top-1/2 -translate-y-1/2 px-2 md:px-3 py-1 rounded-lg text-[10px] md:text-sm font-medium transition-colors ${
+                className={`absolute right-2 md:right-4 top-1/2 -translate-y-1/2 px-2 md:px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
                   theme === 'dark'
                     ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -430,7 +447,7 @@ export default function DegreePage() {
           {/* Search Results Count */}
           {searchQuery && (
             <div className="mb-3 md:mb-4">
-              <p className={`text-[10px] md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 {displayedUnits.length} {displayedUnits.length === 1 ? 'result' : 'results'} found
                 {displayedUnits.length === 0 && ' - try a different search term'}
               </p>
@@ -540,7 +557,7 @@ export default function DegreePage() {
                       </button>
                     )}
                   </div>
-                  <p className={`text-[10px] md:text-sm mt-2 md:mt-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p className={`text-sm mt-2 md:mt-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                     Showing {displayedUnits.length} of {filteredUnits.length} units
                   </p>
                 </div>

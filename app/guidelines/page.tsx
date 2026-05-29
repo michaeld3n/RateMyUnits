@@ -16,7 +16,7 @@ export default function GuidelinesPage() {
           <h1 className={`text-lg md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
             Content/Moderation Policy
           </h1>
-          <p className={`text-[10px] md:text-base lg:text-lg max-w-2xl mx-auto px-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+          <p className={`text-sm md:text-base lg:text-lg max-w-2xl mx-auto px-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
             RateMyUnits helps students choose better. To keep it fair and legal, please follow these rules.
           </p>
         </div>
@@ -26,7 +26,7 @@ export default function GuidelinesPage() {
           <h2 className={`text-xs md:text-xl lg:text-2xl font-bold mb-2 md:mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
             Our Guidelines
           </h2>
-          <ol className={`space-y-1.5 md:space-y-4 list-decimal pl-3 md:pl-6 text-[9px] md:text-sm lg:text-base leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <ol className={`space-y-1.5 md:space-y-4 list-decimal pl-3 md:pl-6 text-sm lg:text-base leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             <li>
               <strong className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>Focus on the unit, not people.</strong> Discuss materials, assessments, workload, difficulty, and support. Do not name or attack staff or students.
             </li>
@@ -59,7 +59,7 @@ export default function GuidelinesPage() {
           <h2 className={`text-xs md:text-xl lg:text-2xl font-bold mb-2 md:mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
             What belongs in a good review
           </h2>
-          <ul className={`list-disc space-y-1 md:space-y-2 pl-3 md:pl-6 text-[9px] md:text-sm lg:text-base leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <ul className={`list-disc space-y-1 md:space-y-2 pl-3 md:pl-6 text-sm lg:text-base leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             <li>Workload (hours/week) and assessment structure</li>
             <li>Clarity of materials and alignment of lectures/exams</li>
             <li>Availability of support/resources (labs, forums, consults)</li>
@@ -72,7 +72,7 @@ export default function GuidelinesPage() {
           <h2 className={`text-xs md:text-xl lg:text-2xl font-bold mb-2 md:mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
             What doesn&apos;t belong
           </h2>
-          <ul className={`list-disc space-y-1 md:space-y-2 pl-3 md:pl-6 text-[9px] md:text-sm lg:text-base leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <ul className={`list-disc space-y-1 md:space-y-2 pl-3 md:pl-6 text-sm lg:text-base leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             <li>Names or identifying details of staff/students</li>
             <li>Accusations about individuals or off-topic rants</li>
             <li>Private documents, chats, or links with PII</li>

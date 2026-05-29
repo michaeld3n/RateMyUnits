@@ -10,6 +10,7 @@ import { unswUnits } from '@/lib/data/unsw-units';
 import { uoaUnits } from '@/lib/data/uoa-units';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import AdUnit from '@/components/AdUnit';
 
 interface University {
   name: string;
@@ -195,7 +196,7 @@ function SearchContent() {
                                 }`}>
                                   {uni.slug === 'unsw' ? 'University of NSW' : uni.name}
                                 </h3>
-                                <div className={`flex items-center gap-1 md:gap-1.5 text-[10px] md:text-sm ${
+                                <div className={`flex items-center gap-1 md:gap-1.5 text-sm ${
                                   theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
                                 }`}>
                                   <span>📍</span>
@@ -248,7 +249,7 @@ function SearchContent() {
                           <div className="flex items-center justify-between">
                             <div className="flex-1">
                               <div className="flex items-center gap-2 md:gap-3 mb-1 md:mb-2">
-                                <span className={`text-[9px] md:text-xs font-bold px-1.5 md:px-2.5 py-0.5 md:py-1 rounded-md border uppercase tracking-wide ${styles.badge}`}>
+                                <span className={`text-xs font-bold px-1.5 md:px-2.5 py-0.5 md:py-1 rounded-md border uppercase tracking-wide ${styles.badge}`}>
                                   {unit.uniName}
                                 </span>
                               </div>
@@ -299,6 +300,8 @@ function SearchContent() {
           )}
         </div>
       </div>
+      {/* Ad — above footer */}
+      <AdUnit slot="9606330226" className="max-w-4xl mx-auto px-4 py-6" />
       <Footer />
     </>
   );

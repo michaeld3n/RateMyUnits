@@ -41,6 +41,14 @@ const cityData: CityData[] = [
     ]
   },
   {
+    name: 'Perth',
+    coordinates: [-31.9505, 115.8605],
+    status: 'active',
+    universities: [
+      { name: 'University of Western Australia', slug: 'uwa', shortName: 'UWA' }
+    ]
+  },
+  {
     name: 'Melbourne',
     coordinates: [-37.8136, 144.9631],
     status: 'coming-soon',

@@ -88,6 +88,16 @@ const nextConfig: NextConfig = {
         hostname: 'images.pexels.com',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'coursera-university-assets.s3.amazonaws.com',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.assethub.uwa.edu.au',
+        pathname: '/**',
+      },
     ],
   },
 };

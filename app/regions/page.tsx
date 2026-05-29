@@ -1,13 +1,12 @@
 'use client';
 
 import { useTheme } from '@/contexts/ThemeContext';
-import { useBackground } from '@/contexts/BackgroundContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import Galaxy from '@/components/Galaxy';
 import dynamic from 'next/dynamic';
+import AdUnit from '@/components/AdUnit';
 
 // Dynamically import InteractiveWorldMap to avoid SSR issues with Leaflet
 const InteractiveWorldMap = dynamic(() => import('@/components/InteractiveWorldMap'), { 
@@ -39,7 +38,6 @@ const newZealandImages = [
 // Start with 0 to avoid hydration mismatch, then randomize on mount
 export default function RegionsPage() {
   const { theme } = useTheme();
-  const { currentImageIndex, backgroundImages } = useBackground();
 
   // Start with 0 to avoid hydration mismatch, then randomize on mount
   const [currentAustraliaIndex, setCurrentAustraliaIndex] = useState(0);
@@ -119,26 +117,7 @@ export default function RegionsPage() {
   return (
     <div className={`min-h-screen relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
       <Header />
-      {/* Background layer behind Galaxy to prevent white flash */}
-      <div className={`fixed inset-0 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`} style={{ zIndex: -1 }} />
-      <Galaxy />
       <main className={`pt-20 md:pt-28 relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
-        {/* Galaxy Background - Only visible in dark mode */}
-        {theme === 'dark' && (
-          <div className="fixed inset-0" style={{ zIndex: 0 }}>
-            <Galaxy
-              transparent={true}
-              hueShift={140}
-              density={1}
-              speed={1.0}
-              mouseInteraction={true}
-              mouseRepulsion={true}
-              glowIntensity={0.3}
-              twinkleIntensity={0.3}
-              rotationSpeed={0.1}
-            />
-          </div>
-        )}
         
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 pb-12 md:pb-20 relative z-10">
           <div className="text-center mb-6 md:mb-10">
@@ -188,7 +167,7 @@ export default function RegionsPage() {
               </div>
 
               <div className="p-2 md:p-4 lg:p-6 xl:p-8 pt-1.5 md:pt-2 lg:pt-3 xl:pt-4">
-                <p className={`mb-2 md:mb-4 lg:mb-6 xl:mb-8 leading-relaxed text-[10px] md:text-xs lg:text-sm xl:text-base line-clamp-2 md:line-clamp-none ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                <p className={`mb-2 md:mb-4 lg:mb-6 xl:mb-8 leading-relaxed text-xs lg:text-sm xl:text-base line-clamp-2 md:line-clamp-none ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                   Australia is the 3rd most popular study destination globally, known for cutting-edge research, innovative teaching methods, and exceptional student support services.
                 </p>
 
@@ -196,23 +175,23 @@ export default function RegionsPage() {
                 <div className="hidden md:grid grid-cols-2 gap-3 md:gap-4 lg:gap-6 mb-4 md:mb-6 lg:mb-8">
                   <div>
                     <div className={`text-base md:text-xl lg:text-2xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>2 / 43</div>
-                    <div className={`text-[10px] md:text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Supported / Total</div>
+                    <div className={`text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Supported / Total</div>
                   </div>
                   <div>
                     <div className={`text-base md:text-xl lg:text-2xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>1.5M+</div>
-                    <div className={`text-[10px] md:text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Total Students</div>
+                    <div className={`text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Total Students</div>
                   </div>
                   <div>
                     <div className={`text-base md:text-xl lg:text-2xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>440K+</div>
-                    <div className={`text-[10px] md:text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>International</div>
+                    <div className={`text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>International</div>
                   </div>
                   <div>
                     <div className={`text-base md:text-xl lg:text-2xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>7 in Top 100</div>
-                    <div className={`text-[10px] md:text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>World Ranking</div>
+                    <div className={`text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>World Ranking</div>
                   </div>
                 </div>
 
-                <button className={`w-full py-1.5 md:py-2 lg:py-2.5 xl:py-3 rounded-md md:rounded-lg lg:rounded-xl text-[10px] md:text-sm lg:text-base font-semibold transition-colors flex items-center justify-center gap-1 md:gap-2 cursor-pointer ${
+                <button className={`w-full py-1.5 md:py-2 lg:py-2.5 xl:py-3 rounded-md md:rounded-lg lg:rounded-xl text-sm lg:text-base font-semibold transition-colors flex items-center justify-center gap-1 md:gap-2 cursor-pointer ${
                   theme === 'dark' 
                     ? 'bg-blue-600 hover:bg-blue-500 text-white' 
                     : 'bg-blue-600 hover:bg-blue-700 text-white'
@@ -259,7 +238,7 @@ export default function RegionsPage() {
               </div>
 
               <div className="p-2 md:p-4 lg:p-6 xl:p-8 pt-1.5 md:pt-2 lg:pt-3 xl:pt-4">
-                <p className={`mb-2 md:mb-4 lg:mb-6 xl:mb-8 leading-relaxed text-[10px] md:text-xs lg:text-sm xl:text-base line-clamp-2 md:line-clamp-none ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                <p className={`mb-2 md:mb-4 lg:mb-6 xl:mb-8 leading-relaxed text-xs lg:text-sm xl:text-base line-clamp-2 md:line-clamp-none ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                   New Zealand's eight universities are all ranked in the top 3% globally, offering world-class education in a stunning natural environment.
                 </p>
 
@@ -267,23 +246,23 @@ export default function RegionsPage() {
                 <div className="hidden md:grid grid-cols-2 gap-3 md:gap-4 lg:gap-6 mb-4 md:mb-6 lg:mb-8">
                   <div>
                     <div className={`text-base md:text-xl lg:text-2xl font-bold ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`}>1 / 8</div>
-                    <div className={`text-[10px] md:text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Supported / Total</div>
+                    <div className={`text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Supported / Total</div>
                   </div>
                   <div>
                     <div className={`text-base md:text-xl lg:text-2xl font-bold ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`}>200K+</div>
-                    <div className={`text-[10px] md:text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Total Students</div>
+                    <div className={`text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Total Students</div>
                   </div>
                   <div>
                     <div className={`text-base md:text-xl lg:text-2xl font-bold ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`}>50K+</div>
-                    <div className={`text-[10px] md:text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>International</div>
+                    <div className={`text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>International</div>
                   </div>
                   <div>
                     <div className={`text-base md:text-xl lg:text-2xl font-bold ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`}>All in Top 3%</div>
-                    <div className={`text-[10px] md:text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>World Ranking</div>
+                    <div className={`text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>World Ranking</div>
                   </div>
                 </div>
 
-                <button className={`w-full py-1.5 md:py-2 lg:py-2.5 xl:py-3 rounded-md md:rounded-lg lg:rounded-xl text-[10px] md:text-sm lg:text-base font-semibold transition-colors flex items-center justify-center gap-1 md:gap-2 cursor-pointer ${
+                <button className={`w-full py-1.5 md:py-2 lg:py-2.5 xl:py-3 rounded-md md:rounded-lg lg:rounded-xl text-sm lg:text-base font-semibold transition-colors flex items-center justify-center gap-1 md:gap-2 cursor-pointer ${
                   theme === 'dark' 
                     ? 'bg-emerald-600 hover:bg-emerald-500 text-white' 
                     : 'bg-emerald-600 hover:bg-emerald-700 text-white'
@@ -323,13 +302,13 @@ export default function RegionsPage() {
                   <div className="absolute bottom-0 left-0 right-0 p-1.5 md:p-4 md:top-0 md:flex md:items-center md:justify-center">
                     <div className="flex items-center gap-1.5 md:gap-3 md:flex-col md:text-center">
                       <span className="text-base md:text-3xl lg:text-4xl drop-shadow-md">🌏</span>
-                      <h3 className={`text-[10px] md:text-lg lg:text-xl font-bold drop-shadow-md ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Coming to YOU!</h3>
+                      <h3 className={`text-sm md:text-lg lg:text-xl font-bold drop-shadow-md ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Coming to YOU!</h3>
                     </div>
                   </div>
                 </div>
 
                 <div className="p-2 md:p-4 lg:p-6 pt-1.5 md:pt-3 md:w-2/3 flex flex-col justify-center">
-                  <p className={`mb-2 md:mb-4 lg:mb-6 leading-relaxed text-[10px] md:text-sm line-clamp-2 md:line-clamp-none ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                  <p className={`mb-2 md:mb-4 lg:mb-6 leading-relaxed text-sm line-clamp-2 md:line-clamp-none ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                     We are rapidly expanding our database to include universities from all over the globe. Don't see your region? Let us know where we should go next!
                   </p>
 
@@ -337,23 +316,23 @@ export default function RegionsPage() {
                   <div className="hidden md:grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mb-2 md:mb-4">
                     <div>
                       <div className={`text-sm md:text-lg font-bold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>Global</div>
-                      <div className={`text-[9px] md:text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Target Reach</div>
+                      <div className={`text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Target Reach</div>
                     </div>
                     <div>
                       <div className={`text-sm md:text-lg font-bold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>Unlimited</div>
-                      <div className={`text-[9px] md:text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Potential</div>
+                      <div className={`text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Potential</div>
                     </div>
                     <div>
                       <div className={`text-sm md:text-lg font-bold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>You</div>
-                      <div className={`text-[9px] md:text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Next Location</div>
+                      <div className={`text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Next Location</div>
                     </div>
                     <div>
                       <div className={`text-sm md:text-lg font-bold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>Soon</div>
-                      <div className={`text-[9px] md:text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Launch Date</div>
+                      <div className={`text-xs uppercase tracking-wider ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Launch Date</div>
                     </div>
                   </div>
 
-                  <button className={`w-full py-1.5 md:py-2 rounded-md md:rounded-lg text-[10px] md:text-sm font-semibold transition-colors flex items-center justify-center gap-1 md:gap-2 cursor-pointer ${
+                  <button className={`w-full py-1.5 md:py-2 rounded-md md:rounded-lg text-sm font-semibold transition-colors flex items-center justify-center gap-1 md:gap-2 cursor-pointer ${
                     theme === 'dark' 
                       ? 'bg-purple-600 hover:bg-purple-500 text-white' 
                       : 'bg-purple-600 hover:bg-purple-700 text-white'
@@ -388,6 +367,8 @@ export default function RegionsPage() {
           </div>
         </div>
       </main>
+      {/* Ad — above footer */}
+      <AdUnit slot="9606330226" className="max-w-5xl mx-auto px-4 py-6 relative z-10" />
       <div className="relative z-10">
         <Footer />
       </div>

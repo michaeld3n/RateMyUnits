@@ -7,6 +7,7 @@ interface UnitCardProps {
   unit: {
     id: string;
     code: string;
+    displayCode?: string;
     name: string;
     faculty: string;
     majors?: string[];
@@ -102,7 +103,7 @@ export default function UnitCard({
       <div className="md:hidden">
         <div className="mb-2">
           <h3 className={`text-xs font-bold mb-0.5 truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            {unit.code}
+            {unit.displayCode ?? unit.code}
           </h3>
           <p className={`text-[10px] mb-1 leading-tight line-clamp-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             {unit.name}
@@ -143,7 +144,7 @@ export default function UnitCard({
         {/* Left Side - Unit Info */}
         <div className="flex-1 min-w-0">
           <h3 className={`text-xl font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            {unit.code}
+            {unit.displayCode ?? unit.code}
           </h3>
           <p className={`text-base mb-2 leading-tight ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             {unit.name}

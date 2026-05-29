@@ -146,6 +146,7 @@ export const unswMajorsByDegree: Record<string, string[]> = {
 // UNSW UNITS
 // ============================================================================
 export const unswUnits: Omit<Unit, 'university' | 'universitySlug'>[] = [
+/* TEMPORARILY DISABLED
   // Business School
   { id: 'acct1501', code: 'ACCT1501', name: 'Accounting and Financial Management 1A', faculty: 'Business School', majors: ['Accounting'], level: 'Undergraduate' },
   { id: 'acct1511', code: 'ACCT1511', name: 'Accounting and Financial Management 1B', faculty: 'Business School', majors: ['Accounting'], level: 'Undergraduate' },
@@ -289,4 +290,5 @@ export const unswUnits: Omit<Unit, 'university' | 'universitySlug'>[] = [
   { id: 'arch1142', code: 'ARCH1142', name: 'Architectural Communications', faculty: 'Arts, Design & Architecture', majors: ['Architecture Studies'], level: 'Undergraduate' },
   { id: 'arch1121', code: 'ARCH1121', name: 'Architectural History and Theory 1', faculty: 'Arts, Design & Architecture', majors: ['Architecture Studies'], level: 'Undergraduate' },
   { id: 'plan1001', code: 'PLAN1001', name: 'Introduction to Planning', faculty: 'Arts, Design & Architecture', majors: ['City Planning'], level: 'Undergraduate' }
+*/
 ];

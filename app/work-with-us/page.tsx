@@ -27,7 +27,7 @@ export default function WorkWithUsPage() {
             }`}>
               Work With Us 🤝
             </h1>
-            <p className={`text-[10px] md:text-base lg:text-xl px-2 ${
+            <p className={`text-sm md:text-base lg:text-xl px-2 ${
               theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
             }`}>
               Join us in building the future of student-driven university reviews

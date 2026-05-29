@@ -134,7 +134,7 @@ export default function StatisticsPage() {
             <h1 className={`text-lg md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               📊 Platform <span className="text-blue-600">Statistics</span>
             </h1>
-            <p className={`text-[10px] md:text-sm lg:text-lg px-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+            <p className={`text-sm md:text-sm lg:text-lg px-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
               Real-time insights into our growing community
             </p>
           </div>
@@ -158,12 +158,12 @@ export default function StatisticsPage() {
                     <div className={`text-lg md:text-2xl lg:text-3xl xl:text-4xl font-bold bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}>
                       {stat.value.toLocaleString()}
                     </div>
-                    <div className={`text-[10px] md:text-sm lg:text-base xl:text-lg font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                    <div className={`text-sm md:text-sm lg:text-base xl:text-lg font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                       {stat.label}
                     </div>
                   </div>
                 </div>
-                <p className={`text-[8px] md:text-xs lg:text-sm leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`text-xs md:text-xs lg:text-sm leading-relaxed ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   {stat.description}
                 </p>
               </div>
@@ -253,7 +253,7 @@ export default function StatisticsPage() {
                     </Link>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <div className={`text-[8px] mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-xs mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           Degrees
                         </div>
                         <div className={`text-sm font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
@@ -261,7 +261,7 @@ export default function StatisticsPage() {
                         </div>
                       </div>
                       <div>
-                        <div className={`text-[8px] mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-xs mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           Majors
                         </div>
                         <div className={`text-sm font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
@@ -269,7 +269,7 @@ export default function StatisticsPage() {
                         </div>
                       </div>
                       <div>
-                        <div className={`text-[8px] mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-xs mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           Units
                         </div>
                         <div className={`text-sm font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
@@ -277,7 +277,7 @@ export default function StatisticsPage() {
                         </div>
                       </div>
                       <div>
-                        <div className={`text-[8px] mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        <div className={`text-xs mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           Reviews
                         </div>
                         <div className={`text-sm font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>

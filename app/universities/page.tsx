@@ -2,6 +2,7 @@
 
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import AdUnit from '@/components/AdUnit';
 import Link from 'next/link';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useBackground } from '@/contexts/BackgroundContext';
@@ -9,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { getAllUnitsSync } from '@/lib/units-data';
 import { usydMajorsByDegree } from '@/lib/data/usyd-units';
 import { uoaMajorsByDegree } from '@/lib/data/uoa-units';
+import { uwaMajorsByDegree } from '@/lib/data/uwa-units';
 import CountUp from '@/components/CountUp';
 import dynamic from 'next/dynamic';
 
@@ -39,12 +41,21 @@ const universities: University[] = [
     country: 'New Zealand',
     logo: 'https://yt3.googleusercontent.com/RbbFtqxq1ZuxSTLipvnFYpI8eGclhRenzmj-KFJ9-c2_2gSZ9YTzHRkzgIu1aQw3PsCswppA=s900-c-k-c0x00ffffff-no-rj',
     wikipedia: 'https://en.wikipedia.org/wiki/University_of_Auckland'
+  },
+  {
+    name: 'University of Western Australia',
+    slug: 'uwa',
+    location: 'Perth, WA, Australia',
+    country: 'Australia',
+    logo: 'https://coursera-university-assets.s3.amazonaws.com/fa/e5fc20724e11e5bf36bff635f1f3bb/UWA-Full-Ver-CMYK3.png',
+    wikipedia: 'https://en.wikipedia.org/wiki/University_of_Western_Australia'
   }
 ];
 
 const majorMapsByUni: Record<string, Record<string, string[]>> = {
   'usyd': usydMajorsByDegree,
-  'uoa': uoaMajorsByDegree
+  'uoa': uoaMajorsByDegree,
+  'uwa': uwaMajorsByDegree
 };
 
 export default function UniversitiesPage() {
@@ -180,20 +191,20 @@ export default function UniversitiesPage() {
               }`}>
                 
                 {/* University Logo Header */}
-                <div className={`p-3 md:p-4 lg:p-6 border-b ${theme === 'dark' ? 'border-slate-800' : 'border-gray-100'}`}>
-                  <div className="flex flex-col md:flex-row items-center gap-2 md:gap-3 lg:gap-4">
+                <div className={`p-3 md:p-4 lg:p-6 border-b md:h-24 lg:h-28 xl:h-[7.5rem] overflow-hidden flex items-center ${theme === 'dark' ? 'border-slate-800' : 'border-gray-100'}`}>
+                  <div className="flex flex-col md:flex-row items-center gap-2 md:gap-3 lg:gap-4 w-full">
                     <img 
                       src={university.logo} 
                       alt={`${university.name} logo`}
                       className="h-14 w-14 md:h-12 md:w-12 lg:h-16 lg:w-16 object-contain rounded-lg"
                     />
-                    <div className="flex-1 text-center md:text-left">
-                      <h3 className={`text-xs md:text-sm lg:text-base xl:text-lg font-bold mb-0.5 md:mb-1 ${
+                    <div className="flex-1 text-center md:text-left flex flex-col justify-center">
+                      <h3 className={`text-xs md:text-sm lg:text-base xl:text-lg font-bold leading-tight mb-0.5 md:mb-1 ${
                         theme === 'dark' ? 'text-white' : 'text-gray-900'
                       }`}>
                         {university.slug === 'unsw' ? 'University of NSW' : university.name}
                       </h3>
-                      <div className={`flex items-center justify-center md:justify-start gap-1 md:gap-1.5 text-[10px] md:text-xs lg:text-sm ${
+                      <div className={`flex items-center justify-center md:justify-start gap-1 md:gap-1.5 text-xs lg:text-sm ${
                         theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
                       }`}>
                         <span>📍</span>
@@ -208,7 +219,7 @@ export default function UniversitiesPage() {
                   <div className="grid grid-cols-3 gap-2 md:gap-3 lg:gap-4 mb-3 md:mb-4 lg:mb-5">
                     {/* Subjects/Majors */}
                     <div className="text-center">
-                      <div className={`text-[10px] md:text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
+                      <div className={`text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
                         theme === 'dark' ? 'text-gray-500' : 'text-gray-500'
                       }`}>
                         Majors/Subjects
@@ -230,7 +241,7 @@ export default function UniversitiesPage() {
                     
                     {/* Units */}
                     <div className="text-center">
-                      <div className={`text-[10px] md:text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
+                      <div className={`text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
                         theme === 'dark' ? 'text-gray-500' : 'text-gray-500'
                       }`}>
                         Units
@@ -252,7 +263,7 @@ export default function UniversitiesPage() {
 
                     {/* Reviews */}
                     <div className="text-center">
-                      <div className={`text-[10px] md:text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
+                      <div className={`text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
                         theme === 'dark' ? 'text-gray-500' : 'text-gray-500'
                       }`}>
                         Reviews
@@ -305,6 +316,8 @@ export default function UniversitiesPage() {
           </div>
         </div>
       </main>
+      {/* Ad — above footer */}
+      <AdUnit slot="9606330226" className="max-w-5xl mx-auto px-4 py-6" />
       <Footer />
     </>
   );

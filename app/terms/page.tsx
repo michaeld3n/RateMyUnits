@@ -17,13 +17,13 @@ export default function TermsOfServicePage() {
             <h1 className={`text-lg md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               Terms of Service
             </h1>
-            <p className={`text-[9px] md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-xs md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
               Last Updated: December 12, 2025
             </p>
           </div>
 
           {/* Content */}
-          <div className={`space-y-2 md:space-y-8 text-[10px] md:text-sm lg:text-base leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <div className={`space-y-3 md:space-y-8 text-sm lg:text-base leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             
             {/* Agreement */}
             <section>

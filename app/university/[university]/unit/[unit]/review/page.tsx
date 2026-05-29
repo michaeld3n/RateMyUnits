@@ -11,7 +11,8 @@ import { getUnitBySlugSync } from '@/lib/units-data';
 const universities: Record<string, { name: string }> = {
   usyd: { name: 'University of Sydney' },
   uoa: { name: 'University of Auckland' },
-  unsw: { name: 'University of New South Wales' }
+  unsw: { name: 'University of New South Wales' },
+  uwa: { name: 'University of Western Australia' }
 };
 
 interface RatingState {
@@ -43,7 +44,7 @@ export default function ReviewPage() {
   const university = universities[slug];
   
   // Create unit object in the expected format
-  const unit = unitData ? { code: unitData.code, name: unitData.name } : null;
+  const unit = unitData ? { code: unitData.code, name: unitData.name, displayCode: unitData.displayCode } : null;
 
   const [ratings, setRatings] = useState<RatingState>({
     // Academic ratings (6)
@@ -515,10 +516,10 @@ export default function ReviewPage() {
     return (
       <div className="mb-3 md:mb-6">
         <div className="mb-1 md:mb-2">
-          <div className={`text-[10px] md:text-lg font-bold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+          <div className={`text-sm md:text-lg font-bold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
             {label}
           </div>
-          <div className={`text-[9px] md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+          <div className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
             {description}
           </div>
         </div>
@@ -581,7 +582,7 @@ export default function ReviewPage() {
               />
             </div>
           ))}
-          <span className={`ml-1 text-[8px] md:text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+          <span className={`ml-1 text-xs md:text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
             {ratings[category] > 0 ? `${(ratings[category] * 2).toFixed(0)}/10` : 'Not rated'}
           </span>
         </div>
@@ -609,9 +610,9 @@ export default function ReviewPage() {
     };
 
     return (
-      <div className="mb-6">
-        <div className="mb-2">
-          <div className={`text-lg font-bold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+      <div className="mb-3 md:mb-6">
+        <div className="mb-1 md:mb-2">
+          <div className={`text-sm md:text-lg font-bold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
             {label}
           </div>
           <div className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
@@ -619,14 +620,13 @@ export default function ReviewPage() {
           </div>
         </div>
         <div 
-          className="flex gap-1 items-center"
+          className="flex gap-0.5 md:gap-1 items-center"
           onMouseLeave={() => setLocalHover(null)}
         >
           {[1, 2, 3, 4, 5].map((thumbIndex) => (
             <div
               key={thumbIndex}
-              className="relative inline-block"
-              style={{ width: '28px', height: '28px' }}
+              className="relative inline-block w-5 h-5 md:w-7 md:h-7"
             >
               {/* Background thumb (empty) */}
               <svg
@@ -678,7 +678,7 @@ export default function ReviewPage() {
               />
             </div>
           ))}
-          <span className={`ml-1 text-[8px] md:text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+          <span className={`ml-1 text-xs md:text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
             {ratings[category] > 0 ? `${(ratings[category] * 2).toFixed(0)}/10` : 'Not rated'}
           </span>
         </div>
@@ -692,7 +692,7 @@ export default function ReviewPage() {
       <main className="pt-16 md:pt-24 pb-6 md:pb-16">
         <div className="max-w-6xl mx-auto px-2 md:px-8">
           {/* Breadcrumb */}
-          <div className="mb-2 md:mb-6 flex items-center justify-center gap-1 md:gap-2 text-[8px] md:text-sm text-center">
+          <div className="mb-2 md:mb-6 flex items-center justify-center flex-wrap gap-x-1 gap-y-0.5 md:gap-x-2 text-xs md:text-sm text-center">
             <Link 
               href="/universities" 
               className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}
@@ -702,7 +702,7 @@ export default function ReviewPage() {
             <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
             <Link 
               href={`/university/${slug}`}
-              className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}
+              className={`hover:underline max-w-[120px] sm:max-w-none truncate ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}
             >
               {university.name}
             </Link>
@@ -712,7 +712,7 @@ export default function ReviewPage() {
               href={`/university/${slug}/unit/${unitId}`}
               className={`hover:underline uppercase ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}
             >
-              {unit.code}
+              {unit.displayCode ?? unit.code}
             </Link>
 
             {/* Final Breadcrumb segment */}
@@ -728,14 +728,14 @@ export default function ReviewPage() {
               </h1>
               <Link 
                 href={`/university/${slug}/unit/${unitId}`}
-                className={`text-[10px] md:text-lg font-semibold hover:underline ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'}`}
+                className={`text-sm md:text-lg font-semibold hover:underline ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'}`}
               >
-                {unit.code} - {unit.name}
+                {unit.displayCode ?? unit.code} - {unit.name}
               </Link>
               <br />
               <Link 
                 href={`/university/${slug}`}
-                className={`text-[9px] md:text-sm hover:underline ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'}`}
+                className={`text-sm hover:underline ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'}`}
               >
                 {university.name}
               </Link>
@@ -760,7 +760,7 @@ export default function ReviewPage() {
                     <span className="ml-2 text-green-500">✓</span>
                   )}
                 </h2>
-                <p className={`text-[10px] md:text-sm mb-2 md:mb-6 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                <p className={`text-sm mb-2 md:mb-6 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                   Choose your preferred verification method
                 </p>
 
@@ -788,13 +788,13 @@ export default function ReviewPage() {
                           }`}>
                             1 — Evidence upload
                           </h3>
-                          <span className={`text-[10px] md:text-xs font-semibold px-1 md:px-2 py-0.5 rounded ${
+                          <span className={`text-xs font-semibold px-1 md:px-2 py-0.5 rounded ${
                             theme === 'dark' ? 'bg-green-900/50 text-green-300' : 'bg-green-100 text-green-700'
                           }`}>
                             recommended
                           </span>
                         </div>
-                        <p className={`text-[10px] md:text-sm ${
+                        <p className={`text-sm ${
                           verificationType === 'photo'
                             ? theme === 'dark' ? 'text-blue-300' : 'text-gray-600'
                             : theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
@@ -826,7 +826,7 @@ export default function ReviewPage() {
                         }`}>
                           2 — Skip Verification
                         </h3>
-                        <p className={`text-[10px] md:text-sm ${
+                        <p className={`text-sm ${
                           verificationType === 'skip'
                             ? theme === 'dark' ? 'text-orange-300' : 'text-gray-600'
                             : theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
@@ -859,11 +859,11 @@ export default function ReviewPage() {
 
                 {/* Trust Note */}
                 {verificationType && verificationType !== 'skip' && (
-                  <div className={`mb-6 p-
+                  <div className={`mb-4 md:mb-6 p-3 md:p-4 rounded-lg border-l-4 border-blue-500 ${
                     theme === 'dark' ? 'bg-blue-900/20' : 'bg-blue-50'
                   }`}>
                     <div className="flex items-start gap-2">
-                      <span className="text-lg">🔒</span>
+                      <span className="text-sm md:text-lg">🔒</span>
                       <p className={`text-xs ${theme === 'dark' ? 'text-blue-300' : 'text-blue-800'}`}>
                         <strong>Privacy guarantee:</strong> Verification details are never shown publicly. Your email and documents remain confidential.
                       </p>
@@ -877,7 +877,7 @@ export default function ReviewPage() {
                     <label className={`block text-sm font-bold mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
                       Upload Evidence
                     </label>
-                    <p className={`text-[10px] mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                    <p className={`text-sm mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                       Accepted: JPG, PNG, PDF (max 5MB). Examples: timetable, enrollment screenshot, transcript
                     </p>
                     <p className={`text-xs mb-3 font-semibold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
@@ -937,7 +937,7 @@ export default function ReviewPage() {
                     <span className="ml-2 text-green-500">✓</span>
                   )}
                 </h2>
-                <p className={`text-[10px] md:text-sm mb-3 md:mb-6 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`text-sm mb-3 md:mb-6 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   Choose how you want to appear in your review. For example: &quot;John, took unit in 2025, Semester 1&quot; or &quot;Anonymous Student, took unit in 2025, Semester 1&quot;
                 </p>
                 
@@ -952,7 +952,7 @@ export default function ReviewPage() {
                       className="w-4 h-4 md:w-5 md:h-5 text-blue-600 focus:ring-2 focus:ring-blue-500"
                     />
                     <label htmlFor="customName" className={`flex-1 cursor-pointer ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
-                      <span className="text-[11px] md:text-base font-semibold">Use a custom name</span>
+                      <span className="text-sm md:text-base font-semibold">Use a custom name</span>
                     </label>
                   </div>
                   
@@ -963,7 +963,7 @@ export default function ReviewPage() {
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
                         placeholder="Enter your first name or preferred name"
-                        className={`w-3/4 md:w-full px-3 py-2 md:px-4 md:py-3 rounded-lg border-2 text-[10px] md:text-base ${
+                        className={`w-3/4 md:w-full px-3 py-2 md:px-4 md:py-3 rounded-lg border-2 text-sm md:text-base ${
                           theme === 'dark'
                             ? 'bg-slate-900 border-slate-700 text-white placeholder-gray-500'
                             : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'
@@ -985,7 +985,7 @@ export default function ReviewPage() {
                       className="w-4 h-4 md:w-5 md:h-5 text-blue-600 focus:ring-2 focus:ring-blue-500"
                     />
                     <label htmlFor="anonymous" className={`flex-1 cursor-pointer ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
-                      <span className="text-[11px] md:text-base font-semibold">Anonymous Student</span>
+                      <span className="text-sm md:text-base font-semibold">Anonymous Student</span>
                     </label>
                   </div>
                 </div>
@@ -1000,23 +1000,23 @@ export default function ReviewPage() {
                   : theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-gray-50 border-gray-300'
               }`}>
                 <div className="flex items-center justify-between mb-1 md:mb-2">
-                  <h2 className={`text-[11px] md:text-lg font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  <h2 className={`text-sm md:text-lg font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                     Unit Ratings <span className="text-red-500">*</span>
                   </h2>
                   {isDimensionRatingsComplete() && (
                     <span className="text-green-500 text-sm md:text-xl font-bold">✓</span>
                   )}
                 </div>
-                <p className={`text-[8px] md:text-xs mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`text-xs mb-0.5 md:mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   Rate all 12 components to help future students
                 </p>
-                <p className={`text-[8px] md:text-xs mb-2 md:mb-4 italic font-semibold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+                <p className={`text-xs mb-2 md:mb-4 italic font-semibold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
                   Note: Higher ratings = more favorable/positive outcomes across all dimensions
                 </p>
 
                 {/* Academic Ratings */}
                 <div className="mb-2 md:mb-4">
-                  <h3 className={`text-[10px] md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+                  <h3 className={`text-sm md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
                     Academic (6 components)
                   </h3>
                   <div className="grid grid-cols-2 md:grid-cols-2 gap-2 md:gap-3">
@@ -1055,7 +1055,7 @@ export default function ReviewPage() {
 
                 {/* Student Experience Ratings */}
                 <div>
-                  <h3 className={`text-[10px] md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>
+                  <h3 className={`text-sm md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>
                     Student Experience (6 components)
                   </h3>
                   <div className="grid grid-cols-2 md:grid-cols-2 gap-2 md:gap-3">
@@ -1102,29 +1102,29 @@ export default function ReviewPage() {
                 
                 return (
                   <div 
-                    className="p-6 rounded-xl mb-6 border-2 transition-all"
+                    className="p-3 md:p-6 rounded-xl mb-3 md:mb-6 border-2 transition-all"
                     style={{ ...colorScheme.bgStyle, ...colorScheme.borderStyle }}
                   >
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-base md:text-xl font-bold" style={colorScheme.textStyle}>
+                    <div className="flex items-center justify-between mb-2 md:mb-4">
+                      <h3 className="text-sm md:text-xl font-bold" style={colorScheme.textStyle}>
                         Overall Rating Preview
                       </h3>
-                      <span className="text-xs md:text-sm font-semibold" style={colorScheme.textStyle}>
+                      <span className="text-sm font-semibold" style={colorScheme.textStyle}>
                         {filledCount}/12 ratings filled
                       </span>
                     </div>
                     
                     {currentOverall > 0 ? (
-                      <div className="space-y-4">
+                      <div className="space-y-2 md:space-y-4">
                         {/* Rating Display */}
                         <div className="text-center">
-                          <span className="text-5xl font-bold" style={colorScheme.textStyle}>
+                          <span className="text-3xl md:text-5xl font-bold" style={colorScheme.textStyle}>
                             {displayRating % 1 === 0 ? displayRating.toFixed(0) : displayRating.toFixed(1)}/10
                           </span>
                         </div>
                         
                         {/* Stars Display - Centered and Large */}
-                        <div className="flex items-center justify-center gap-2">
+                        <div className="flex items-center justify-center gap-1 md:gap-2 flex-wrap">
                           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((starIndex) => {
                             // Each star represents 0.5 on the 0-5 scale (1 point on the 0-10 scale)
                             // Star 1 = 0.5, Star 2 = 1.0, Star 3 = 1.5, etc.
@@ -1143,8 +1143,7 @@ export default function ReviewPage() {
                             return (
                               <div
                                 key={starIndex}
-                                className="relative inline-block"
-                                style={{ width: '36px', height: '36px' }}
+                                className="relative inline-block w-6 h-6 md:w-9 md:h-9"
                               >
                                 {/* Background star (empty) */}
                                 <svg
@@ -1179,13 +1178,12 @@ export default function ReviewPage() {
                         </p>
                       </div>
                     ) : (
-                      <div className="text-center py-8">
-                        <div className="flex items-center justify-center gap-2 mb-4">
+                      <div className="text-center py-4 md:py-8">
+                        <div className="flex items-center justify-center gap-1 md:gap-2 flex-wrap mb-2 md:mb-4">
                           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((starIndex) => (
                             <div
                               key={starIndex}
-                              className="relative inline-block"
-                              style={{ width: '36px', height: '36px' }}
+                              className="relative inline-block w-6 h-6 md:w-9 md:h-9"
                             >
                               <svg
                                 className={`w-full h-full ${
@@ -1217,27 +1215,27 @@ export default function ReviewPage() {
                   : theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-gray-50 border-gray-300'
               }`}>
                 <div className="flex items-center justify-between mb-2 md:mb-4">
-                  <h2 className={`text-[11px] md:text-2xl font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  <h2 className={`text-sm md:text-2xl font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                     Your Experience <span className="text-red-500">*</span>
                   </h2>
                   {isSemesterYearComplete() && (
                     <span className="text-green-500 text-sm md:text-2xl font-bold">✓</span>
                   )}
                 </div>
-                <p className={`text-[9px] md:text-sm mb-2 md:mb-6 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`text-sm mb-2 md:mb-6 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   When did you take this unit?
                 </p>
 
                 {/* Semester and Year */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-6 mb-2 md:mb-6">
                   <div>
-                    <label className={`block text-[10px] md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                    <label className={`block text-sm md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
                       Semester Taken <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={semester}
                       onChange={(e) => setSemester(e.target.value)}
-                      className={`w-full px-2 md:px-4 py-1.5 md:py-3 rounded-md md:rounded-xl border-2 text-[10px] md:text-base ${
+                      className={`w-full px-2 md:px-4 py-1.5 md:py-3 rounded-md md:rounded-xl border-2 text-sm md:text-base ${
                         theme === 'dark' 
                           ? 'bg-slate-900 border-slate-700 text-white' 
                           : 'bg-white border-gray-300 text-gray-900'
@@ -1251,7 +1249,7 @@ export default function ReviewPage() {
                   </div>
 
                   <div>
-                    <label className={`block text-[10px] md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                    <label className={`block text-sm md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
                       Year Taken <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -1261,7 +1259,7 @@ export default function ReviewPage() {
                       placeholder="2025"
                       min="2000"
                       max="2030"
-                      className={`w-full px-2 md:px-4 py-1.5 md:py-3 rounded-md md:rounded-xl border-2 text-[10px] md:text-base ${
+                      className={`w-full px-2 md:px-4 py-1.5 md:py-3 rounded-md md:rounded-xl border-2 text-sm md:text-base ${
                         theme === 'dark' 
                           ? 'bg-slate-900 border-slate-700 text-white placeholder-gray-500' 
                           : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'
@@ -1273,17 +1271,17 @@ export default function ReviewPage() {
 
                 {/* Written Review (Optional) */}
                 <div className="mb-2 md:mb-6">
-                  <label className={`block text-[10px] md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                  <label className={`block text-sm md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
                     Your Review (Optional)
                   </label>
-                  <p className={`text-[8px] md:text-xs mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p className={`text-xs mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                     Share your overall experience with this unit
                   </p>
                   <textarea
                     value={reviewText}
                     onChange={(e) => setReviewText(e.target.value)}
                     placeholder="e.g., What did you think of this unit? What were the highlights and challenges? How was the teaching style?"
-                    className={`w-full h-24 md:h-40 px-2 md:px-4 py-1.5 md:py-3 rounded-md md:rounded-xl border-2 text-[10px] md:text-base ${
+                    className={`w-full h-24 md:h-40 px-2 md:px-4 py-1.5 md:py-3 rounded-md md:rounded-xl border-2 text-sm md:text-base ${
                       theme === 'dark' 
                         ? 'bg-slate-900 border-slate-700 text-white placeholder-gray-500' 
                         : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'
@@ -1293,17 +1291,17 @@ export default function ReviewPage() {
 
                 {/* Tips for Future Students (Optional) */}
                 <div>
-                  <label className={`block text-[10px] md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                  <label className={`block text-sm md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
                     Tips for Future Students (Optional)
                   </label>
-                  <p className={`text-[8px] md:text-xs mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p className={`text-xs mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                     Share any tips, study strategies, or advice that would help future students succeed
                   </p>
                   <textarea
                     value={studyTips}
                     onChange={(e) => setStudyTips(e.target.value)}
                     placeholder="e.g., Start assignments early, attend all tutorials, review lecture notes before exams, use specific textbooks or resources, form study groups..."
-                    className={`w-full h-20 md:h-32 px-2 md:px-4 py-1.5 md:py-3 rounded-md md:rounded-xl border-2 text-[10px] md:text-base ${
+                    className={`w-full h-20 md:h-32 px-2 md:px-4 py-1.5 md:py-3 rounded-md md:rounded-xl border-2 text-sm md:text-base ${
                       theme === 'dark' 
                         ? 'bg-slate-900 border-slate-700 text-white placeholder-gray-500' 
                         : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'
@@ -1321,7 +1319,7 @@ export default function ReviewPage() {
                 <h2 className={`text-sm md:text-xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   Get a copy (Optional)
                 </h2>
-                <p className={`text-[10px] md:text-sm mb-3 md:mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`text-sm mb-3 md:mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   We'll send your review and tracking code to your inbox.
                 </p>
 
@@ -1335,13 +1333,13 @@ export default function ReviewPage() {
                     className="w-4 h-4 md:w-5 md:h-5 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
                   />
                   <label htmlFor="sendCopy" className={`flex-1 cursor-pointer ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
-                    <span className="text-[10px] md:text-base font-semibold">Yes, send me a copy of my review</span>
+                    <span className="text-sm md:text-base font-semibold">Yes, send me a copy of my review</span>
                   </label>
                 </div>
                 
                 {sendEmailCopy && (
                   <div className="ml-8">
-                    <label className={`block text-[10px] md:text-sm font-bold mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                    <label className={`block text-sm font-bold mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
                       Email Address
                     </label>
                     <input
@@ -1349,13 +1347,13 @@ export default function ReviewPage() {
                       value={copyEmail}
                       onChange={(e) => setCopyEmail(e.target.value)}
                       placeholder="your.email@example.com"
-                      className={`w-full px-4 py-3 rounded-lg border-2 text-[10px] md:text-base ${
+                      className={`w-full px-4 py-3 rounded-lg border-2 text-sm md:text-base ${
                         theme === 'dark'
                           ? 'bg-slate-900 border-slate-700 text-white placeholder-gray-500'
                           : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'
                       } focus:outline-none focus:border-blue-500`}
                     />
-                    <p className={`text-[8px] md:text-xs mt-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                    <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                       We&apos;ll send you a summary of your review once it&apos;s submitted for moderation
                     </p>
                   </div>
@@ -1374,7 +1372,7 @@ export default function ReviewPage() {
                     className="w-4 h-4 md:w-5 md:h-5 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
                   />
                   <label htmlFor="noSendCopy" className={`flex-1 cursor-pointer ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
-                    <span className="text-[10px] md:text-base font-semibold">No, don&apos;t send me a copy</span>
+                    <span className="text-sm md:text-base font-semibold">No, don&apos;t send me a copy</span>
                   </label>
                 </div>
               </div>
@@ -1390,7 +1388,7 @@ export default function ReviewPage() {
                     : 'bg-gray-50 border-gray-300'
               }`}>
                 <div className="flex items-center justify-between mb-2 md:mb-4">
-                  <h3 className={`text-[11px] md:text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  <h3 className={`text-sm md:text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                     Review Agreement <span className="text-red-500">*</span>
                   </h3>
                   {isGuidelinesComplete() && (
@@ -1417,7 +1415,7 @@ export default function ReviewPage() {
                         : theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
                     }`}
                   >
-                    <span className="font-semibold text-[9px] md:text-base">
+                    <span className="font-semibold text-sm">
                       I have read and agree to follow the{' '}
                       <Link 
                         href="/guidelines" 
@@ -1431,7 +1429,7 @@ export default function ReviewPage() {
                         Content/Moderation Policy
                       </Link>
                     </span>
-                    <p className={`text-[8px] md:text-sm mt-0.5 md:mt-1 ${
+                    <p className={`text-xs md:text-sm mt-0.5 md:mt-1 ${
                       guidelinesAccepted
                         ? theme === 'dark' ? 'text-green-300' : 'text-green-700'
                         : theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
@@ -1453,7 +1451,7 @@ export default function ReviewPage() {
                       <p className={`text-sm md:text-base font-semibold mb-1 ${theme === 'dark' ? 'text-blue-200' : 'text-blue-900'}`}>
                         To submit your review:
                       </p>
-                      <ul className={`text-[10px] md:text-sm space-y-1 ${theme === 'dark' ? 'text-blue-300' : 'text-blue-800'}`}>
+                      <ul className={`text-sm space-y-1 ${theme === 'dark' ? 'text-blue-300' : 'text-blue-800'}`}>
                         {!isDimensionRatingsComplete() && (
                           <li>• Rate all {getFilledDimensionsCount()}/12 unit rating categories</li>
                         )}
@@ -1479,7 +1477,7 @@ export default function ReviewPage() {
               <div className="flex gap-2 md:gap-4">
                 <Link
                   href={`/university/${slug}/unit/${unitId}`}
-                  className={`flex-1 flex items-center justify-center py-2 md:py-4 px-3 md:px-6 rounded-md md:rounded-xl text-[10px] md:text-base font-bold text-center transition-all cursor-pointer ${
+                  className={`flex-1 flex items-center justify-center py-2 md:py-4 px-3 md:px-6 rounded-md md:rounded-xl text-sm md:text-base font-bold text-center transition-all cursor-pointer ${
                     theme === 'dark'
                       ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
                       : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -1490,7 +1488,7 @@ export default function ReviewPage() {
                 <button
                   type="submit"
                   disabled={!isFormValid() || isSubmitting}
-                  className={`flex-1 py-2 md:py-4 px-3 md:px-6 rounded-md md:rounded-xl text-[10px] md:text-base font-bold transition-all ${
+                  className={`flex-1 py-2 md:py-4 px-3 md:px-6 rounded-md md:rounded-xl text-sm md:text-base font-bold transition-all ${
                     isFormValid() && !isSubmitting
                       ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:shadow-xl cursor-pointer'
                       : 'bg-gray-400 text-gray-200 cursor-not-allowed'
@@ -1521,7 +1519,7 @@ export default function ReviewPage() {
                         </span>
                       )}
                     </div>
-                    <p className={`text-[10px] md:text-base ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                    <p className={`text-sm md:text-base ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                       {isFormValid() 
                         ? "Great! Your review is ready."
                         : "Complete the sections above to unlock submit."}
