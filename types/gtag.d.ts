@@ -3,8 +3,8 @@ export {};
 
 declare global {
   interface Window {
-    NEXT_PUBLIC_GA_MEASUREMENT_IDgtag: (
-      command: 'config' | 'event' | 'js' | 'set',
+    gtag: (
+      command: 'config' | 'event' | 'js' | 'set' | 'consent',
       targetId: string | Date,
       config?: Record<string, any>
     ) => void;
