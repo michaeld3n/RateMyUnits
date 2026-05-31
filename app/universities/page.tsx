@@ -66,6 +66,8 @@ export default function UniversitiesPage() {
     units: number; 
     majors: number;
     reviews: number;
+    testResources: number;
+    studyResources: number;
   }>>({});
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -73,40 +75,45 @@ export default function UniversitiesPage() {
   useEffect(() => {
     const fetchStats = async () => {
       const allUnits = getAllUnitsSync();
-      const stats: Record<string, { units: number; majors: number; reviews: number }> = {};
-      
-      for (const uni of universities) {
-        // Get unit count
-        const unitCount = allUnits.filter(u => u.universitySlug === uni.slug).length;
-        
-        // Get total major count
-        const majorsByDegree = majorMapsByUni[uni.slug] || {};
-        let totalMajorCount = 0;
-        Object.values(majorsByDegree).forEach((majors: string[]) => {
-          if (Array.isArray(majors)) {
-            totalMajorCount += majors.length;
-          }
-        });
 
-        // Fetch reviews count from Supabase
-        let reviewCount = 0;
-        try {
-          const response = await fetch(`/api/reviews/stats/university?slug=${uni.slug}`);
-          if (response.ok) {
-            const data = await response.json();
+      // Fetch all universities in parallel instead of sequentially
+      const results = await Promise.all(
+        universities.map(async (uni) => {
+          const unitCount = allUnits.filter(u => u.universitySlug === uni.slug).length;
+
+          const majorsByDegree = majorMapsByUni[uni.slug] || {};
+          let totalMajorCount = 0;
+          Object.values(majorsByDegree).forEach((majors: string[]) => {
+            if (Array.isArray(majors)) totalMajorCount += majors.length;
+          });
+
+          // Fire both API calls simultaneously
+          const [reviewResponse, resResponse] = await Promise.all([
+            fetch(`/api/reviews/stats/university?slug=${uni.slug}`).catch(() => null),
+            fetch(`/api/resources/stats/university?slug=${uni.slug}`).catch(() => null),
+          ]);
+
+          let reviewCount = 0, testResources = 0, studyResources = 0;
+          if (reviewResponse?.ok) {
+            const data = await reviewResponse.json().catch(() => ({}));
             reviewCount = data.total || 0;
           }
-        } catch (error) {
-          console.error(`Error fetching reviews for ${uni.slug}:`, error);
-        }
-        
-        stats[uni.slug] = {
-          units: unitCount,
-          majors: totalMajorCount,
-          reviews: reviewCount
-        };
-      }
-      
+          if (resResponse?.ok) {
+            const resData = await resResponse.json().catch(() => ({}));
+            testResources = resData.testResources || 0;
+            studyResources = resData.studyResources || 0;
+          }
+
+          return {
+            slug: uni.slug,
+            stats: { units: unitCount, majors: totalMajorCount, reviews: reviewCount, testResources, studyResources },
+          };
+        })
+      );
+
+      const stats: Record<string, { units: number; majors: number; reviews: number; testResources: number; studyResources: number }> = {};
+      results.forEach(({ slug, stats: s }) => { stats[slug] = s; });
+
       setUniversityStats(stats);
       setIsLoading(false);
     };
@@ -216,13 +223,13 @@ export default function UniversitiesPage() {
 
                 {/* Stats Grid - Hidden on mobile */}
                 <div className="hidden md:block p-4 lg:p-6">
-                  <div className="grid grid-cols-3 gap-2 md:gap-3 lg:gap-4 mb-3 md:mb-4 lg:mb-5">
+                  <div className="grid grid-cols-3 gap-2 md:gap-3 lg:gap-4 mb-2 md:mb-3">
                     {/* Subjects/Majors */}
                     <div className="text-center">
                       <div className={`text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
                         theme === 'dark' ? 'text-gray-500' : 'text-gray-500'
                       }`}>
-                        Majors/Subjects
+                        Subjects
                       </div>
                       <div className={`text-base md:text-xl lg:text-2xl font-bold ${
                         theme === 'dark' ? 'text-blue-400' : 'text-blue-600'
@@ -276,6 +283,55 @@ export default function UniversitiesPage() {
                         ) : (
                           <CountUp 
                             to={universityStats[university.slug]?.reviews || 0}
+                            duration={2}
+                            separator=","
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Resources Row */}
+                  <div className={`grid grid-cols-2 gap-2 md:gap-3 lg:gap-4 mb-3 md:mb-4 lg:mb-5 pt-2 md:pt-3 border-t ${
+                    theme === 'dark' ? 'border-slate-700' : 'border-gray-100'
+                  }`}>
+                    {/* Test Resources */}
+                    <div className="text-center">
+                      <div className={`text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
+                        theme === 'dark' ? 'text-gray-500' : 'text-gray-500'
+                      }`}>
+                        📝 Test Resources
+                      </div>
+                      <div className={`text-base md:text-xl lg:text-2xl font-bold ${
+                        theme === 'dark' ? 'text-purple-400' : 'text-purple-600'
+                      }`}>
+                        {isLoading ? (
+                          <span className="text-sm md:text-base lg:text-lg">...</span>
+                        ) : (
+                          <CountUp
+                            to={universityStats[university.slug]?.testResources || 0}
+                            duration={2}
+                            separator=","
+                          />
+                        )}
+                      </div>
+                    </div>
+
+                    {/* General Study Resources */}
+                    <div className="text-center">
+                      <div className={`text-xs font-semibold mb-1 md:mb-1.5 uppercase tracking-wide ${
+                        theme === 'dark' ? 'text-gray-500' : 'text-gray-500'
+                      }`}>
+                        📚 Study Resources
+                      </div>
+                      <div className={`text-base md:text-xl lg:text-2xl font-bold ${
+                        theme === 'dark' ? 'text-purple-400' : 'text-purple-600'
+                      }`}>
+                        {isLoading ? (
+                          <span className="text-sm md:text-base lg:text-lg">...</span>
+                        ) : (
+                          <CountUp
+                            to={universityStats[university.slug]?.studyResources || 0}
                             duration={2}
                             separator=","
                           />

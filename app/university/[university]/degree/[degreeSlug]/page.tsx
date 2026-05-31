@@ -127,12 +127,15 @@ export default function DegreePage() {
   
   // State
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortField, setSortField] = useState<'reviews' | 'rating' | 'resources' | ''>('reviews');
+  const [sortDir, setSortDir] = useState<'desc' | 'asc' | ''>('desc');
   const [majorsExpanded, setMajorsExpanded] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
   const [unitReviewCounts, setUnitReviewCounts] = useState<Record<string, number>>({});
   const [unitRatings, setUnitRatings] = useState<Record<string, number>>({});
   const [unitAcademicsRatings, setUnitAcademicsRatings] = useState<Record<string, number>>({});
   const [unitExperienceRatings, setUnitExperienceRatings] = useState<Record<string, number>>({});
+  const [unitResourceCounts, setUnitResourceCounts] = useState<Record<string, number>>({});
   const [isLoadingStats, setIsLoadingStats] = useState(false);
   const [statsLoadedCount, setStatsLoadedCount] = useState(0);
   const [showMajorsButton, setShowMajorsButton] = useState(false);
@@ -196,6 +199,21 @@ export default function DegreePage() {
           setUnitAcademicsRatings(academicsRatings);
           setUnitExperienceRatings(experienceRatings);
           setStatsLoadedCount(Object.keys(counts).length);
+
+          // Fetch resource counts
+          try {
+            const resResponse = await fetch('/api/resources/stats/bulk', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ universitySlug: slug, unitCodes })
+            });
+            if (resResponse.ok) {
+              const resCounts = await resResponse.json();
+              setUnitResourceCounts(resCounts);
+            }
+          } catch (resErr) {
+            console.error('Error fetching bulk resource counts:', resErr);
+          }
         }
       } catch (error) {
         console.error('Error fetching bulk review stats:', error);
@@ -212,14 +230,21 @@ export default function DegreePage() {
     return () => clearTimeout(timeoutId);
   }, [units.length, searchQuery, visibleCount]);
   
-  // Sort units by reviews, then by code
+  // Sort units based on selected sort field and direction
   const sortedUnits = [...units].sort((a, b) => {
-    const aReviews = unitReviewCounts[a.code] || 0;
-    const bReviews = unitReviewCounts[b.code] || 0;
-    if (bReviews !== aReviews) {
-      return bReviews - aReviews;
+    if (!sortField) {
+      return a.code.localeCompare(b.code);
     }
-    return a.code.localeCompare(b.code);
+    let diff = 0;
+    if (sortField === 'reviews') {
+      diff = (unitReviewCounts[b.code] || 0) - (unitReviewCounts[a.code] || 0);
+    } else if (sortField === 'rating') {
+      diff = (unitRatings[b.code] || 0) - (unitRatings[a.code] || 0);
+    } else if (sortField === 'resources') {
+      diff = (unitResourceCounts[b.code] || 0) - (unitResourceCounts[a.code] || 0);
+    }
+    if (diff === 0) return a.code.localeCompare(b.code);
+    return sortDir === 'asc' ? -diff : diff;
   });
   
   // Filter units based on search query
@@ -416,32 +441,78 @@ export default function DegreePage() {
           <h2 className={`text-base md:text-2xl font-bold mb-3 md:mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
             Browse from {units.length} {units.length === 1 ? 'unit' : 'units'}
           </h2>
-          <div className="relative mb-4 md:mb-8">
-            <input
-              type="text"
-              placeholder="Search by unit code, name, or major..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className={`w-full px-4 md:px-6 py-3 md:py-4 rounded-lg md:rounded-xl border-2 text-xs md:text-base transition-all ${
-                theme === 'dark'
-                  ? 'bg-slate-800 border-slate-700 text-white placeholder-gray-500 focus:border-blue-500'
-                  : 'bg-white border-gray-200 text-gray-900 placeholder-gray-400 focus:border-blue-500'
-              } focus:outline-none focus:ring-4 ${
-                theme === 'dark' ? 'focus:ring-blue-500/20' : 'focus:ring-blue-100'
-              }`}
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className={`absolute right-2 md:right-4 top-1/2 -translate-y-1/2 px-2 md:px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
+
+          {/* Search + Sort row */}
+          <div className="flex flex-wrap gap-2 md:gap-3 items-center mb-4 md:mb-6">
+            {/* Search input */}
+            <div className="relative flex-1 min-w-[160px] max-w-xs">
+              <input
+                type="text"
+                placeholder="Search by unit code, name, or major..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className={`w-full px-4 py-2.5 rounded-lg border-2 text-xs md:text-sm transition-all ${
                   theme === 'dark'
-                    ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-slate-800 border-slate-700 text-white placeholder-gray-500 focus:border-blue-500'
+                    : 'bg-white border-gray-200 text-gray-900 placeholder-gray-400 focus:border-blue-500'
+                } focus:outline-none focus:ring-2 ${
+                  theme === 'dark' ? 'focus:ring-blue-500/20' : 'focus:ring-blue-100'
                 }`}
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className={`absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded text-xs font-medium transition-colors ${
+                    theme === 'dark'
+                      ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* Sort by field */}
+            <div className="relative shrink-0">
+              <select
+                value={sortField}
+                onChange={(e) => setSortField(e.target.value as typeof sortField)}
+                className={`appearance-none w-[170px] pl-3 pr-8 py-2.5 rounded-lg border-2 text-sm cursor-pointer ${
+                  theme === 'dark'
+                    ? 'bg-slate-800 border-slate-700 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
+                    : 'bg-white border-gray-200 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
+                } outline-none transition-all`}
               >
-                Clear
-              </button>
-            )}
+                <option value="">Sort by...</option>
+                <option value="reviews">👍 Most Reviews</option>
+                <option value="rating">⭐ Highest Rating</option>
+                <option value="resources">📁 Most Resources</option>
+              </select>
+              <svg className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+
+            {/* Sort direction */}
+            <div className="relative shrink-0">
+              <select
+                value={sortDir}
+                onChange={(e) => setSortDir(e.target.value as typeof sortDir)}
+                className={`appearance-none w-[150px] pl-3 pr-8 py-2.5 rounded-lg border-2 text-sm cursor-pointer ${
+                  theme === 'dark'
+                    ? 'bg-slate-800 border-slate-700 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
+                    : 'bg-white border-gray-200 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
+                } outline-none transition-all`}
+              >
+                <option value="">Order...</option>
+                <option value="desc">↓ Descending</option>
+                <option value="asc">↑ Ascending</option>
+              </select>
+              <svg className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
           </div>
 
           {/* Search Results Count */}
@@ -507,6 +578,7 @@ export default function DegreePage() {
                     averageRating={unitRatings[unit.code] || 0}
                     academicsRating={unitAcademicsRatings[unit.code] || 0}
                     studentExperienceRating={unitExperienceRatings[unit.code] || 0}
+                    resourceCount={unitResourceCounts[unit.code] || 0}
                   />
                 ))}
               </div>

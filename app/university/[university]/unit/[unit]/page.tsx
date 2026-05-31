@@ -34,6 +34,7 @@ interface Review {
   created_at: string;
   like_count: number;
   dislike_count: number;
+  grade_received?: string | null;
 }
 
 const universities: Record<string, { name: string; logo: string }> = {
@@ -263,6 +264,28 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
     return `rgb(${r}, ${g}, 0)`;
   };
 
+  // Convert grade string to a 0-100 score for color mapping
+  const gradeToScore = (grade: string): number => {
+    const lower = grade.toLowerCase();
+    if (lower === 'fail') return 40;
+    if (lower === 'pass') return 50;
+    if (lower === 'credit') return 65;
+    if (lower === 'distinction') return 75;
+    if (lower === 'high distinction') return 85;
+    const num = parseFloat(grade);
+    return isNaN(num) ? 50 : Math.max(0, Math.min(100, num));
+  };
+
+  // Dim hsl color from score 0-100, midpoint at 60 (red → yellow → green)
+  // Quadratic curve below 60 keeps low scores redder for longer
+  const getGradeColor = (grade: string): string => {
+    const score = gradeToScore(grade);
+    const hue = score <= 60
+      ? Math.pow(score / 60, 2) * 60          // quadratic: stays red longer below 60
+      : 60 + ((score - 60) / 40) * 60; // 60→100 maps to hue 60→120 (yellow→green)
+    return `hsl(${hue}, 55%, 38%)`;
+  };
+
   // Convert 5-star rating to 10-star scale for display
   const ratingOutOf10 = review.overall_rating * 2;
 
@@ -286,11 +309,21 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
             {formatDate(review.created_at)}
           </span>
         </div>
-        <span className={`text-xs md:text-xs px-1.5 md:px-2 py-0.5 md:py-1 rounded whitespace-nowrap ${
-          theme === 'dark' ? 'bg-slate-700 text-gray-400' : 'bg-gray-100 text-gray-600'
-        }`}>
-          {review.semester} {review.year}
-        </span>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {review.grade_received && (
+            <span
+              className="text-xs md:text-xs px-1.5 md:px-2 py-0.5 md:py-1 rounded whitespace-nowrap text-white font-medium"
+              style={{ backgroundColor: getGradeColor(review.grade_received) }}
+            >
+              Unit Grade: {review.grade_received}
+            </span>
+          )}
+          <span className={`text-xs md:text-xs px-1.5 md:px-2 py-0.5 md:py-1 rounded whitespace-nowrap ${
+            theme === 'dark' ? 'bg-slate-700' : 'bg-gray-600'
+          } text-white font-medium`}>
+            {review.semester} {review.year}
+          </span>
+        </div>
       </div>
 
       {/* Review Content (only show if text exists) */}
@@ -537,7 +570,7 @@ export default function UnitPage() {
           <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-xl md:rounded-3xl shadow-2xl p-3 md:p-8 mb-3 md:mb-6`}>
             <div className="flex items-start justify-between mb-2 md:mb-4">
               <div className="flex-1">
-                <div className="flex items-center gap-1.5 md:gap-3 mb-1.5 md:mb-2">
+                <div className="flex items-center gap-1.5 md:gap-3 mb-1.5 md:mb-2 flex-wrap">
                   <h1 className={`text-lg md:text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                     {unit.displayCode ?? unit.code}
                   </h1>
@@ -546,6 +579,12 @@ export default function UnitPage() {
                   }`}>
                     {unit.faculty}
                   </span>
+                  <Link
+                    href={`/university/${universitySlug}/unit/${unitSlug}/resources`}
+                    className="inline-block px-4 py-2 rounded-xl text-sm md:text-base font-semibold transition-all bg-blue-600 hover:bg-blue-700 text-white"
+                  >
+                    Access {unit.displayCode ?? unit.code} Resources
+                  </Link>
                 </div>
                 <h2 className={`text-xs md:text-xl font-semibold mb-1.5 md:mb-3 leading-tight ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
                   {unit.name}
@@ -737,8 +776,8 @@ export default function UnitPage() {
 
             {/* Component Ratings */}
             <div className="mt-3 md:mt-6">
-              <h3 className="text-sm md:text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-1.5 md:mb-2">
-                Component Ratings (out of 5)
+              <h3 className={`text-sm md:text-xl font-bold mb-1.5 md:mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                Component Ratings
               </h3>
               <p className={`text-xs mb-2 md:mb-4 italic ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 Note: Higher ratings indicate more favorable outcomes across all dimensions

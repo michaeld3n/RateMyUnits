@@ -83,6 +83,7 @@ export default function ReviewPage() {
   // Email copy preferences
   const [sendEmailCopy, setSendEmailCopy] = useState(false);
   const [copyEmail, setCopyEmail] = useState('');
+  const [gradeReceived, setGradeReceived] = useState('');
 
   // Debug: Log whenever ratings change - MUST be before early return
   useEffect(() => {
@@ -193,6 +194,7 @@ export default function ReviewPage() {
         // Review content
         reviewText: reviewText || '',
         studyTips: studyTips || '',
+        gradeReceived: parseGradeInput(gradeReceived) || undefined,
         
         // Semester/Year
         semester,
@@ -296,6 +298,21 @@ export default function ReviewPage() {
       alert(`Failed to submit review: ${error instanceof Error ? error.message : 'Please try again.'}`);
       setIsSubmitting(false);
     }
+  };
+
+  // Parse grade input: accepts 0-100 number or grade words
+  const parseGradeInput = (input: string): string | null => {
+    const trimmed = input.trim();
+    if (!trimmed) return null;
+    const lower = trimmed.toLowerCase();
+    if (lower === 'f' || lower === 'fail' || lower === 'failed') return 'Fail';
+    if (lower === 'p' || lower === 'pass' || lower === 'passed') return 'Pass';
+    if (lower === 'c' || lower === 'cr' || lower === 'credit') return 'Credit';
+    if (lower === 'd' || lower === 'distinction') return 'Distinction';
+    if (lower === 'hd' || lower === 'high distinction' || lower === 'high-distinction') return 'High Distinction';
+    const num = parseFloat(trimmed);
+    if (!isNaN(num) && num >= 0 && num <= 100) return String(Math.round(num));
+    return null;
   };
 
   // Helper function to convert file to base64
@@ -786,7 +803,7 @@ export default function ReviewPage() {
                               ? theme === 'dark' ? 'text-blue-200' : 'text-gray-900'
                               : theme === 'dark' ? 'text-white' : 'text-gray-900'
                           }`}>
-                            1 — Evidence upload
+                            1: Evidence upload
                           </h3>
                           <span className={`text-xs font-semibold px-1 md:px-2 py-0.5 rounded ${
                             theme === 'dark' ? 'bg-green-900/50 text-green-300' : 'bg-green-100 text-green-700'
@@ -824,7 +841,7 @@ export default function ReviewPage() {
                             ? theme === 'dark' ? 'text-orange-200' : 'text-gray-900'
                             : theme === 'dark' ? 'text-white' : 'text-gray-900'
                         }`}>
-                          2 — Skip Verification
+                          2: Skip Verification
                         </h3>
                         <p className={`text-sm ${
                           verificationType === 'skip'
@@ -1289,6 +1306,39 @@ export default function ReviewPage() {
                   />
                 </div>
 
+                {/* Grade Received (Optional) */}
+                <div className="mb-2 md:mb-6">
+                  <label className={`block text-sm md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                    Grade Received (Optional)
+                  </label>
+                  <p className={`text-xs mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                    Enter a number (0–100) or a grade: Fail, Pass, Credit, Distinction, HD
+                  </p>
+                  <input
+                    type="text"
+                    value={gradeReceived}
+                    onChange={(e) => setGradeReceived(e.target.value)}
+                    placeholder="e.g. 75, HD, Distinction, Pass..."
+                    className={`w-40 md:w-52 px-2 md:px-3 py-1.5 md:py-2 rounded-md border-2 text-sm ${
+                      theme === 'dark'
+                        ? 'bg-slate-900 border-slate-700 text-white placeholder-gray-500'
+                        : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'
+                    } ${
+                      gradeReceived && !parseGradeInput(gradeReceived)
+                        ? 'border-red-500'
+                        : gradeReceived && parseGradeInput(gradeReceived)
+                        ? 'border-green-500'
+                        : ''
+                    } focus:outline-none focus:border-blue-500 transition-colors`}
+                  />
+                  {gradeReceived && !parseGradeInput(gradeReceived) && (
+                    <p className="text-xs text-red-500 mt-1">Invalid grade — enter 0–100 or Fail / Pass / Credit / Distinction / HD</p>
+                  )}
+                  {gradeReceived && parseGradeInput(gradeReceived) && (
+                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>Will be shown as: <strong>{parseGradeInput(gradeReceived)}</strong></p>
+                  )}
+                </div>
+
                 {/* Tips for Future Students (Optional) */}
                 <div>
                   <label className={`block text-sm md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
@@ -1475,8 +1525,13 @@ export default function ReviewPage() {
 
               {/* Submit Buttons */}
               <div className="flex gap-2 md:gap-4">
-                <Link
-                  href={`/university/${slug}/unit/${unitId}`}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (window.confirm('Are you sure you want to cancel and go back to the unit page?')) {
+                      router.push(`/university/${slug}/unit/${unitId}`);
+                    }
+                  }}
                   className={`flex-1 flex items-center justify-center py-2 md:py-4 px-3 md:px-6 rounded-md md:rounded-xl text-sm md:text-base font-bold text-center transition-all cursor-pointer ${
                     theme === 'dark'
                       ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
@@ -1484,7 +1539,7 @@ export default function ReviewPage() {
                   }`}
                 >
                   Cancel
-                </Link>
+                </button>
                 <button
                   type="submit"
                   disabled={!isFormValid() || isSubmitting}
@@ -1498,35 +1553,6 @@ export default function ReviewPage() {
                 </button>
               </div>
 
-              {/* Ready to Submit Section */}
-              <div className={`hidden md:block p-4 md:p-8 rounded-xl border-2 transition-all ${
-                // Highlight if everything is ready to submit
-                isFormValid()
-                  ? theme === 'dark'
-                    ? 'bg-green-900/20 border-green-500 shadow-lg shadow-green-500/50'
-                    : 'bg-green-50 border-green-500 shadow-lg shadow-green-500/30'
-                  : theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-gray-50 border-gray-300'
-              }`}>
-                <div className="flex items-center justify-between mb-3 md:mb-6">
-                  <div>
-                    <div className="flex items-center gap-2 md:gap-3 mb-1">
-                      <h2 className={`text-sm md:text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                        Ready to submit?
-                      </h2>
-                      {isFormValid() && (
-                        <span className="text-green-500 text-sm md:text-xl font-bold animate-pulse">
-                          All set!
-                        </span>
-                      )}
-                    </div>
-                    <p className={`text-sm md:text-base ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                      {isFormValid() 
-                        ? "Great! Your review is ready."
-                        : "Complete the sections above to unlock submit."}
-                    </p>
-                  </div>
-                </div>
-              </div>
             </form>
           </div>
         </div>

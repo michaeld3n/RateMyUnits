@@ -136,12 +136,15 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
   const degrees = Object.entries(degreeMap).map(([slug, name]) => ({ slug, name }));
   
   const [searchTerm, setSearchTerm] = useState('');
+  const [sortField, setSortField] = useState<'reviews' | 'rating' | 'resources' | ''>('reviews');
+  const [sortDir, setSortDir] = useState<'desc' | 'asc' | ''>('desc');
   const [unitReviewCounts, setUnitReviewCounts] = useState<Record<string, { 
     count: number; 
     avgRating: number;
     academicsRating: number;
     studentExperienceRating: number;
   }>>({});
+  const [unitResourceCounts, setUnitResourceCounts] = useState<Record<string, number>>({});
   const [isLoadingStats, setIsLoadingStats] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
   const [statsLoadedCount, setStatsLoadedCount] = useState(0);
@@ -187,6 +190,21 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
           setUnitReviewCounts(counts);
           setStatsLoadedCount(Object.keys(counts).length);
         }
+
+        // Fetch resource counts per unit
+        try {
+          const resResponse = await fetch('/api/resources/stats/bulk', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ universitySlug: university, unitCodes })
+          });
+          if (resResponse.ok) {
+            const resCounts = await resResponse.json();
+            setUnitResourceCounts(resCounts);
+          }
+        } catch (resErr) {
+          console.error('Error fetching bulk resource counts:', resErr);
+        }
       } catch (error) {
         console.error('Error fetching bulk review stats:', error);
       } finally {
@@ -209,18 +227,25 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
     return matchesSearch;
   });
   
-  // Sort by review count (descending), then alphabetically by code
+  // Sort units based on selected sort field and direction
   const sortedUnits = [...filteredUnits].sort((a, b) => {
-    const aReviews = unitReviewCounts[a.code]?.count || 0;
-    const bReviews = unitReviewCounts[b.code]?.count || 0;
-    
-    // First sort by review count (higher first)
-    if (bReviews !== aReviews) {
-      return bReviews - aReviews;
+    if (!sortField) {
+      // No sort selected: alphabetical by code
+      return a.code.localeCompare(b.code);
     }
-    
-    // If same review count, sort alphabetically by code
-    return a.code.localeCompare(b.code);
+
+    let diff = 0;
+    if (sortField === 'reviews') {
+      diff = (unitReviewCounts[b.code]?.count || 0) - (unitReviewCounts[a.code]?.count || 0);
+    } else if (sortField === 'rating') {
+      diff = (unitReviewCounts[b.code]?.avgRating || 0) - (unitReviewCounts[a.code]?.avgRating || 0);
+    } else if (sortField === 'resources') {
+      diff = (unitResourceCounts[b.code] || 0) - (unitResourceCounts[a.code] || 0);
+    }
+
+    if (diff === 0) return a.code.localeCompare(b.code);
+    // Default to descending when direction not selected
+    return sortDir === 'asc' ? -diff : diff;
   });
   
   // Show only visible count unless searching (then show all)
@@ -474,26 +499,69 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
               Units & Reviews
             </h2>
             <p className={`mb-4 md:mb-6 text-xs md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              {searchTerm 
-                ? `Showing ${displayedUnits.length} of ${units.length} Units • Sorted by reviews` 
+              {searchTerm
+                ? `Showing ${displayedUnits.length} of ${units.length} Units`
                 : visibleCount >= sortedUnits.length
-                  ? `Showing All ${sortedUnits.length} Units • Sorted by reviews`
-                  : `Showing top ${displayedUnits.length} of ${sortedUnits.length} Units • Sorted by reviews`}
+                  ? `Showing All ${sortedUnits.length} Units`
+                  : `Showing top ${displayedUnits.length} of ${sortedUnits.length} Units`}
+              {sortField ? ` • Sorted by ${sortField === 'reviews' ? 'most reviews' : sortField === 'rating' ? 'highest rating' : 'most resources'} ${sortDir === 'asc' ? '↑' : '↓'}` : ''}
             </p>
-            
-            {/* Search */}
-            <div className="mb-4 md:mb-6">
+
+            {/* Search + Sort row */}
+            <div className="mb-4 md:mb-6 flex flex-wrap gap-2 md:gap-3 items-center">
+              {/* Search — takes remaining space but not full width */}
               <input
                 type="text"
                 placeholder="Search units by code or name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className={`w-full px-3 md:px-4 py-2 md:py-3 rounded-lg border text-sm md:text-base ${
+                className={`flex-1 min-w-[160px] max-w-xs px-3 md:px-4 py-2 md:py-2.5 rounded-lg border text-sm ${
                   theme === 'dark'
                     ? 'bg-slate-800 border-slate-700 text-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
                     : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
                 } outline-none transition-all`}
               />
+
+              {/* Sort by field */}
+              <div className="relative shrink-0">
+                <select
+                  value={sortField}
+                  onChange={(e) => setSortField(e.target.value as typeof sortField)}
+                  className={`appearance-none w-[170px] pl-3 pr-8 py-2 md:py-2.5 rounded-lg border text-sm cursor-pointer ${
+                    theme === 'dark'
+                      ? 'bg-slate-800 border-slate-700 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
+                      : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
+                  } outline-none transition-all`}
+                >
+                  <option value="">Sort by...</option>
+                  <option value="reviews">👍 Most Reviews</option>
+                  <option value="rating">⭐ Highest Rating</option>
+                  <option value="resources">📁 Most Resources</option>
+                </select>
+                <svg className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+
+              {/* Sort direction */}
+              <div className="relative shrink-0">
+                <select
+                  value={sortDir}
+                  onChange={(e) => setSortDir(e.target.value as typeof sortDir)}
+                  className={`appearance-none w-[150px] pl-3 pr-8 py-2 md:py-2.5 rounded-lg border text-sm cursor-pointer ${
+                    theme === 'dark'
+                      ? 'bg-slate-800 border-slate-700 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
+                      : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
+                  } outline-none transition-all`}
+                >
+                  <option value="">Order...</option>
+                  <option value="desc">↓ Descending</option>
+                  <option value="asc">↑ Ascending</option>
+                </select>
+                <svg className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
             </div>
 
             {units.length > 0 ? (
@@ -537,6 +605,7 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
                               averageRating={avgRating}
                               academicsRating={academicsRating}
                               studentExperienceRating={studentExperienceRating}
+                              resourceCount={unitResourceCounts[unit.code] || 0}
                             />
                           );
                         })}

@@ -39,13 +39,10 @@ export async function GET(request: Request) {
     }
 
     // Now count approved reviews for units belonging to this university
-    // We need to join through the units table
-    const { data: reviews, error: reviewError } = await supabase
+    // Use count: exact + head: true to get only the count, no row data
+    const { count, error: reviewError } = await supabase
       .from('reviews')
-      .select(`
-        id,
-        units!inner(university_id)
-      `)
+      .select('units!inner(university_id)', { count: 'exact', head: true })
       .eq('status', 'approved')
       .eq('units.university_id', university.id);
 
@@ -54,7 +51,10 @@ export async function GET(request: Request) {
       return NextResponse.json({ total: 0 });
     }
 
-    return NextResponse.json({ total: reviews?.length || 0 });
+    return NextResponse.json(
+      { total: count || 0 },
+      { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
+    );
   } catch (error) {
     console.error('Error in university stats route:', error);
     return NextResponse.json({ total: 0 });

@@ -17,6 +17,7 @@ interface UnitCardProps {
   averageRating: number;
   academicsRating?: number;
   studentExperienceRating?: number;
+  resourceCount?: number;
 }
 
 // Star Rating Component with partial stars
@@ -86,7 +87,8 @@ export default function UnitCard({
   reviewCount,
   averageRating,
   academicsRating = 0,
-  studentExperienceRating = 0
+  studentExperienceRating = 0,
+  resourceCount = 0
 }: UnitCardProps) {
   const { theme } = useTheme();
 
@@ -136,6 +138,14 @@ export default function UnitCard({
               )}
             </div>
           </div>
+          <div className={`flex items-center justify-between mt-1 pt-1 border-t ${theme === 'dark' ? 'border-slate-700' : 'border-gray-100'}`}>
+            <span className={`text-[9px] font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              RESOURCES
+            </span>
+            <span className={`text-[9px] font-bold ${resourceCount > 0 ? (theme === 'dark' ? 'text-purple-400' : 'text-purple-600') : (theme === 'dark' ? 'text-gray-500' : 'text-gray-400')}`}>
+              {resourceCount > 0 ? resourceCount : '—'}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -171,18 +181,29 @@ export default function UnitCard({
         {/* Vertical Divider */}
         <div className={`w-px h-16 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`}></div>
 
-        {/* Middle - Review Count */}
-        <div className="flex flex-col justify-center px-3">
-          <p className={`text-3xl font-bold text-center ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            {reviewCount}
-          </p>
-          <p className={`text-xs text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-            reviews
-          </p>
+        {/* Middle - Review + Resource Count */}
+        <div className="flex flex-col justify-center px-3 gap-2">
+          <div className="text-center">
+            <p className={`text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              {reviewCount}
+            </p>
+            <p className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              reviews
+            </p>
+          </div>
+          <div className={`h-px ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`} />
+          <div className="text-center">
+            <p className={`text-2xl font-bold ${resourceCount > 0 ? (theme === 'dark' ? 'text-purple-400' : 'text-purple-600') : (theme === 'dark' ? 'text-gray-500' : 'text-gray-400')}`}>
+              {resourceCount}
+            </p>
+            <p className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              resources
+            </p>
+          </div>
         </div>
 
         {/* Vertical Divider */}
-        <div className={`w-px h-16 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`}></div>
+        <div className={`w-px h-24 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`}></div>
 
         {/* Right Side - Ratings */}
         <div className="w-44 flex-shrink-0">
