@@ -1,6 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@supabase/supabase-js';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+
+// ── Server-side Supabase client (service role — bypasses RLS for trusted writes) ──
+function getSupabaseAdmin() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  console.log('[resources/submit] using key role:', key.includes('service_role') ? 'service_role' : 'anon');
+  return createClient(url, key, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+    },
+  });
+}
 
 /*
  * ─── Supabase SQL to run once ─────────────────────────────────────────────────
@@ -62,6 +77,12 @@ const ALLOWED_MIME_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/jpg': 'jpg',
   'image/png': 'png',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+  'application/vnd.ms-powerpoint': 'ppt',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+  'application/vnd.ms-excel': 'xls',
 };
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
 
@@ -88,6 +109,7 @@ function validateCommonFields(fields: Record<string, string | null | undefined>)
 // ── POST handler ──────────────────────────────────────────────────────────────
 export async function POST(request: NextRequest) {
   try {
+    const supabase = getSupabaseAdmin();
     if (!supabase) {
       return NextResponse.json({ error: 'Database not configured' }, { status: 500 });
     }
@@ -123,7 +145,7 @@ export async function POST(request: NextRequest) {
       const mimeType = file.type;
       if (!ALLOWED_MIME_TYPES[mimeType]) {
         return NextResponse.json(
-          { error: 'Only PDF, JPG, and PNG files are allowed' },
+          { error: 'Only PDF, DOCX, PPTX, XLSX, JPG, and PNG files are allowed' },
           { status: 400 }
         );
       }

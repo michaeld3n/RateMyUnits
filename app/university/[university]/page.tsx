@@ -98,7 +98,7 @@ const universityInfo: Record<string, {
     established: '1911',
     location: 'Perth, Australia',
     students: '25,000+',
-    description: 'The University of Western Australia is Australia\'s fourth-oldest university, founded in 1911 and consistently ranked among the world\'s top 100 institutions. Located on a beautiful riverside campus in Crawley, Perth, UWA is a founding member of the Group of Eight — Australia\'s leading research universities. With over 25,000 students and a strong focus on research, innovation, and industry engagement, UWA offers programs across eight broad disciplinary areas spanning business, law, arts, engineering, computer science, science, health and medical sciences, and mathematics.',
+    description: 'The University of Western Australia is Australia\'s fourth-oldest university, founded in 1911 and consistently ranked among the world\'s top 100 institutions. Located on a beautiful riverside campus in Crawley, Perth, UWA is a founding member of the Group of Eight, Australia\'s leading research universities. With over 25,000 students and a strong focus on research, innovation, and industry engagement, UWA offers programs across eight broad disciplinary areas spanning business, law, arts, engineering, computer science, science, health and medical sciences, and mathematics.',
     logo: 'https://coursera-university-assets.s3.amazonaws.com/fa/e5fc20724e11e5bf36bff635f1f3bb/UWA-Full-Ver-CMYK3.png',
     country: 'Australia',
     backgroundImage: 'https://www.assethub.uwa.edu.au/api/public/content/9e1796e52c1247739fbba90a2c51b771?v=d9afcfb7',
@@ -145,7 +145,7 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
     studentExperienceRating: number;
   }>>({});
   const [unitResourceCounts, setUnitResourceCounts] = useState<Record<string, number>>({});
-  const [isLoadingStats, setIsLoadingStats] = useState(false);
+  const [isLoadingStats, setIsLoadingStats] = useState(true);
   const [visibleCount, setVisibleCount] = useState(6);
   const [statsLoadedCount, setStatsLoadedCount] = useState(0);
   

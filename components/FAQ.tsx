@@ -16,7 +16,7 @@ export default function FAQ() {
     },
     {
       question: "What is the overall score?",
-      answer: "The overall score is a separate rating (1-5 stars) that reviewers provide to capture their general experience with the unit. It's not calculated from the category scores—it's an independent rating that reflects the reviewer's holistic assessment of the unit."
+      answer: "The overall score is a separate rating (1-5 stars) that reviewers provide to capture their general experience with the unit. It's not calculated from the category scores; it's an independent rating that reflects the reviewer's holistic assessment of the unit."
     },
     {
       question: "Why is my review pending?",

@@ -740,7 +740,7 @@ export default function ReviewPage() {
           {/* Review Form */}
           <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-lg md:rounded-3xl shadow-2xl p-2 md:p-10 mb-2 md:mb-6`}>
             <div className="mb-2 md:mb-8 text-center">
-              <h1 className="text-xl md:text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-1 md:mb-2">
+              <h1 className={`text-xl md:text-4xl font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Write Review
               </h1>
               <Link 
@@ -1332,7 +1332,7 @@ export default function ReviewPage() {
                     } focus:outline-none focus:border-blue-500 transition-colors`}
                   />
                   {gradeReceived && !parseGradeInput(gradeReceived) && (
-                    <p className="text-xs text-red-500 mt-1">Invalid grade — enter 0–100 or Fail / Pass / Credit / Distinction / HD</p>
+                    <p className="text-xs text-red-500 mt-1">Invalid grade: enter 0–100 or Fail / Pass / Credit / Distinction / HD</p>
                   )}
                   {gradeReceived && parseGradeInput(gradeReceived) && (
                     <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>Will be shown as: <strong>{parseGradeInput(gradeReceived)}</strong></p>

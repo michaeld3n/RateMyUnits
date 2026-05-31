@@ -37,6 +37,7 @@ interface Resource {
   resource_type: 'google_drive' | 'text' | 'file';
   content: string | null;
   file_name: string | null;
+  file_url: string | null;
   submitter_name: string;
   like_count: number;
   dislike_count: number;
@@ -196,9 +197,11 @@ function ResourceCard({
             {resource.title}
           </h3>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${typeMeta.color}`}>
-              {typeMeta.label}
-            </span>
+            {resource.resource_type !== 'file' && (
+              <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${typeMeta.color}`}>
+                {typeMeta.label}
+              </span>
+            )}
             {resource.resource_category && categoryLabels[resource.resource_category] && (
               <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                 theme === 'dark' ? 'bg-slate-700 text-gray-300' : 'bg-gray-100 text-gray-600'
@@ -211,10 +214,22 @@ function ResourceCard({
                 theme === 'dark' ? 'text-gray-500' : 'text-gray-400'
               }`}
             >
-              {resource.submitter_name} · {formatDate(resource.created_at)}
+              Uploaded by {resource.submitter_name} · {formatDate(resource.created_at)}
             </span>
           </div>
         </div>
+        {(resource.resource_type === 'text' || resource.resource_type === 'file') && (
+          <Link
+            href={`/university/${universitySlug}/unit/${unitSlug}/resources/${resource.id}`}
+            className={`shrink-0 px-8 py-3.5 rounded-xl text-lg font-semibold transition-colors cursor-pointer ${
+              theme === 'dark'
+                ? 'bg-slate-700 text-gray-200 hover:bg-slate-600'
+                : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-100'
+            }`}
+          >
+            View Resource →
+          </Link>
+        )}
       </div>
 
       {/* Optional description */}
@@ -269,24 +284,20 @@ function ResourceCard({
         );
       })()}
 
-      {/* ── Text / File: snippet + link to detail page ── */}
-      {(resource.resource_type === 'text' || resource.resource_type === 'file') && (
-        <div className={`flex items-center justify-between gap-3 p-3 rounded-lg mb-3 ${theme === 'dark' ? 'bg-slate-800' : 'bg-gray-50'}`}>
-          <span className={`text-xs truncate ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-            {resource.resource_type === 'text'
-              ? (resource.content ? resource.content.slice(0, 120) + (resource.content.length > 120 ? '…' : '') : 'View content')
-              : `📎 ${resource.file_name ?? 'Attached file'}`}
-          </span>
-          <Link
-            href={`/university/${universitySlug}/unit/${unitSlug}/resources/${resource.id}`}
-            className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              theme === 'dark'
-                ? 'bg-slate-700 text-gray-200 hover:bg-slate-600'
-                : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-100'
-            }`}
-          >
-            View Resource →
-          </Link>
+      {/* ── File: PDF preview ── */}
+      {resource.resource_type === 'file' && resource.file_url &&
+        (resource.file_url.toLowerCase().endsWith('.pdf') || resource.file_name?.toLowerCase().endsWith('.pdf')) && (
+        <div
+          className={`rounded-lg overflow-hidden border mb-3 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}
+          style={{ width: '670px', maxWidth: '100%', height: '300px' }}
+        >
+          <iframe
+            src={`${resource.file_url}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+            className="border-0 pointer-events-none"
+            style={{ height: '1072px', width: '357%', transformOrigin: 'top left', transform: 'scale(0.28)' }}
+            title="PDF Preview"
+            loading="lazy"
+          />
         </div>
       )}
 
@@ -298,7 +309,7 @@ function ResourceCard({
       >
         <button
           onClick={() => handleVote('like')}
-          className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
             userVote === 'like'
               ? 'bg-green-600 text-white'
               : theme === 'dark'
@@ -312,7 +323,7 @@ function ResourceCard({
         </button>
         <button
           onClick={() => handleVote('dislike')}
-          className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
             userVote === 'dislike'
               ? 'bg-red-600 text-white'
               : theme === 'dark'
@@ -344,6 +355,7 @@ export default function ResourcesPage() {
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [sortField, setSortField] = useState<'likes' | 'date'>('likes');
   const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
+  const [visibleCount, setVisibleCount] = useState(5);
 
   useEffect(() => {
     async function fetchResources() {
@@ -495,7 +507,7 @@ export default function ResourcesPage() {
               <div className="relative">
                 <select
                   value={filterCategory}
-                  onChange={e => setFilterCategory(e.target.value)}
+                  onChange={e => { setFilterCategory(e.target.value); setVisibleCount(5); }}
                   className={`w-full appearance-none rounded-lg px-3 py-2 pr-8 text-sm font-medium outline-none cursor-pointer ${
                     theme === 'dark'
                       ? 'bg-slate-800 border border-slate-700 text-gray-200'
@@ -523,7 +535,7 @@ export default function ResourcesPage() {
               <div className="relative">
                 <select
                   value={sortField}
-                  onChange={e => setSortField(e.target.value as 'likes' | 'date')}
+                  onChange={e => { setSortField(e.target.value as 'likes' | 'date'); setVisibleCount(5); }}
                   className={`w-full appearance-none rounded-lg px-3 py-2 pr-8 text-sm font-medium outline-none cursor-pointer ${
                     theme === 'dark'
                       ? 'bg-slate-800 border border-slate-700 text-gray-200'
@@ -547,7 +559,7 @@ export default function ResourcesPage() {
               <div className="relative">
                 <select
                   value={sortDir}
-                  onChange={e => setSortDir(e.target.value as 'desc' | 'asc')}
+                  onChange={e => { setSortDir(e.target.value as 'desc' | 'asc'); setVisibleCount(5); }}
                   className={`w-full appearance-none rounded-lg px-3 py-2 pr-8 text-sm font-medium outline-none cursor-pointer ${
                     theme === 'dark'
                       ? 'bg-slate-800 border border-slate-700 text-gray-200'
@@ -610,8 +622,8 @@ export default function ResourcesPage() {
               </p>
               {filterCategory !== 'all' && (
                 <button
-                  onClick={() => setFilterCategory('all')}
-                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                  onClick={() => { setFilterCategory('all'); setVisibleCount(5); }}
+                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                     theme === 'dark' ? 'bg-slate-700 text-gray-200 hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
                 >
@@ -628,9 +640,21 @@ export default function ResourcesPage() {
               >
                 {sorted.length} resource{sorted.length !== 1 ? 's' : ''}
               </p>
-              {sorted.map(resource => (
+              {sorted.slice(0, visibleCount).map(resource => (
                 <ResourceCard key={resource.id} resource={resource} theme={theme} universitySlug={universitySlug} unitSlug={unitSlug} />
               ))}
+              {sorted.length > visibleCount && (
+                <button
+                  onClick={() => setVisibleCount(v => v + 5)}
+                  className={`w-full py-3 rounded-xl text-sm font-semibold transition-colors cursor-pointer mt-2 ${
+                    theme === 'dark'
+                      ? 'bg-slate-800 text-gray-300 hover:bg-slate-700 border border-slate-700'
+                      : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'
+                  }`}
+                >
+                  Show more ({sorted.length - visibleCount} remaining)
+                </button>
+              )}
             </div>
           )}
 

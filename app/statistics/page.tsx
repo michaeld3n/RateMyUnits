@@ -9,22 +9,27 @@ import { allUniversities, allUnits } from '@/lib/units-data';
 import { usydDegrees, usydMajorsByDegree } from '@/lib/data/usyd-units';
 import { uoaDegrees, uoaMajorsByDegree } from '@/lib/data/uoa-units';
 import { unswDegrees, unswMajorsByDegree } from '@/lib/data/unsw-units';
+import { uwaDegrees, uwaMajorsByDegree } from '@/lib/data/uwa-units';
 
 export default function StatisticsPage() {
   const { theme } = useTheme();
   const [totalReviews, setTotalReviews] = useState(0);
   const [universityReviews, setUniversityReviews] = useState<Record<string, number>>({});
+  const [totalResources, setTotalResources] = useState(0);
+  const [universityResources, setUniversityResources] = useState<Record<string, number>>({});
   const [isLoading, setIsLoading] = useState(true);
 
   // Calculate total degrees
   const totalDegrees = Object.keys(usydDegrees).length + 
                        Object.keys(uoaDegrees).length + 
-                       Object.keys(unswDegrees).length;
+                       Object.keys(unswDegrees).length +
+                       Object.keys(uwaDegrees).length;
 
   // Calculate total majors
   const totalMajors = Object.values(usydMajorsByDegree).flat().length +
                       Object.values(uoaMajorsByDegree).flat().length +
-                      Object.values(unswMajorsByDegree).flat().length;
+                      Object.values(unswMajorsByDegree).flat().length +
+                      Object.values(uwaMajorsByDegree).flat().length;
 
   // University breakdown data
   const universityBreakdown = [
@@ -49,31 +54,54 @@ export default function StatisticsPage() {
       majors: Object.values(unswMajorsByDegree).flat().length,
       units: allUnits.filter(u => u.universitySlug === 'unsw').length,
     },
+    {
+      name: 'University of Western Australia',
+      slug: 'uwa',
+      degrees: Object.keys(uwaDegrees).length,
+      majors: Object.values(uwaMajorsByDegree).flat().length,
+      units: allUnits.filter(u => u.universitySlug === 'uwa').length,
+    },
   ];
 
-  // Fetch total reviews and per-university reviews
+  // Fetch total reviews, per-university reviews, and resource stats
   useEffect(() => {
     const fetchReviews = async () => {
       try {
-        // Fetch total reviews
-        const totalResponse = await fetch('/api/reviews/stats/total');
+        // Fetch total reviews and total resources in parallel
+        const [totalResponse, totalResourcesResponse] = await Promise.all([
+          fetch('/api/reviews/stats/total'),
+          fetch('/api/resources/stats/total'),
+        ]);
         if (totalResponse.ok) {
           const totalData = await totalResponse.json();
           setTotalReviews(totalData.total || 0);
         }
-
-        // Fetch reviews per university
-        const reviewsByUni: Record<string, number> = {};
-        for (const uni of universityBreakdown) {
-          const uniResponse = await fetch(`/api/reviews/stats/university?slug=${uni.slug}`);
-          if (uniResponse.ok) {
-            const uniData = await uniResponse.json();
-            reviewsByUni[uni.slug] = uniData.total || 0;
-          }
+        if (totalResourcesResponse.ok) {
+          const totalResData = await totalResourcesResponse.json();
+          setTotalResources(totalResData.total || 0);
         }
+
+        // Fetch reviews and resources per university in parallel
+        const reviewsByUni: Record<string, number> = {};
+        const resourcesByUni: Record<string, number> = {};
+        await Promise.all(universityBreakdown.map(async (uni) => {
+          const [reviewRes, resourceRes] = await Promise.all([
+            fetch(`/api/reviews/stats/university?slug=${uni.slug}`),
+            fetch(`/api/resources/stats/university?slug=${uni.slug}`),
+          ]);
+          if (reviewRes.ok) {
+            const d = await reviewRes.json();
+            reviewsByUni[uni.slug] = d.total || 0;
+          }
+          if (resourceRes.ok) {
+            const d = await resourceRes.json();
+            resourcesByUni[uni.slug] = (d.testResources || 0) + (d.studyResources || 0);
+          }
+        }));
         setUniversityReviews(reviewsByUni);
+        setUniversityResources(resourcesByUni);
       } catch (error) {
-        console.error('Error fetching reviews:', error);
+        console.error('Error fetching stats:', error);
       } finally {
         setIsLoading(false);
       }
@@ -117,6 +145,13 @@ export default function StatisticsPage() {
       icon: '✍️',
       description: 'Student reviews published on the platform',
       color: theme === 'dark' ? 'from-green-600 to-green-700' : 'from-green-500 to-green-600'
+    },
+    {
+      label: 'Resources Shared',
+      value: isLoading ? '...' : totalResources,
+      icon: '📂',
+      description: 'Free study resources uploaded by students',
+      color: theme === 'dark' ? 'from-emerald-600 to-emerald-700' : 'from-emerald-500 to-emerald-600'
     }
   ];
 
@@ -201,6 +236,9 @@ export default function StatisticsPage() {
                       <th className={`text-center py-4 px-4 font-bold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                         Reviews
                       </th>
+                      <th className={`text-center py-4 px-4 font-bold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                        Resources
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -230,6 +268,9 @@ export default function StatisticsPage() {
                         </td>
                         <td className={`py-4 px-4 text-center ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                           {isLoading ? '...' : (universityReviews[uni.slug] || 0).toLocaleString()}
+                        </td>
+                        <td className={`py-4 px-4 text-center ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                          {isLoading ? '...' : (universityResources[uni.slug] || 0).toLocaleString()}
                         </td>
                       </tr>
                     ))}
@@ -282,6 +323,14 @@ export default function StatisticsPage() {
                         </div>
                         <div className={`text-sm font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
                           {isLoading ? '...' : (universityReviews[uni.slug] || 0).toLocaleString()}
+                        </div>
+                      </div>
+                      <div>
+                        <div className={`text-xs mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                          Resources
+                        </div>
+                        <div className={`text-sm font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                          {isLoading ? '...' : (universityResources[uni.slug] || 0).toLocaleString()}
                         </div>
                       </div>
                     </div>

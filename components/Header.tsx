@@ -133,17 +133,6 @@ export default function Header() {
                 Universities
                 <span className={`absolute bottom-1 left-4 right-4 h-0.5 bg-blue-600 transition-all ${pathname === '/universities' || pathname?.startsWith('/university') ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} />
               </Link>
-              <Link
-                href="/work-with-us"
-                className={`px-4 py-2 rounded-lg font-medium transition-all relative group ${
-                  pathname === '/work-with-us'
-                    ? theme === 'dark' ? 'text-white bg-slate-800' : 'text-gray-900 bg-gray-100'
-                    : theme === 'dark' ? 'text-gray-300 hover:text-white hover:bg-slate-800/50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                }`}
-              >
-                Work With Us
-                <span className={`absolute bottom-1 left-4 right-4 h-0.5 bg-blue-600 transition-all ${pathname === '/work-with-us' ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} />
-              </Link>
             </nav>
           </div>
 
@@ -279,13 +268,6 @@ export default function Header() {
                 className={`px-2.5 md:px-3 py-1.5 md:py-2 rounded-md text-xs md:text-sm ${pathname === '/universities' || pathname?.startsWith('/university') ? 'font-bold' : 'font-medium'} ${theme === 'dark' ? 'text-gray-300 hover:bg-slate-800 hover:text-white' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'}`}
               >
                 Universities
-              </Link>
-              <Link 
-                href="/work-with-us" 
-                onClick={() => setMobileMenuOpen(false)}
-                className={`px-2.5 md:px-3 py-1.5 md:py-2 rounded-md text-xs md:text-sm ${pathname === '/work-with-us' ? 'font-bold' : 'font-medium'} ${theme === 'dark' ? 'text-gray-300 hover:bg-slate-800 hover:text-white' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'}`}
-              >
-                Work With Us
               </Link>
             </div>
           </div>

@@ -24,6 +24,14 @@ const categoryLabels: Record<string, string> = {
   general_notes: '📚 General Notes',
 };
 
+const categoryLabelsPlain: Record<string, string> = {
+  assignments: 'Assignments',
+  exams: 'Exams',
+  quizzes: 'Quizzes',
+  practicals: 'Practicals',
+  general_notes: 'General Notes',
+};
+
 interface Resource {
   id: string;
   unit_code: string;
@@ -33,6 +41,7 @@ interface Resource {
   resource_type: 'google_drive' | 'text' | 'file';
   content: string | null;
   file_name: string | null;
+  file_url: string | null;
   submitter_name: string;
   like_count: number;
   dislike_count: number;
@@ -178,31 +187,54 @@ export default function ResourceDetailPage() {
   }[resource.resource_type];
 
   const unitDisplayName = unit ? `${unit.displayCode ?? unit.code}: ${unit.name}` : unitSlug;
+  const unitCode = unit?.displayCode ?? unit?.code ?? unitSlug;
   const universityName = university?.name ?? universitySlug;
 
   return (
     <div className={`min-h-screen ${bg}`}>
       <Header />
-      <main className="pt-28 pb-16">
-        <div className="max-w-3xl mx-auto px-4 md:px-6">
-
+      <main className="pt-16 md:pt-24 pb-6 md:pb-16">
+        <div className="max-w-6xl mx-auto px-2 md:px-6">
           {/* Breadcrumb */}
-          <nav className={`flex items-center flex-wrap gap-1 text-xs mb-5 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
-            <Link href="/" className="hover:underline">Home</Link>
-            <span>/</span>
-            <Link href={`/university/${universitySlug}`} className="hover:underline">{universityName}</Link>
-            <span>/</span>
-            <Link href={`/university/${universitySlug}/unit/${unitSlug}`} className="hover:underline">{unitDisplayName}</Link>
-            <span>/</span>
+          <div className="mb-2 md:mb-6 flex items-center justify-center flex-wrap gap-x-1 gap-y-0.5 md:gap-x-2 text-[11px] md:text-sm text-center">
+            <Link
+              href="/universities"
+              className={`hover:underline ${isDark ? 'text-blue-400' : 'text-blue-600'}`}
+            >
+              Universities
+            </Link>
+            <span className={isDark ? 'text-gray-500' : 'text-gray-400'}>/</span>
+            <Link
+              href={`/university/${universitySlug}`}
+              className={`hover:underline max-w-[120px] sm:max-w-none truncate ${isDark ? 'text-blue-400' : 'text-blue-600'}`}
+            >
+              {universityName}
+            </Link>
+            <span className={isDark ? 'text-gray-500' : 'text-gray-400'}>/</span>
+            <Link
+              href={`/university/${universitySlug}/unit/${unitSlug}`}
+              className={`hover:underline ${isDark ? 'text-blue-400' : 'text-blue-600'}`}
+            >
+              {unitCode}
+            </Link>
+            <span className={isDark ? 'text-gray-500' : 'text-gray-400'}>/</span>
             <Link
               href={`/university/${universitySlug}/unit/${unitSlug}/resources`}
-              className="hover:underline"
+              className={`hover:underline ${isDark ? 'text-blue-400' : 'text-blue-600'}`}
             >
               Resources
             </Link>
-            <span>/</span>
-            <span className={isDark ? 'text-gray-300' : 'text-gray-600'}>{resource.title}</span>
-          </nav>
+            {resource.resource_category && categoryLabelsPlain[resource.resource_category] && (
+              <>
+                <span className={isDark ? 'text-gray-500' : 'text-gray-400'}>/</span>
+                <span className={isDark ? 'text-gray-300' : 'text-gray-700'}>
+                  {categoryLabelsPlain[resource.resource_category]}
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+        <div className="max-w-6xl mx-auto px-4 md:px-6">
 
           {/* Card */}
           <div className={`rounded-2xl border p-5 md:p-7 ${cardBg} shadow-sm`}>
@@ -212,16 +244,18 @@ export default function ResourceDetailPage() {
                 {resource.title}
               </h1>
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${typeMeta.color}`}>
-                  {typeMeta.label}
-                </span>
+                {resource.resource_type !== 'file' && (
+                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${typeMeta.color}`}>
+                    {typeMeta.label}
+                  </span>
+                )}
                 {resource.resource_category && categoryLabels[resource.resource_category] && (
                   <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${isDark ? 'bg-slate-700 text-gray-300' : 'bg-gray-100 text-gray-600'}`}>
                     {categoryLabels[resource.resource_category]}
                   </span>
                 )}
                 <span className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
-                  {resource.submitter_name} · {formatDate(resource.created_at)}
+                  Uploaded by {resource.submitter_name} · {formatDate(resource.created_at)}
                 </span>
               </div>
             </div>
@@ -242,14 +276,42 @@ export default function ResourceDetailPage() {
 
             {/* ── File ── */}
             {resource.resource_type === 'file' && (
-              <div className={`rounded-xl p-5 mb-5 flex flex-col items-center gap-3 text-center ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-gray-50 border-gray-200'} border`}>
-                <div className="text-4xl">📎</div>
-                <p className={`text-sm font-semibold ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>
-                  {resource.file_name ?? 'Attached file'}
-                </p>
-                <span className={`px-3 py-1 rounded-lg text-xs ${isDark ? 'bg-slate-700 text-gray-400' : 'bg-gray-200 text-gray-500'}`}>
-                  File downloads coming soon
-                </span>
+              <div className="mb-5 space-y-3">
+                {/* PDF preview — full first page */}
+                {resource.file_url && (
+                  (resource.file_url.toLowerCase().endsWith('.pdf') || resource.file_name?.toLowerCase().endsWith('.pdf'))
+                    ? (
+                      <div
+                        className={`rounded-xl overflow-hidden border max-w-4xl ${isDark ? 'border-slate-700' : 'border-gray-200'}`}
+                      >
+                        <iframe
+                          src={`${resource.file_url}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+                          className="border-0 w-full"
+                          style={{ height: '500px' }}
+                          title="PDF Preview"
+                        />
+                      </div>
+                    ) : null
+                )}
+                {/* Download / view link */}
+                <div className={`rounded-xl p-4 flex items-center justify-between gap-3 ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-gray-50 border-gray-200'} border`}>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-2xl flex-shrink-0">📎</span>
+                    <span className={`text-sm font-medium truncate ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>
+                      {resource.file_name ?? 'Attached file'}
+                    </span>
+                  </div>
+                  {resource.file_url && (
+                    <a
+                      href={resource.file_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+                    >
+                      Open ↗
+                    </a>
+                  )}
+                </div>
               </div>
             )}
 
@@ -298,16 +360,6 @@ export default function ResourceDetailPage() {
                 <span>Not helpful</span>
               </button>
             </div>
-          </div>
-
-          {/* Back link */}
-          <div className="mt-5">
-            <Link
-              href={`/university/${universitySlug}/unit/${unitSlug}/resources`}
-              className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-500 hover:text-gray-700'}`}
-            >
-              ← Back to Resources
-            </Link>
           </div>
         </div>
       </main>

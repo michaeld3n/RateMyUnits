@@ -1,5 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@supabase/supabase-js';
+
+// Server-side Supabase client using service role key to bypass RLS for trusted writes
+function getSupabaseAdmin() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+  });
+}
 
 interface ReviewSubmission {
   unitId: string;
@@ -27,6 +37,7 @@ interface ReviewSubmission {
   // Review content
   reviewText: string;
   studyTips?: string;
+  gradeReceived?: string;
   
   // Semester info
   semester?: string;
@@ -49,6 +60,7 @@ export async function POST(request: NextRequest) {
     console.log('📥 Review submission API called');
     
     // Check if Supabase is configured
+    const supabase = getSupabaseAdmin();
     if (!supabase) {
       console.error('❌ Supabase not configured');
       return NextResponse.json(
@@ -235,6 +247,7 @@ export async function POST(request: NextRequest) {
       // Review content
       review_text: data.reviewText,
       study_tips: data.studyTips || null,
+      grade_received: data.gradeReceived || null,
       
       // Semester/Year
       semester: data.semester || null,

@@ -51,11 +51,6 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/announcements" className={`hover:text-blue-400 transition-colors ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                  Announcements
-                </Link>
-              </li>
-              <li>
                 <Link href="/statistics" className={`hover:text-blue-400 transition-colors ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                   Statistics
                 </Link>
@@ -69,11 +64,6 @@ export default function Footer() {
               Resources
             </h4>
             <ul className="space-y-1 md:space-y-2 text-sm md:text-base">
-              <li>
-                <Link href="/work-with-us" className={`hover:text-blue-400 transition-colors ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                  Work With Us
-                </Link>
-              </li>
               <li>
                 <Link href="/faq" className={`hover:text-blue-400 transition-colors ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                   FAQ

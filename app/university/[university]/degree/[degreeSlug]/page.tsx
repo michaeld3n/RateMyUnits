@@ -136,7 +136,7 @@ export default function DegreePage() {
   const [unitAcademicsRatings, setUnitAcademicsRatings] = useState<Record<string, number>>({});
   const [unitExperienceRatings, setUnitExperienceRatings] = useState<Record<string, number>>({});
   const [unitResourceCounts, setUnitResourceCounts] = useState<Record<string, number>>({});
-  const [isLoadingStats, setIsLoadingStats] = useState(false);
+  const [isLoadingStats, setIsLoadingStats] = useState(true);
   const [statsLoadedCount, setStatsLoadedCount] = useState(0);
   const [showMajorsButton, setShowMajorsButton] = useState(false);
   const majorsContainerRef = useRef<HTMLDivElement>(null);

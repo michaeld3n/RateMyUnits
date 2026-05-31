@@ -21,24 +21,32 @@ export default function Hero() {
   const [showDropdown, setShowDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const [showAnimation, setShowAnimation] = useState(true);
+  const [showAnimation, setShowAnimation] = useState(false);
   const [totalReviews, setTotalReviews] = useState(0);
+  const [totalResources, setTotalResources] = useState(0);
 
-  // Fetch total reviews from API
+  // Fetch total reviews and resources from API
   useEffect(() => {
-    const fetchReviews = async () => {
+    const fetchStats = async () => {
       try {
-        const response = await fetch('/api/reviews/stats/total');
-        if (response.ok) {
-          const data = await response.json();
+        const [reviewsRes, resourcesRes] = await Promise.all([
+          fetch('/api/reviews/stats/total'),
+          fetch('/api/resources/stats/total'),
+        ]);
+        if (reviewsRes.ok) {
+          const data = await reviewsRes.json();
           setTotalReviews(data.total || 0);
         }
+        if (resourcesRes.ok) {
+          const data = await resourcesRes.json();
+          setTotalResources(data.total || 0);
+        }
       } catch (error) {
-        console.error('Error fetching reviews:', error);
+        console.error('Error fetching stats:', error);
       }
     };
 
-    fetchReviews();
+    fetchStats();
   }, []);
 
   // Handle clicks outside dropdown to close it
@@ -140,7 +148,7 @@ export default function Hero() {
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[85vh] md:h-screen px-4 md:px-6 pt-16 md:pt-12 pb-8 md:pb-0 text-center max-w-full overflow-x-hidden">
         {/* Main Heading with Cycling Text */}
-        <div className="mb-2 md:mb-0 w-full flex items-center justify-center">
+        <div className="mb-2 md:mb-0 w-full flex items-center justify-center -mt-6 md:-mt-10 lg:-mt-16">
           <div className="relative h-[80px] md:h-[130px] lg:h-[150px] flex items-center justify-center overflow-visible">
             {showAnimation ? (
               <LogoAnimation 
@@ -176,18 +184,18 @@ export default function Hero() {
         }`}>
           {/* Search Type Toggle - Futuristic Design */}
           <div className="flex justify-center mb-3 md:mb-4 lg:mb-6">
-            <div className={`relative flex p-1 md:p-1.5 rounded-full ${
+            <div className={`relative flex p-1 rounded-lg overflow-hidden w-64 md:w-72 ${
               theme === 'dark' 
-                ? 'bg-slate-950/50 border border-slate-700/50 backdrop-blur-xl' 
-                : 'bg-gray-100/50 border border-gray-200/50 backdrop-blur-xl'
+                ? 'bg-slate-950/50 border border-slate-700/50' 
+                : 'bg-gray-100/50 border border-gray-200/50'
             }`}>
               {(['units', 'universities'] as const).map((type) => (
                 <button
                   key={type}
                   onClick={() => setSearchType(type)}
-                  className={`relative px-4 md:px-6 lg:px-8 py-1.5 md:py-2 lg:py-2.5 rounded-full text-xs md:text-sm font-medium transition-colors duration-300 z-10 cursor-pointer ${
+                  className={`relative flex-1 py-1.5 md:py-2 lg:py-2.5 rounded-md text-xs md:text-sm font-medium transition-colors duration-200 z-10 cursor-pointer ${
                     searchType === type
-                      ? (theme === 'dark' ? 'text-white' : 'text-gray-900')
+                      ? 'text-white'
                       : (theme === 'dark' ? 'text-slate-400 hover:text-slate-200' : 'text-gray-500 hover:text-gray-700')
                   }`}
                 >
@@ -195,11 +203,7 @@ export default function Hero() {
                   {searchType === type && (
                     <motion.div
                       layoutId="activeTab"
-                      className={`absolute inset-0 rounded-full -z-0 ${
-                        theme === 'dark' 
-                          ? 'bg-gradient-to-r from-blue-600 to-indigo-600 shadow-[0_0_20px_rgba(59,130,246,0.5)]' 
-                          : 'bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] border border-gray-100'
-                      }`}
+                      className="absolute inset-0 rounded-md -z-0 bg-blue-600"
                       transition={{ type: "spring", stiffness: 300, damping: 30 }}
                     />
                   )}
@@ -285,11 +289,12 @@ export default function Hero() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 md:grid-cols-3 gap-2 md:gap-4 lg:gap-6 mb-4 md:mb-8 lg:mb-10 w-full max-w-3xl px-2 md:px-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4 lg:gap-6 mb-4 md:mb-8 lg:mb-10 w-full max-w-4xl px-2 md:px-4">
           {[
             { number: 3, emoji: '🎓', label: 'Universities' },
             { number: getTotalUnits(), emoji: '📚', label: 'Units Covered' },
-            { number: totalReviews, emoji: '✅', label: 'Student Reviews' }
+            { number: totalReviews, emoji: '✅', label: 'Student Reviews' },
+            { number: totalResources, emoji: '📂', label: 'Resources Shared' },
           ].map((stat) => (
             <div
               key={stat.label}

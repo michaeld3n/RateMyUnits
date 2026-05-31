@@ -55,11 +55,13 @@ export default function SubmitResource() {
   const [driveUrl, setDriveUrl] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
+  // Drag and drop
+  const [isDragging, setIsDragging] = useState(false);
+
   // Submission
   const [email, setEmail] = useState('');
   const [guidelinesAccepted, setGuidelinesAccepted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
 
   // Validation
   const isVerificationComplete = () => verificationType !== null;
@@ -132,7 +134,7 @@ export default function SubmitResource() {
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({ error: 'Unknown error' }));
-          throw new Error(err.error || `HTTP ${res.status}`);
+          throw new Error(err.details ? `${err.error}: ${err.details}` : (err.error || `HTTP ${res.status}`));
         }
       } else {
         // JSON path for Google Drive links
@@ -154,11 +156,11 @@ export default function SubmitResource() {
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({ error: 'Unknown error' }));
-          throw new Error(err.error || `HTTP ${res.status}`);
+          throw new Error(err.details ? `${err.error}: ${err.details}` : (err.error || `HTTP ${res.status}`));
         }
       }
 
-      setSubmitted(true);
+      router.push('/resource-submitted');
     } catch (err) {
       alert(`Failed to submit: ${err instanceof Error ? err.message : 'Please try again.'}`);
       setIsSubmitting(false);
@@ -180,34 +182,6 @@ export default function SubmitResource() {
   }
 
   const unitCode = unit.displayCode ?? unit.code;
-
-  if (submitted) {
-    return (
-      <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
-        <Header />
-        <main className="pt-16 md:pt-24 pb-16">
-          <div className="max-w-2xl mx-auto px-4 md:px-6 text-center">
-            <div className="text-6xl mb-4">🎉</div>
-            <h1 className={`text-2xl md:text-3xl font-bold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              Resource Submitted!
-            </h1>
-            <p className={`text-sm md:text-base mb-6 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              Thanks for contributing to {unitCode}. Your resource will appear once reviewed.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Link href={`/university/${universitySlug}/unit/${unitSlug}/resources`} className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors">
-                View Resources
-              </Link>
-              <Link href={`/university/${universitySlug}/unit/${unitSlug}`} className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${theme === 'dark' ? 'bg-slate-800 text-gray-200 hover:bg-slate-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
-                Back to Reviews
-              </Link>
-            </div>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
 
   const sectionClass = (complete: boolean) =>
     `p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
@@ -245,7 +219,7 @@ export default function SubmitResource() {
 
             {/* Title */}
             <div className="mb-2 md:mb-8 text-center">
-              <h1 className="text-xl md:text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-1 md:mb-2">
+              <h1 className={`text-xl md:text-4xl font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Submit Resource
               </h1>
               <Link
@@ -574,20 +548,70 @@ export default function SubmitResource() {
                     <p className={`text-xs mb-2 md:mb-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                       Accepted: PDF, PPTX, DOCX, XLSX (max 20MB)
                     </p>
-                    <div className={`p-4 md:p-6 rounded-xl border-2 border-dashed ${theme === 'dark' ? 'border-slate-600 bg-slate-900/50' : 'border-gray-300 bg-gray-50'}`}>
+                    <div
+                      className={`rounded-xl border-2 border-dashed transition-all duration-150 h-32 md:h-40 flex items-center justify-center ${
+                        isDragging
+                          ? theme === 'dark'
+                            ? 'border-blue-400 bg-blue-900/30 scale-[1.01]'
+                            : 'border-blue-500 bg-blue-50 scale-[1.01]'
+                          : selectedFile
+                          ? theme === 'dark'
+                            ? 'border-green-500 bg-green-900/20'
+                            : 'border-green-500 bg-green-50'
+                          : theme === 'dark'
+                          ? 'border-slate-600 bg-slate-900/50'
+                          : 'border-gray-300 bg-gray-50'
+                      }`}
+                      onDragOver={e => { e.preventDefault(); e.stopPropagation(); setIsDragging(true); }}
+                      onDragEnter={e => { e.preventDefault(); e.stopPropagation(); setIsDragging(true); }}
+                      onDragLeave={e => { e.preventDefault(); e.stopPropagation(); setIsDragging(false); }}
+                      onDrop={e => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setIsDragging(false);
+                        const file = e.dataTransfer.files?.[0];
+                        if (!file) return;
+                        const accepted = [
+                          'application/pdf',
+                          'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                          'application/vnd.ms-powerpoint',
+                          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                          'application/msword',
+                          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                          'application/vnd.ms-excel',
+                          'image/jpeg',
+                          'image/jpg',
+                          'image/png',
+                        ];
+                        if (!accepted.includes(file.type)) {
+                          alert('Unsupported file type. Please upload a PDF, PPTX, DOCX, or XLSX file.');
+                          return;
+                        }
+                        if (file.size > 20 * 1024 * 1024) {
+                          alert('File is too large. Maximum size is 20MB.');
+                          return;
+                        }
+                        setSelectedFile(file);
+                      }}
+                    >
                       {selectedFile ? (
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 w-full px-4 md:px-6">
                           <span className="text-2xl">📄</span>
                           <div className="flex-1 min-w-0">
                             <p className={`text-sm font-semibold truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedFile.name}</p>
                             <p className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>{(selectedFile.size / 1024 / 1024).toFixed(2)} MB</p>
                           </div>
-                          <button type="button" onClick={() => setSelectedFile(null)} className="text-red-500 hover:text-red-600 text-sm font-semibold cursor-pointer">Remove</button>
+                          <button type="button" onClick={() => setSelectedFile(null)} className="text-red-500 hover:text-red-600 text-sm font-semibold cursor-pointer shrink-0">Remove</button>
+                        </div>
+                      ) : isDragging ? (
+                        <div className="text-center">
+                          <div className="text-3xl md:text-4xl mb-1.5">📥</div>
+                          <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-blue-300' : 'text-blue-600'}`}>Drop your file here!</p>
                         </div>
                       ) : (
                         <div className="text-center">
-                          <div className="text-3xl md:text-4xl mb-2 md:mb-3">📤</div>
-                          <p className={`text-xs md:text-sm mb-3 md:mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Drag and drop or click to select a file</p>
+                          <div className="text-3xl md:text-4xl mb-1.5 md:mb-2">📤</div>
+                          <p className={`text-xs md:text-sm mb-2 md:mb-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Drag and drop or click to select a file</p>
                           <label htmlFor="fileUploadInput" className="inline-flex items-center gap-2 px-4 md:px-6 py-2 md:py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer transition-colors">
                             <span>📎</span> Upload File
                           </label>
@@ -664,34 +688,34 @@ export default function SubmitResource() {
                     </p>
                   </label>
                 </div>
-              </div>
 
-              {/* Optional Email */}
-              <div className={`p-3 md:p-6 rounded-md md:rounded-xl mb-2 md:mb-6 border ${
-                theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'
-              }`}>
-                <h3 className={`text-sm md:text-base font-bold mb-0.5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  Stay in the loop{' '}
-                  <span className={`text-xs font-normal ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>(optional)</span>
-                </h3>
-                <p className={`text-xs mb-2 md:mb-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-                  Drop your email if you&apos;d like to be included in future giveaways, prizes, or platform announcements. We&apos;ll never spam you.
-                </p>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  placeholder="your@email.com"
-                  className={`w-full px-3 py-2 rounded-lg text-sm outline-none border transition-colors ${
-                    theme === 'dark'
-                      ? 'bg-slate-700 border-slate-600 text-gray-200 placeholder-gray-500 focus:border-blue-500'
-                      : 'bg-white border-gray-300 text-gray-800 placeholder-gray-400 focus:border-blue-500'
-                  }`}
-                />
+                {/* Stay in the loop — optional email inside agreement box */}
+                <div className={`mt-3 md:mt-6 pt-3 md:pt-5 border-t ${
+                  theme === 'dark' ? 'border-slate-700' : 'border-gray-200'
+                }`}>
+                  <h4 className={`text-xs md:text-sm font-bold mb-0.5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    Stay in the loop{' '}
+                    <span className={`text-xs font-normal ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>(optional)</span>
+                  </h4>
+                  <p className={`text-xs mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                    Drop your email if you&apos;d like to be included in future giveaways, prizes, or platform announcements. We&apos;ll never spam you.
+                  </p>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    placeholder="your@email.com"
+                    className={`w-full px-3 py-2 rounded-lg text-sm outline-none border transition-colors ${
+                      theme === 'dark'
+                        ? 'bg-slate-700 border-slate-600 text-gray-200 placeholder-gray-500 focus:border-blue-500'
+                        : 'bg-white border-gray-300 text-gray-800 placeholder-gray-400 focus:border-blue-500'
+                    }`}
+                  />
+                </div>
               </div>
 
               {/* Validation info box */}
-              {!canSubmit && (
+              {!canSubmit && !isSubmitting && (
                 <div className={`p-4 rounded-lg mb-4 md:mb-6 ${
                   theme === 'dark' ? 'bg-blue-900/20 border-2 border-blue-600' : 'bg-blue-50 border-2 border-blue-400'
                 }`}>
