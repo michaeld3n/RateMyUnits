@@ -17,6 +17,8 @@ export const pageview = (url: string) => {
   if (typeof window !== 'undefined' && window.gtag) {
     window.gtag('config', GA_MEASUREMENT_ID as string, {
       page_path: url,
+      page_location: window.location.href,
+      page_title: document.title,
     });
   }
 };

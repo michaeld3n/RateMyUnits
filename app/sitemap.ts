@@ -60,7 +60,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ]
 
   // University pages
-  const universities = ['usyd', 'uoa', 'unsw']
+  const universities = ['usyd', 'uoa', 'unsw', 'uwa']
   const universityPages = universities.map((uni) => ({
     url: `${baseUrl}/university/${uni}`,
     lastModified: new Date(),
