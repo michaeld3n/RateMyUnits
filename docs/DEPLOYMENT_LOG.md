@@ -28,3 +28,11 @@ Verified Netlify project rmutest serves ratemyunits.com from michaeld3n/RateMyUn
 5. Record the deploy ID, commit, migration result and browser test outcome here. If release checks fail, use the previous deploy and its matching grants. Preserve new submissions.
 
 [Maintainer handoff and verified legacy counts](../CLAUDE.md)
+
+## Homepage and privacy follow-up · 2 December
+
+Google’s hosted PageSpeed Insights baseline scored 84 on mobile and 92 on desktop. The largest visible element painted at 3.0 s and 0.7 s respectively. No field data was available. The mobile report estimated 2,752 KiB of image savings. The updated header, footer, hero and icons use a 64,268-byte derivative of the original 2,658,706-byte logo. The next performance check should compare another hosted run, then inspect render-blocking requests and unused JavaScript. [Baseline report](https://pagespeed.web.dev/analysis/https-ratemyunits-com/f9lbip7sl5m4yw6thyf1b4?form_factor=mobile)
+
+Updated the hero to “Choose your next unit”, the browse action to “Choose your university” and the home feed category labels to start with a capital letter. Updated the footer privacy page for account data, public files, advertising and contact delivery. Resource pages request only display fields. A production HEAD request with the public client key and zero requested rows returned 200 for resources.submitter_email and reviews.verification_file_url. No field values were retrieved. Changing the client projection alone does not restrict the Data API. Follow up with database column grants and an audit of existing wildcard queries, legacy views and storage policies before claiming these fields are private.
+
+AdSense has a publisher script, an ads.txt entry and explicit unit placements in the source. Publisher account approval and impressions remain unverified. The verified login test covered Google consent, redirect, profile setup screen and sign-out. Completing a new profile on mobile is still untested in production. The interrupted submission check remains unverified.

@@ -299,7 +299,7 @@ export default function ResourcesPage() {
       try {
         const { data, error } = await supabase
           .from('resources')
-          .select('*')
+          .select('id,unit_code,university_slug,title,description,resource_type,content,file_name,file_url,submitter_name,like_count,dislike_count,resource_category,created_at')
           .eq('unit_code', unit.code)
           .eq('university_slug', universitySlug)
           .eq('is_approved', true);

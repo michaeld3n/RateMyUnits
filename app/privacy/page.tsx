@@ -17,7 +17,7 @@ export default function PrivacyPolicyPage() {
               Privacy Policy
             </h1>
             <p className={`text-xs md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              Last Updated: December 12, 2025
+              Last Updated: 2 December 2026
             </p>
           </div>
 
@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
               <ul className="list-disc list-inside space-y-0.5 md:space-y-2">
                 <li><strong>Cookies</strong> - To remember your preferences (like dark mode) and measure site traffic</li>
                 <li><strong>Analytics</strong> - To understand how people use the site and make it better</li>
-                <li><strong>Ads (Future)</strong> - We'll show ads to keep the site free. No tracking across other websites.</li>
+                <li><strong>Advertising</strong> - RateMyUnits loads Google AdSense. Google may use cookies when serving and measuring ads.</li>
               </ul>
               <p className="mt-1.5 md:mt-4">
                 That's basically it! Keep reading for the detailed version if you want more info.
@@ -72,7 +72,7 @@ export default function PrivacyPolicyPage() {
                 When You Contact Us
               </h3>
               <p className="mb-4">
-                If you email us at contact@ratemyunits.com, we'll have your email address and whatever you tell us in the message.
+                When you use our contact form, Resend delivers your name, reply email, subject and message to the team. Your message is separate from your public contributions.
               </p>
             </section>
 
@@ -88,7 +88,7 @@ export default function PrivacyPolicyPage() {
                 <li><strong>Verify Legitimacy:</strong> Check that reviewers actually took the units they're reviewing</li>
                 <li><strong>Remember Preferences:</strong> Save your theme choice (dark/light mode)</li>
                 <li><strong>Respond to You:</strong> Reply if you contact us with questions</li>
-                <li><strong>Show Ads (Future):</strong> Display relevant ads to keep the site free</li>
+                <li><strong>Show Ads:</strong> Display relevant ads to keep the site free</li>
               </ul>
             </section>
 
@@ -112,9 +112,12 @@ export default function PrivacyPolicyPage() {
               <p className="mb-4">We use these services to run the site:</p>
               <ul className="list-disc list-inside space-y-2 mb-4">
                 <li><strong>Supabase:</strong> Stores reviews in our database (secure, encrypted)</li>
+                <li><strong>Google and Supabase Auth:</strong> Handle sign-in. Your review byline shows your chosen username or Anonymous Student. Your account page shows your university, registration date, Credits and saves.</li>
+                <li><strong>Cloudflare R2:</strong> Hosts uploaded study files. Anyone with a public file link can read the file and any personal details you put inside it.</li>
+                <li><strong>Resend:</strong> Delivers contact messages and requested review copies.</li>
                 <li><strong>Netlify:</strong> Hosts the website</li>
-                <li><strong>Google Analytics:</strong> Tracks page views (anonymized data)</li>
-                <li><strong>Ad Networks (Future):</strong> Will show you ads to keep the site free</li>
+                <li><strong>Google Analytics:</strong> Measures page views and navigation</li>
+                <li><strong>Google AdSense:</strong> Provides advertising on the site</li>
               </ul>
 
               <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -143,7 +146,7 @@ export default function PrivacyPolicyPage() {
               </h3>
               <ul className="list-disc list-inside space-y-2 mb-4">
                 <li><strong>Theme Preference:</strong> Remember if you chose dark or light mode</li>
-                <li><strong>Cookie Consent:</strong> Remember your cookie choice so we don't bug you every visit</li>
+                <li><strong>Account session:</strong> Supabase uses browser storage to keep you signed in.</li>
               </ul>
 
               <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -151,20 +154,20 @@ export default function PrivacyPolicyPage() {
               </h3>
               <ul className="list-disc list-inside space-y-2 mb-4">
                 <li><strong>Google Analytics:</strong> Tells us which pages are popular, where people get stuck, etc.</li>
-                <li>These cookies are <strong>anonymized</strong> - we can't identify you personally</li>
+                <li>Analytics services can use browser identifiers to measure visits.</li>
               </ul>
 
               <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                Advertising Cookies (Future)
+                Advertising cookies
               </h3>
               <ul className="list-disc list-inside space-y-2 mb-4">
                 <li><strong>Ad Networks:</strong> Will show relevant ads (e.g., textbooks, study apps)</li>
                 <li>Keeps the site free to use!</li>
-                <li><strong>No cross-site tracking</strong> - ads only based on what you view on RateMyUnits</li>
+                <li>Read how Google uses information from partner sites in its <a href="https://policies.google.com/technologies/partner-sites">privacy explanation</a>.</li>
               </ul>
 
               <p className={`mt-4 p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-900' : 'bg-white'}`}>
-                <strong>Control Your Cookies:</strong> You can customize your choices via the cookie banner that appears on your first visit, or change your browser settings to block cookies. Note: Blocking essential cookies will break some site features.
+                <strong>Control Your Cookies:</strong> Your browser settings let you block third-party cookies and clear site data. Clearing site data can sign you out and reset your theme.
               </p>
             </section>
 
@@ -210,7 +213,7 @@ export default function PrivacyPolicyPage() {
               <ul className="list-disc list-inside space-y-2 mb-4">
                 <li><strong>See Your Data:</strong> Ask us what data we have about you (spoiler: probably just a review or two)</li>
                 <li><strong>Delete Your Data:</strong> Ask us to delete your reviews or email address</li>
-                <li><strong>Opt Out of Cookies:</strong> Disable analytics/ad cookies via the cookie banner</li>
+                <li><strong>Opt Out of Cookies:</strong> Manage third-party cookies in your browser settings</li>
               </ul>
               <p className="mb-4">
                 Email us at <a href="mailto:contact@ratemyunits.com" className="text-blue-600 hover:text-blue-700 underline">contact@ratemyunits.com</a> to exercise these rights. We'll respond within 48 hours.
@@ -231,7 +234,7 @@ export default function PrivacyPolicyPage() {
               <ul className="list-disc list-inside space-y-2 mb-4">
                 <li>Ads keep the site <strong>completely free</strong> for students</li>
                 <li>Browsing and guest reviews are free. Accounts support voting, Credits and private review history.</li>
-                <li>Ads only show on RateMyUnits (no tracking you across the internet)</li>
+                <li>Your browser settings can limit third-party cookies.</li>
               </ul>
               <p className={`font-semibold ${theme === 'dark' ? 'text-amber-300' : 'text-amber-700'}`}>
                 We'll keep ads minimal and relevant (study materials, textbooks, student deals). No sketchy stuff.
@@ -268,7 +271,7 @@ export default function PrivacyPolicyPage() {
                 TL;DR
               </h3>
               <p className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                We collect minimal data (reviews, cookies, analytics). Your account links you privately to the reviews you submit. We use cookies to remember preferences and will show ads later to keep the site free. We don't sell your data. Questions? Email us! 🎓
+                We collect minimal data (reviews, cookies, analytics). Your account links you privately to the reviews you submit. We use cookies to remember preferences and use Google AdSense to keep the site free. We don't sell your data. Questions? Email us! 🎓
               </p>
             </section>
           </div>

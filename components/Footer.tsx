@@ -4,7 +4,7 @@ export default function Footer() {
     <footer className="nd-footer">
       <div>
         <Link className="nd-brand" href="/">
-          <img src="/RMULogoFinale.png" alt="" />
+          <img src="/rmu-mark-180.png" alt="" />
           RateMyUnits
         </Link>
         <p>Student reviews across Australia and New Zealand.</p>

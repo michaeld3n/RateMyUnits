@@ -136,7 +136,7 @@ export default async function HomeFeed() {
                 </span>
                 <h3>{r.title}</h3>
                 <small>
-                  {r.resource_category?.replaceAll("_", " ")} ·{" "}
+                  {r.resource_category?.replaceAll("_", " ").replace(/^./, (first: string) => first.toUpperCase())} ·{" "}
                   {u.universitySlug.toUpperCase()}
                 </small>
               </Link>

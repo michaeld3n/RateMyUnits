@@ -127,9 +127,9 @@ export default function RootLayout({
           html { background-color: #0f172a !important; }
           body { background-color: #0f172a !important; }
         `}} />
-        <link rel="icon" href="/RMULogoFinale.png?v=5" type="image/png" />
-        <link rel="shortcut icon" href="/RMULogoFinale.png?v=5" type="image/png" />
-        <link rel="apple-touch-icon" href="/RMULogoFinale.png?v=5" />
+        <link rel="icon" href="/rmu-mark-180.png?v=5" type="image/png" />
+        <link rel="shortcut icon" href="/rmu-mark-180.png?v=5" type="image/png" />
+        <link rel="apple-touch-icon" href="/rmu-mark-180.png?v=5" />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}

@@ -63,13 +63,13 @@ export default function HomeBanner() {
       <div className="landing-content">
         <div className="landing-intro">
           <div className="landing-brand">
-            <img src="/RMULogoFinale.png" alt="" />
+            <img src="/rmu-mark-180.png" alt="" />
             RateMyUnits
           </div>
           <h1 id="home-title">
-            Find your
+            Choose your
             <br />
-            <em>direction.</em>
+            <em>next unit.</em>
           </h1>
           <p>
             Student reviews and shared study resources from universities across
@@ -77,7 +77,7 @@ export default function HomeBanner() {
           </p>
           <div className="landing-actions">
             <Link href="/explore">
-              Explore universities
+              Choose your university
             </Link>
             <a href="#student-activity">
               Latest reviews <ArrowDown size={16} />
