@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 import UnitCard from '@/components/UnitCard';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useBackground } from '@/contexts/BackgroundContext';
 import { getAllUnitsSync, Unit } from '@/lib/units-data';
@@ -126,7 +126,9 @@ export default function DegreePage() {
   });
   
   // State
-  const [searchQuery, setSearchQuery] = useState('');
+  const majorQuery = useSearchParams().get('major') || '';
+  const [searchQuery, setSearchQuery] = useState(majorQuery);
+  useEffect(() => setSearchQuery(majorQuery), [majorQuery, degreeSlug]);
   const [sortField, setSortField] = useState<'reviews' | 'rating' | 'resources' | ''>('reviews');
   const [sortDir, setSortDir] = useState<'desc' | 'asc' | ''>('desc');
   const [majorsExpanded, setMajorsExpanded] = useState(false);
@@ -265,7 +267,6 @@ export default function DegreePage() {
         {/* Full Page Cycling Background - REMOVED */}
         
         <div className="relative z-10">
-          <Header />
           <main className="pt-28 pb-16">
             <div className="max-w-7xl mx-auto px-6 text-center">
               <h1 className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Degree Not Found</h1>
@@ -277,7 +278,6 @@ export default function DegreePage() {
               </Link>
             </div>
           </main>
-          <Footer />
         </div>
       </div>
     );
@@ -287,12 +287,11 @@ export default function DegreePage() {
     <div className={`min-h-screen relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
       {/* Full Page Cycling Background - REMOVED */}
       
-      <Header />
 
       <main className="pt-20 md:pt-28 pb-10 md:pb-16 relative z-10">
         <div className="max-w-7xl mx-auto px-3 md:px-6">
         {/* Breadcrumb */}
-        <div className="mb-4 md:mb-8 flex items-center gap-1.5 md:gap-2 text-sm overflow-x-auto whitespace-nowrap">
+        <nav aria-label="Breadcrumb" className="unit-crumbs">
           <Link href="/universities" className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
             Universities
           </Link>
@@ -302,7 +301,7 @@ export default function DegreePage() {
           </Link>
           <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
           <span className={`truncate ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{degreeName}</span>
-        </div>
+        </nav>
 
         {/* Degree Info Card */}
         <div className={`rounded-xl md:rounded-2xl overflow-hidden border shadow-xl mb-6 md:mb-12 ${
@@ -639,7 +638,6 @@ export default function DegreePage() {
         </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

@@ -1,10 +1,13 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import ScoreStars from '@/components/nightdesk/ScoreStars';
+import VoteButtons from '@/components/nightdesk/VoteButtons';
+import { useEffect, useState } from 'react';
+
+
 import AdUnit from '@/components/AdUnit';
 import Link from 'next/link';
+import SaveButton from '@/components/nightdesk/SaveButton';
 import { useParams } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useBackground } from '@/contexts/BackgroundContext';
@@ -13,6 +16,7 @@ import { getReviewStats, getRecentReviews, ReviewStats } from '@/lib/supabase';
 
 interface Review {
   id: string;
+  is_anonymous?: boolean;
   overall_rating: number;
   instructional_clarity: number;
   workload: number;
@@ -57,186 +61,19 @@ const universities: Record<string, { name: string; logo: string }> = {
 };
 
 // Star Rating Component with partial stars
-function StarRating({ rating, theme, showValue = true }: { rating: number; theme: string; showValue?: boolean }) {
-  // Convert 5-star rating to 10-star scale for display
-  const ratingOutOf10 = rating * 2;
-  const fullStars = Math.floor(rating); // Still use 5 stars visually
-  const partialStar = rating - fullStars;
-  const emptyStars = 5 - Math.ceil(rating);
-
-  return (
-    <div className="flex items-center gap-1 md:gap-2">
-      {/* Stars */}
-      <div className="flex gap-0.5">
-        {/* Full stars */}
-        {[...Array(fullStars)].map((_, i) => (
-          <span key={`full-${i}`} className="text-yellow-500 text-base md:text-2xl leading-none">★</span>
-        ))}
-        
-        {/* Partial star */}
-        {partialStar > 0 && (
-          <span className="relative text-base md:text-2xl leading-none">
-            <span className={theme === 'dark' ? 'text-gray-600' : 'text-gray-300'}>★</span>
-            <span 
-              className="absolute top-0 left-0 overflow-hidden text-yellow-500"
-              style={{ width: `${partialStar * 100}%` }}
-            >
-              ★
-            </span>
-          </span>
-        )}
-        
-        {/* Empty stars */}
-        {[...Array(emptyStars)].map((_, i) => (
-          <span 
-            key={`empty-${i}`} 
-            className={`text-base md:text-2xl leading-none ${theme === 'dark' ? 'text-gray-600' : 'text-gray-300'}`}
-          >
-            ★
-          </span>
-        ))}
-      </div>
-      
-      {/* Numerical value */}
-      {showValue && (
-        <span className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-          {rating.toFixed(1)}/5
-        </span>
-      )}
-    </div>
-  );
-}
-
 // Review Card Component with Like/Dislike functionality
 function ReviewCard({ review, theme }: { review: Review; theme: string }) {
-  const reviewId = review.id; // Store review ID to ensure closure captures correct value
-  console.log(`[ReviewCard] Rendering for review ID: ${reviewId}`);
-  
-  const [likeCount, setLikeCount] = useState(review.like_count || 0);
-  const [dislikeCount, setDislikeCount] = useState(review.dislike_count || 0);
-  const [userVote, setUserVote] = useState<'like' | 'dislike' | null>(null);
-  const [canDeselect, setCanDeselect] = useState(false);
-
-  // Track pending vote to send when user leaves page
-  const pendingVoteRef = useRef<{reviewId: string, voteType: 'like' | 'dislike'} | null>(null);
-  const deselectTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Submit pending vote when component unmounts or page unloads
-  useEffect(() => {
-    const submitPendingVote = () => {
-      if (pendingVoteRef.current) {
-        const { reviewId: voteReviewId, voteType } = pendingVoteRef.current;
-        console.log(`[ReviewCard ${reviewId}] Submitting pending ${voteType} vote for review ${voteReviewId} on page leave`);
-        
-        // Use sendBeacon for reliable submission when leaving page
-        const data = JSON.stringify({ reviewId: voteReviewId, voteType });
-        navigator.sendBeacon('/api/reviews/vote', data);
-      }
-    };
-
-    // Listen for page unload
-    window.addEventListener('beforeunload', submitPendingVote);
-    
-    // Cleanup on unmount
-    return () => {
-      window.removeEventListener('beforeunload', submitPendingVote);
-      submitPendingVote(); // Also submit when component unmounts
-      
-      // Clear timer if exists
-      if (deselectTimerRef.current) {
-        clearTimeout(deselectTimerRef.current);
-      }
-    };
-  }, [reviewId]);
-
-  const handleVote = (voteType: 'like' | 'dislike') => {
-    console.log(`[ReviewCard ${reviewId}] Vote clicked: ${voteType}`);
-    
-    // If clicking same button, toggle it off (deselect)
-    if (userVote === voteType) {
-      console.log(`[ReviewCard ${reviewId}] Deselecting ${voteType}`);
-      
-      // Decrease count
-      if (voteType === 'like') {
-        setLikeCount(prev => Math.max(review.like_count || 0, prev - 1));
-      } else {
-        setDislikeCount(prev => Math.max(review.dislike_count || 0, prev - 1));
-      }
-
-      // Clear vote
-      setUserVote(null);
-      setCanDeselect(false);
-      pendingVoteRef.current = null;
-      
-      // Clear timer
-      if (deselectTimerRef.current) {
-        clearTimeout(deselectTimerRef.current);
-        deselectTimerRef.current = null;
-      }
-      
-      return;
+  const [shareStatus,setShareStatus]=useState('');
+  async function shareReview(){
+    const url=new URL(window.location.href);
+    url.hash='review-'+review.id;
+    try {
+      if (navigator.share) await navigator.share({title:'RateMyUnits review',url:url.href});
+      else {await navigator.clipboard.writeText(url.href);setShareStatus('Link copied');}
+    } catch(error) {
+      if (!(error instanceof DOMException && error.name==='AbortError')) setShareStatus(url.href);
     }
-    
-    // If clicking opposite button, switch vote
-    if (userVote && userVote !== voteType) {
-      console.log(`[ReviewCard ${reviewId}] Switching from ${userVote} to ${voteType}`);
-      
-      // Decrease old count
-      if (userVote === 'like') {
-        setLikeCount(prev => Math.max(review.like_count || 0, prev - 1));
-      } else {
-        setDislikeCount(prev => Math.max(review.dislike_count || 0, prev - 1));
-      }
-      
-      // Increase new count
-      if (voteType === 'like') {
-        setLikeCount(prev => prev + 1);
-      } else {
-        setDislikeCount(prev => prev + 1);
-      }
-      
-      // Update vote
-      setUserVote(voteType);
-      setCanDeselect(false);
-      pendingVoteRef.current = { reviewId, voteType };
-      
-      // Clear old timer and start new one
-      if (deselectTimerRef.current) {
-        clearTimeout(deselectTimerRef.current);
-      }
-      
-      deselectTimerRef.current = setTimeout(() => {
-        console.log(`[ReviewCard ${reviewId}] Deselection enabled after 3 seconds`);
-        setCanDeselect(true);
-      }, 3000);
-      
-      return;
-    }
-    
-    // New vote
-    console.log(`[ReviewCard ${reviewId}] Processing ${voteType} vote`);
-
-    // Update UI immediately
-    if (voteType === 'like') {
-      setLikeCount(prev => prev + 1);
-    } else {
-      setDislikeCount(prev => prev + 1);
-    }
-
-    // Mark as voted
-    setUserVote(voteType);
-
-    // Store pending vote with THIS specific review ID
-    pendingVoteRef.current = { reviewId, voteType };
-    console.log(`[ReviewCard ${reviewId}] Stored pending vote:`, pendingVoteRef.current);
-
-    // Enable deselection after 3 seconds
-    deselectTimerRef.current = setTimeout(() => {
-      console.log(`[ReviewCard ${reviewId}] Deselection enabled after 3 seconds`);
-      setCanDeselect(true);
-    }, 3000);
-  };
-
+  }
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     const day = date.getDate();
@@ -290,7 +127,7 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
   const ratingOutOf10 = review.overall_rating * 2;
 
   return (
-    <div
+    <div id={'review-'+review.id}
       className={`border ${
         theme === 'dark' ? 'border-slate-700 bg-slate-800' : 'border-gray-200 bg-white'
       } rounded-md md:rounded-lg p-2 md:p-4`}
@@ -303,7 +140,7 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
             {ratingOutOf10.toFixed(1)}
           </span>
           <span className={`text-sm md:text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-            {review.display_name}
+            {review.is_anonymous ? 'Anonymous Student' : review.display_name}
           </span>
           <span className={`text-xs md:text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
             {formatDate(review.created_at)}
@@ -423,35 +260,9 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
 
       {/* Like/Dislike Buttons */}
       <div className={`flex items-center gap-1.5 md:gap-3 pt-2 md:pt-3 border-t ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-        <button
-          onClick={() => handleVote('like')}
-          className={`flex items-center gap-0.5 md:gap-1.5 px-2 md:px-3 py-1 md:py-1.5 rounded text-xs md:text-xs transition-all ${
-            userVote === 'like'
-              ? 'bg-green-600 text-white cursor-pointer'
-              : theme === 'dark'
-              ? 'bg-slate-700 text-gray-300 hover:bg-slate-600 cursor-pointer'
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300 cursor-pointer'
-          }`}
-        >
-          <span className="text-sm">👍</span>
-          <span className="font-medium">{likeCount}</span>
-          <span>Helpful</span>
-        </button>
-        
-        <button
-          onClick={() => handleVote('dislike')}
-          className={`flex items-center gap-0.5 md:gap-1.5 px-2 md:px-3 py-1 md:py-1.5 rounded text-xs md:text-xs transition-all ${
-            userVote === 'dislike'
-              ? 'bg-red-600 text-white cursor-pointer'
-              : theme === 'dark'
-              ? 'bg-slate-700 text-gray-300 hover:bg-slate-600 cursor-pointer'
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300 cursor-pointer'
-          }`}
-        >
-          <span className="text-sm">👎</span>
-          <span className="font-medium">{dislikeCount}</span>
-          <span>Not Helpful</span>
-        </button>
+        <VoteButtons kind="reviews" id={review.id} likes={review.like_count} dislikes={review.dislike_count}/>
+        <button className="share-review" type="button" onClick={shareReview}>Share review</button>
+        {shareStatus&&<span role="status" className="share-status">{shareStatus}</span>}
       </div>
     </div>
   );
@@ -476,7 +287,18 @@ export default function UnitPage() {
   // Filtering and pagination state (default to 'likes' - Most Helpful)
   const [sortBy, setSortBy] = useState<'likes' | 'recent' | 'controversial' | 'rating' | 'semester'>('likes');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
+  const [sharedReview,setSharedReview] = useState('');
   const [displayCount, setDisplayCount] = useState(2);
+  useEffect(() => {
+    const anchor = window.location.hash.slice(1);
+    if (anchor.startsWith('review-') && reviews.some(review=>'review-'+review.id===anchor)) {
+      setSharedReview(anchor.slice(7));
+      setDisplayCount(reviews.length);
+      const frame=requestAnimationFrame(()=>document.getElementById(anchor)?.scrollIntoView());
+      return ()=>cancelAnimationFrame(frame);
+    }
+  }, [reviews]);
+
   const [filterExpanded, setFilterExpanded] = useState(false);
 
   // Fetch review statistics from Supabase
@@ -491,7 +313,7 @@ export default function UnitPage() {
         
         const [stats, recentReviews] = await Promise.all([
           getReviewStats(unit.code, uniSlug),
-          getRecentReviews(unit.code, uniSlug, 10)
+          getRecentReviews(unit.code, uniSlug, 10, window.location.hash.replace(/^#review-/,''))
         ]);
         
         console.log('📊 Review stats:', stats);
@@ -531,7 +353,6 @@ export default function UnitPage() {
         {/* Background for not found page - REMOVED */}
         
         <div className="relative z-10">
-          <Header />
           <main className="pt-28 pb-16">
             <div className="max-w-7xl mx-auto px-6 text-center">
               <h1 className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Unit Not Found</h1>
@@ -549,12 +370,11 @@ export default function UnitPage() {
     <div className={`min-h-screen relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
       {/* Full Page Cycling Background - REMOVED */}
       
-      <Header />
 
       <main className="pt-16 md:pt-24 pb-6 md:pb-16 relative z-10">
         <div className="max-w-5xl mx-auto px-2 md:px-6">
           {/* Breadcrumb */}
-          <div className="mb-2 md:mb-6 flex items-center justify-center flex-wrap gap-x-1 gap-y-0.5 md:gap-x-2 text-[11px] md:text-sm text-center">
+          <nav aria-label="Breadcrumb" className="unit-crumbs">
             <Link href="/universities" className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
               Universities
             </Link>
@@ -564,7 +384,7 @@ export default function UnitPage() {
             </Link>
             <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
             <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}>{unit.displayCode ?? unit.code}</span>
-          </div>
+          </nav>
 
           {/* Unit Header */}
           <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-xl md:rounded-3xl shadow-2xl p-3 md:p-8 mb-3 md:mb-6`}>
@@ -585,6 +405,7 @@ export default function UnitPage() {
                   >
                     Access {unit.displayCode ?? unit.code} Resources
                   </Link>
+                  <SaveButton target={{kind:"unit",campus:universitySlug,code:unit.code}} path={`/university/${universitySlug}/unit/${unitSlug}`} />
                 </div>
                 <h2 className={`text-xs md:text-xl font-semibold mb-1.5 md:mb-3 leading-tight ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
                   {unit.name}
@@ -828,9 +649,9 @@ export default function UnitPage() {
                         </div>
                         <div className="flex-shrink-0 self-start md:self-center">
                           {totalReviews > 0 ? (
-                            <StarRating rating={rating.value} theme={theme} />
+                            <ScoreStars rating={rating.value} />
                           ) : (
-                            <StarRating rating={0} theme={theme} />
+                            <span aria-label="No reviews">—</span>
                           )}
                         </div>
                       </div>
@@ -884,9 +705,9 @@ export default function UnitPage() {
                         </div>
                         <div className="flex-shrink-0 self-start md:self-center">
                           {totalReviews > 0 ? (
-                            <StarRating rating={rating.value} theme={theme} />
+                            <ScoreStars rating={rating.value} />
                           ) : (
-                            <StarRating rating={0} theme={theme} />
+                            <span aria-label="No reviews">—</span>
                           )}
                         </div>
                       </div>
@@ -1081,7 +902,7 @@ export default function UnitPage() {
                     let filteredReviews = reviews.filter(review => {
                       const hasText = review.review_text && review.review_text.trim() !== '';
                       const hasTips = review.study_tips && review.study_tips.trim() !== '';
-                      return hasText || hasTips; // Show if at least one exists
+                      return hasText || hasTips || review.id===sharedReview; // Show if at least one exists
                     });
                     
                     // Sort reviews based on selected filter
@@ -1138,7 +959,7 @@ export default function UnitPage() {
                     const filteredCount = reviews.filter(review => {
                       const hasText = review.review_text && review.review_text.trim() !== '';
                       const hasTips = review.study_tips && review.study_tips.trim() !== '';
-                      return hasText || hasTips;
+                      return hasText || hasTips || review.id===sharedReview;
                     }).length;
                     
                     return (
@@ -1178,7 +999,6 @@ export default function UnitPage() {
       </main>
       {/* Ad — above footer */}
       <AdUnit slot="9606330226" className="max-w-4xl mx-auto px-4 py-6" />
-      <Footer />
     </div>
   );
 }

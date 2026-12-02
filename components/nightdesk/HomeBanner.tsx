@@ -1,0 +1,122 @@
+"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  ArrowDown,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+} from "lucide-react";
+import { backgroundImages } from "@/contexts/BackgroundContext";
+import { campusPhotos } from "@/lib/campus-photos";
+import LiveTotals from "./LiveTotals";
+
+const firstSlide = backgroundImages.indexOf(campusPhotos.usyd);
+const slideIndex = (index: number) =>
+  (index + backgroundImages.length) % backgroundImages.length;
+
+export default function HomeBanner() {
+  const [index, setIndex] = useState(firstSlide);
+  const [playing, setPlaying] = useState(false);
+  const [previous, setPrevious] = useState(firstSlide);
+  function changeSlide(step: number) {
+    setPrevious(index);
+    setIndex(slideIndex(index + step));
+  }
+  useEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPlaying(!preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => {
+      setPrevious(index);
+      setIndex(slideIndex(index + 1));
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [index, playing]);
+
+  return (
+    <section className="landing-hero" aria-labelledby="home-title">
+      <div className="landing-photos" aria-hidden="true">
+        {backgroundImages.map(
+          (src, i) =>
+            (i === index || i === previous || i === slideIndex(index + 1)) && (
+              <Image
+                key={src}
+                src={src}
+                alt=""
+                fill
+                sizes="100vw"
+                priority={i === firstSlide}
+                className={i === index ? "current" : ""}
+                style={{ animationPlayState: playing ? "running" : "paused" }}
+              />
+            ),
+        )}
+      </div>
+      <div className="landing-content">
+        <div className="landing-intro">
+          <div className="landing-brand">
+            <img src="/RMULogoFinale.png" alt="" />
+            RateMyUnits
+          </div>
+          <h1 id="home-title">
+            Find your
+            <br />
+            <em>direction.</em>
+          </h1>
+          <p>
+            Student reviews and shared study resources from universities across
+            Australia and New Zealand.
+          </p>
+          <div className="landing-actions">
+            <Link href="/explore">
+              Explore universities
+            </Link>
+            <a href="#student-activity">
+              Latest reviews <ArrowDown size={16} />
+            </a>
+          </div>
+        </div>
+        <div className="landing-bottom">
+          <LiveTotals />
+          <div
+            className="photo-controls"
+            role="group"
+            aria-label="Campus photographs"
+          >
+            <button
+              type="button"
+              aria-label="Previous campus photo"
+              onClick={() => changeSlide(-1)}
+            >
+              <ChevronLeft />
+            </button>
+            <button
+              type="button"
+              aria-label={
+                playing ? "Pause campus photos" : "Play campus photos"
+              }
+              onClick={() => setPlaying(!playing)}
+            >
+              {playing ? <Pause /> : <Play />}
+            </button>
+            <button
+              type="button"
+              aria-label="Next campus photo"
+              onClick={() => changeSlide(1)}
+            >
+              <ChevronRight />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

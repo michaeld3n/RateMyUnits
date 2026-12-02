@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { submissionOwner } from '@/lib/submission-owner';
 import { createClient } from '@supabase/supabase-js';
 
 // Server-side Supabase client using service role key to bypass RLS for trusted writes
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null;
   return createClient(url, key, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
@@ -69,9 +70,18 @@ export async function POST(request: NextRequest) {
       );
     }
     
+    const owner = await submissionOwner(request, supabase);
+    if (owner instanceof NextResponse) return owner;
+    let username: string | undefined;
+    if (owner) {
+      const profile = await supabase.from('student_profiles').select('username').eq('user_id', owner).maybeSingle();
+      if (profile.error) return NextResponse.json({error:'Account service unavailable.'},{status:503});
+      username = profile.data?.username;
+    }
     let data: ReviewSubmission;
     try {
       data = await request.json();
+      if (username) data.displayName = username;
       console.log('✅ Review data parsed successfully');
       console.log('📝 Unit Code:', data.unitCode);
       console.log('📝 Overall Rating:', data.ratings?.overall);
@@ -85,7 +95,7 @@ export async function POST(request: NextRequest) {
     }
     
     // Validate required fields
-    if (!data.unitId || !data.universitySlug) {
+    if (!data?.unitId || !data?.universitySlug || !data?.unitCode || !data?.ratings) {
       return NextResponse.json(
         { error: 'Missing required fields: unitId and universitySlug' },
         { status: 400 }
@@ -93,7 +103,7 @@ export async function POST(request: NextRequest) {
     }
     
     // Validate overall rating
-    if (data.ratings.overall === undefined || data.ratings.overall < 0 || data.ratings.overall > 10) {
+    if (!Number.isFinite(data.ratings.overall) || data.ratings.overall < 0 || data.ratings.overall > 10) {
       return NextResponse.json(
         { error: 'Invalid overall rating. Must be between 0 and 10.' },
         { status: 400 }
@@ -109,7 +119,7 @@ export async function POST(request: NextRequest) {
     
     for (const field of ratingFields) {
       const value = data.ratings[field];
-      if (value === undefined || value < 0 || value > 5) {
+      if (!Number.isFinite(value) || value < 0 || value > 5) {
         return NextResponse.json(
           { error: `Invalid rating for ${field}. Must be between 0 and 5.` },
           { status: 400 }
@@ -117,7 +127,7 @@ export async function POST(request: NextRequest) {
       }
     }
     
-    if (!data.isAnonymous && !data.displayName) {
+    if (!data.isAnonymous && (typeof data.displayName !== 'string' || !data.displayName.trim())) {
       return NextResponse.json(
         { error: 'Display name is required when not anonymous' },
         { status: 400 }
@@ -201,7 +211,7 @@ export async function POST(request: NextRequest) {
       }
     }
     
-    // Calculate overall rating server-side to ensure consistency (Mean of 12 components * 2)
+    // Calculate overall rating server-side to ensure consistency (mean of 12 five-point components)
     // This ensures the overall rating is always exactly derived from the components
     const componentSum = 
       data.ratings.instructional_clarity +
@@ -217,8 +227,8 @@ export async function POST(request: NextRequest) {
       data.ratings.learning_value +
       data.ratings.satisfaction;
       
-    // Calculate average (0-5 scale) then multiply by 2 for 0-10 scale
-    const calculatedOverallRating = (componentSum / 12) * 2;
+    // Store the same five-point mean used by existing rows. ScoreStars converts it for display.
+    const calculatedOverallRating = componentSum / 12;
 
     // Insert review into Supabase
     console.log('💾 Inserting review into database...');
@@ -271,12 +281,9 @@ export async function POST(request: NextRequest) {
       reviewInsertData.review_code = data.reviewCode;
     }
     
-    const { data: review, error } = await supabase
-      .from('reviews')
-      .insert(reviewInsertData)
-      .select()
-      .single();
-    
+    const { data: review, error } = owner
+      ? await supabase.rpc('insert_student_review', {owner_id: owner, payload: reviewInsertData})
+      : await supabase.from('reviews').insert(reviewInsertData).select('id').single();
     if (error) {
       console.error('❌ Supabase error:', error);
       console.error('Error details:', JSON.stringify(error, null, 2));
@@ -298,12 +305,12 @@ export async function POST(request: NextRequest) {
       );
     }
     
-    console.log('✅ Review inserted successfully:', review.id);
+    console.log('✅ Review inserted successfully:', review);
     
     return NextResponse.json({
       success: true,
       message: 'Review submitted successfully and is pending approval',
-      reviewId: review.id,
+      reviewId: owner ? review : review.id,
       reviewCode: data.reviewCode,
       photoUploaded: !!photoUrl
     });

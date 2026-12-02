@@ -1,7 +1,5 @@
 'use client';
 
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import Link from 'next/link';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useEffect, useState } from 'react';
@@ -16,7 +14,6 @@ export default function ResourceSubmittedPage() {
 
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
-      <Header />
       <main className="pt-20 md:pt-28 pb-6 md:pb-12">
         <div className="max-w-3xl mx-auto px-2 md:px-6">
           {/* Main Card */}
@@ -164,7 +161,6 @@ export default function ResourceSubmittedPage() {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

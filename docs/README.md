@@ -1,6 +1,6 @@
 # RateMyUnits — Documentation Index
 
-All project documentation lives in this folder.
+For current v2 behaviour, start with the [site roadmap](V2_SITE_ROADMAP.md). The [karma rollout checklist](KARMA_ROLLOUT.md) tracks implementation, staging verification and the future decision about requiring login for reviews. The documents below provide the project's earlier reference material.
 
 ---
 

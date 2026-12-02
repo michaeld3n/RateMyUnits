@@ -2,9 +2,10 @@
 
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 import AdUnit from '@/components/AdUnit';
+import {campusPhotos} from '@/lib/campus-photos';
 import UnitCard from '@/components/UnitCard';
 import { useTheme } from '@/contexts/ThemeContext';
 import { getAllUnitsSync } from '@/lib/units-data';
@@ -300,7 +301,6 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
     <div className={`min-h-screen relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
       {/* Full Page Cycling Background - REMOVED */}
       
-      <Header />
 
       <main className="pt-20 md:pt-28 pb-10 md:pb-16 relative z-10">
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
@@ -313,25 +313,8 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
           }`}>
             {/* Header with Background Image */}
             <div className="relative h-28 md:h-48 lg:h-56 overflow-hidden">
-              {/* Background Image (if available) or Logo Background */}
-              <div className="absolute inset-0">
-                {uniInfo?.backgroundImage ? (
-                  <Image
-                    src={uniInfo.backgroundImage}
-                    alt={`${universityName} campus`}
-                    fill
-                    className="object-cover blur-[2px]"
-                  />
-                ) : (
-                  <Image
-                    src={uniInfo?.logo || ''}
-                    alt={`${universityName} logo`}
-                    fill
-                    className="object-cover opacity-10 scale-150 blur-[2px]"
-                  />
-                )}
-              </div>
-              
+              <Image src={campusPhotos[university]} alt="" fill sizes="100vw" className="object-cover"/>
+              <img src={`/images/universities/${university}-logo.webp`} className="campus-logo" alt={universityName+" logo"}/>
               {/* Dark Overlay for readability */}
               <div className={`absolute inset-0 ${
                 theme === 'dark'
@@ -342,21 +325,8 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
               {/* Content Container */}
               <div className="absolute inset-0 flex items-center px-2 md:px-6 lg:px-8">
                 <div className="flex items-center gap-2 md:gap-4 lg:gap-6">
-                  {/* Logo Icon on Left */}
-                  <div className="flex-shrink-0">
-                    <div className="w-12 h-12 md:w-20 md:h-20 lg:w-28 lg:h-28 rounded-md md:rounded-lg lg:rounded-xl shadow-2xl overflow-hidden">
-                      <Image
-                        src={uniInfo?.logo || ''}
-                        alt={`${universityName} logo`}
-                        width={112}
-                        height={112}
-                        className="object-contain w-full h-full"
-                      />
-                    </div>
-                  </div>
-                  
                   {/* Text Content on Right */}
-                  <div className="flex-grow">
+                  <div className="flex-grow pr-20">
                     <h1 className="text-sm md:text-2xl lg:text-3xl xl:text-4xl font-bold mb-0.5 md:mb-2 text-white drop-shadow-lg">
                       {universityName}
                     </h1>
@@ -754,7 +724,6 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
         </main>
         {/* Ad — above footer */}
         <AdUnit slot="9606330226" className="max-w-6xl mx-auto px-4 py-6" />
-        <Footer />
     </div>
   );
 }

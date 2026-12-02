@@ -1,8 +1,8 @@
 'use client';
 
 import { useTheme } from '@/contexts/ThemeContext';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
@@ -80,7 +80,7 @@ export default function RegionsPage() {
       name: 'Australia',
       flag: '🇦🇺',
       slug: 'australia',
-      universities: '1 / 43',
+      universities: '2 / 43',
       totalStudents: '1.5M+',
       internationalStudents: '440K+',
       worldRanking: '7 in Top 100',
@@ -116,8 +116,7 @@ export default function RegionsPage() {
 
   return (
     <div className={`min-h-screen relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
-      <Header />
-      <main className={`pt-20 md:pt-28 relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+      <main data-format="directory" className={`pt-20 md:pt-28 relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
         
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 pb-12 md:pb-20 relative z-10">
           <div className="text-center mb-6 md:mb-10">
@@ -287,7 +286,7 @@ export default function RegionsPage() {
                   <div 
                     className="absolute inset-0"
                     style={{
-                      backgroundImage: 'url(https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=1740)',
+                      backgroundImage: 'url(/images/universities/img-7.jpg)',
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
                     }}
@@ -370,7 +369,6 @@ export default function RegionsPage() {
       {/* Ad — above footer */}
       <AdUnit slot="9606330226" className="max-w-5xl mx-auto px-4 py-6 relative z-10" />
       <div className="relative z-10">
-        <Footer />
       </div>
     </div>
   );

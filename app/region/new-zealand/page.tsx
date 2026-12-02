@@ -1,8 +1,9 @@
 'use client';
 
+import {campusPhotos} from '@/lib/campus-photos';
 import { useTheme } from '@/contexts/ThemeContext';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { getAllUnitsSync } from '@/lib/units-data';
@@ -62,8 +63,7 @@ export default function NewZealandPage() {
 
   return (
     <>
-      <Header />
-      <main className={`min-h-screen pt-16 md:pt-28 relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+      <main data-format="directory" className={`min-h-screen pt-16 md:pt-28 relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
         {/* Background Image with Blur and Overlay - REMOVED */}
         
         <div className="max-w-7xl mx-auto px-2 md:px-8 pb-6 md:pb-20 relative z-10">
@@ -71,7 +71,7 @@ export default function NewZealandPage() {
           <div className="mb-3 md:mb-12">
             <div className="flex items-center gap-1 md:gap-2 mb-1 md:mb-4 justify-center text-center">
               <Link 
-                href="/universities" 
+                href="/explore?view=universities"
                 className={`text-xs md:text-base hover:text-blue-400 transition-colors ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
               >
                 ← Back to All Universities
@@ -143,16 +143,7 @@ export default function NewZealandPage() {
                 >
                   {/* Logo Header */}
                   <div className={`h-32 md:h-40 ${theme === 'dark' ? 'bg-slate-800' : 'bg-gray-100'} relative overflow-hidden flex items-center justify-center`}>
-                    <img 
-                      src={university.logo} 
-                      alt={`${university.name} logo`}
-                      className="absolute inset-0 w-full h-full object-cover opacity-25 scale-150"
-                    />
-                    <img 
-                      src={university.logo} 
-                      alt={`${university.name} logo`}
-                      className="relative z-10 w-full h-full object-contain p-4 md:p-4"
-                    />
+                    <img src={campusPhotos[university.slug]} alt="" className="absolute inset-0 w-full h-full object-cover"/>
                     <div className="absolute top-2 right-2 md:top-4 md:right-4">
                       <span className="bg-white/90 text-gray-800 text-xs font-bold px-2 py-1 md:px-4 md:py-2 rounded-full shadow-lg">
                         {university.country}
@@ -224,7 +215,6 @@ export default function NewZealandPage() {
         </div>
       </main>
       <div className="relative z-10">
-        <Footer />
       </div>
     </>
   );

@@ -1,278 +1,235 @@
-'use client';
-
-import Link from 'next/link';
-import { useEffect, useState, useRef } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { useTheme } from '@/contexts/ThemeContext';
-import { Search } from 'lucide-react';
-
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  House,
+  Compass,
+  Instagram,
+  BookOpen,
+  Bookmark,
+  UserRound,
+  Building2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Moon,
+  Sun,
+  Info,
+} from "lucide-react";
+import { CatalogueSearch } from "@/components/nightdesk/CatalogueSearch";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useAccount } from "@/contexts/AccountContext";
+import { createAccountHref } from "@/lib/account-navigation";
+import { allUniversities } from "@/lib/units-data";
 export default function Header() {
-  const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const router = useRouter();
-  const mobileMenuRef = useRef<HTMLDivElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  // const [settingsOpen, setSettingsOpen] = useState(false); // Removed
-  // const settingsRef = useRef<HTMLDivElement>(null); // Removed
-  const pathname = usePathname();
-  const { theme, toggleTheme } = useTheme();
-  // const { backgroundEnabled, toggleBackground } = useBackground(); // Removed usage
-
+  const path = usePathname(),
+    { theme, toggleTheme } = useTheme(),
+    { profile, session } = useAccount();
+  const campus = allUniversities.find(
+    (c) => c.slug === profile?.university_slug,
+  );
+  const isHome = path === "/";
+  const [innerCollapsed, setInnerCollapsed] = useState(false);
+  const [homeOpen, setHomeOpen] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const collapsed = isHome ? !homeOpen : innerCollapsed;
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      
-      if (currentScrollY > lastScrollY && currentScrollY > 100) {
-        // Scrolling down & past 100px
-        setIsVisible(false);
-      } else {
-        // Scrolling up
-        setIsVisible(true);
-      }
-      
-      setLastScrollY(currentScrollY);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollY]);
-
-  // Close mobile menu when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      const target = event.target as Node;
-      // Don't close if clicking the menu button or the menu itself
-      if (
-        mobileMenuRef.current && 
-        !mobileMenuRef.current.contains(target) &&
-        menuButtonRef.current &&
-        !menuButtonRef.current.contains(target)
-      ) {
-        setMobileMenuOpen(false);
-      }
-    }
-    if (mobileMenuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [mobileMenuOpen]);
-
-  // Close settings dropdown when clicking outside - REMOVED
-  /*
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (settingsRef.current && !settingsRef.current.contains(event.target as Node)) {
-        setSettingsOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    try {
+      setInnerCollapsed(localStorage.getItem("rmu-sidebar") === "collapsed");
+    } catch {}
   }, []);
-  */
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
+  useEffect(() => {
+    setHeaderHidden(false);
+    setHomeOpen(false);
+    let lastY = Math.max(0, window.scrollY);
+    function onScroll() {
+      const y = Math.max(0, window.scrollY);
+      if (y <= 8 || Math.abs(y - lastY) >= 8) {
+        setHeaderHidden(y > 66 && y > lastY);
+        lastY = y;
+      }
     }
-  };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [path]);
 
-  return (
-    <header 
-      className={`fixed top-0 left-0 right-0 ${theme === 'dark' ? 'bg-slate-900/80' : 'bg-white/80'} backdrop-blur-md ${theme === 'dark' ? 'text-white' : 'text-gray-900'} z-50 transition-all duration-300 ${
-        isVisible ? 'translate-y-0' : '-translate-y-full'
-      } border-b ${theme === 'dark' ? 'border-slate-700/50' : 'border-gray-200/50'} shadow-lg`}
+  useEffect(() => {
+    if (!isHome || !homeOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      setHomeOpen(false);
+      setHeaderHidden(false);
+      trigger.current?.focus({ preventScroll: true });
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isHome, homeOpen]);
+
+  function toggleSidebar() {
+    if (isHome) {
+      setHomeOpen(!homeOpen);
+      return;
+    }
+    setInnerCollapsed(!innerCollapsed);
+    try {
+      localStorage.setItem(
+        "rmu-sidebar",
+        innerCollapsed ? "expanded" : "collapsed",
+      );
+    } catch {}
+  }
+  const groups = [
+    {
+      title: "Browse",
+      items: [
+        ["Home", "/", House],
+        ["Explore", "/explore", Compass],
+        ["About", "/about", Info],
+      ],
+    },
+    {
+      title: "Personal",
+      items: [
+        [
+          "My Uni",
+          campus ? "/university/" + campus.slug : "/account",
+          Building2,
+        ],
+        ["My reviews", "/account/reviews", BookOpen],
+        ["My saves", "/account/saves", Bookmark],
+        ["My account", "/account", UserRound],
+      ],
+    },
+  ] as const;
+  const rail = (
+    <div
+      className="rail-area"
+      data-overlay={isHome}
+      data-collapsed={collapsed}
+      inert={collapsed}
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-8 py-2 md:py-3">
-        {/* Desktop Layout */}
-        <div className="hidden md:flex items-center justify-between">
-          {/* Left Side: Logo + Navigation */}
-          <div className="flex items-center gap-8">
-            {/* Logo */}
-            <Link href="/" className="flex items-center">
-              <span className={`text-xl md:text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                RateMy<span className="text-blue-600">Units</span>
-              </span>
-            </Link>
-            
-            {/* Navigation */}
-            <nav className="flex items-center gap-1">
-              <Link 
-                href="/about" 
-                className={`px-4 py-2 rounded-lg font-medium transition-all relative group ${
-                  pathname === '/about' 
-                    ? theme === 'dark' ? 'text-white bg-slate-800' : 'text-gray-900 bg-gray-100'
-                    : theme === 'dark' ? 'text-gray-300 hover:text-white hover:bg-slate-800/50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                }`}
+      <aside id="nd-rail" className="nd-rail">
+        {groups.map((g) => (
+          <nav key={g.title} aria-label={g.title}>
+            <small>{g.title}</small>
+            {g.items.map(([label, href, Icon]) => (
+              <Link
+                aria-current={
+                  path === href && (label !== "My Uni" || campus)
+                    ? "page"
+                    : undefined
+                }
+                aria-label={
+                  label === "My Uni" && campus
+                    ? label + " · " + campus.name
+                    : label
+                }
+                title={label}
+                onClick={() => {
+                  if (isHome) setHomeOpen(false);
+                }}
+                href={
+                  g.title === "Personal" && !session
+                    ? createAccountHref(
+                        label === "My Uni" ? "/account#university" : href,
+                      )
+                    : href
+                }
+                key={label}
               >
-                About Us
-                <span className={`absolute bottom-1 left-4 right-4 h-0.5 bg-blue-600 transition-all ${pathname === '/about' ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} />
+                <Icon size={19} />
+                <span>
+                  {label}
+                  {label === "My Uni" && campus && <small>{campus.name}</small>}
+                </span>
               </Link>
-              <Link 
-                href="/regions" 
-                className={`px-4 py-2 rounded-lg font-medium transition-all relative group ${
-                  pathname === '/regions' || pathname?.startsWith('/region')
-                    ? theme === 'dark' ? 'text-white bg-slate-800' : 'text-gray-900 bg-gray-100'
-                    : theme === 'dark' ? 'text-gray-300 hover:text-white hover:bg-slate-800/50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                }`}
-              >
-                Regions
-                <span className={`absolute bottom-1 left-4 right-4 h-0.5 bg-blue-600 transition-all ${pathname === '/regions' || pathname?.startsWith('/region') ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} />
-              </Link>
-              <Link 
-                href="/universities" 
-                className={`px-4 py-2 rounded-lg font-medium transition-all relative group ${
-                  pathname === '/universities' || pathname?.startsWith('/university')
-                    ? theme === 'dark' ? 'text-white bg-slate-800' : 'text-gray-900 bg-gray-100'
-                    : theme === 'dark' ? 'text-gray-300 hover:text-white hover:bg-slate-800/50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                }`}
-              >
-                Universities
-                <span className={`absolute bottom-1 left-4 right-4 h-0.5 bg-blue-600 transition-all ${pathname === '/universities' || pathname?.startsWith('/university') ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} />
-              </Link>
-            </nav>
-          </div>
-
-          {/* Search Bar */}
-          <div className="hidden lg:flex flex-1 max-w-md mx-4">
-            <form onSubmit={handleSearch} className="w-full relative">
-              <input
-                type="text"
-                placeholder="Search units or universities..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full px-4 py-2 pl-10 rounded-full border ${
-                  theme === 'dark' 
-                    ? 'bg-slate-800 border-slate-700 text-white placeholder-gray-400 focus:border-blue-500' 
-                    : 'bg-gray-100 border-gray-200 text-gray-900 placeholder-gray-500 focus:border-blue-500'
-                } focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all`}
+            ))}
+          </nav>
+        ))}
+        <a
+          className="rail-social"
+          href="https://www.instagram.com/ratemyunits"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Instagram size={17} />
+          Instagram
+        </a>
+      </aside>
+    </div>
+  );
+  return (
+    <>
+      <header
+        className="nd-top"
+        data-home={isHome}
+        data-drawer={isHome && homeOpen}
+        data-hidden={headerHidden && !homeOpen}
+        onBlur={(e) => {
+          if (
+            homeOpen &&
+            e.relatedTarget &&
+            !e.currentTarget.contains(e.relatedTarget)
+          )
+            setHomeOpen(false);
+        }}
+      >
+        <Link
+          href="/"
+          className="nd-home-logo"
+          aria-label="RateMyUnits home"
+          inert={homeOpen}
+        >
+          <img src="/RMULogoFinale.png" width="36" height="36" alt="" />
+        </Link>
+        <button
+          ref={trigger}
+          className="nd-menu"
+          type="button"
+          title={collapsed ? "Show sidebar" : "Collapse sidebar"}
+          aria-label={collapsed ? "Show sidebar" : "Collapse sidebar"}
+          aria-controls="nd-rail"
+          aria-expanded={!collapsed}
+          onClick={toggleSidebar}
+        >
+          {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+        </button>
+        {isHome && (
+          <>
+            {homeOpen && (
+              <div
+                className="rail-backdrop"
+                aria-hidden="true"
+                onClick={() => {
+                  setHomeOpen(false);
+                  trigger.current?.focus({ preventScroll: true });
+                }}
               />
-              <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${
-                theme === 'dark' ? 'text-gray-400' : 'text-gray-500'
-              }`} />
-            </form>
-          </div>
-
-          {/* Right side - Theme Toggle */}
-          <div className="flex items-center gap-3">
-            
-            {/* Theme Toggle Button */}
-            <button
-              onClick={toggleTheme}
-              className={`p-2 rounded-lg ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600' : 'bg-gray-200 hover:bg-gray-300'} transition-colors cursor-pointer`}
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? (
-                <svg className="w-4 h-4 md:w-5 md:h-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fillRule="evenodd" clipRule="evenodd" />
-                </svg>
-              ) : (
-                <svg className="w-4 h-4 md:w-5 md:h-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-                </svg>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Layout */}
-        <div className="flex md:hidden items-center justify-between">
-          {/* Logo - Left */}
-          <Link href="/" className="flex items-center">
-            <span className={`text-sm font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              RateMy<span className="text-blue-600">Units</span>
-            </span>
-          </Link>
-
-          {/* Right side - Theme Toggle + Mobile Menu */}
-          <div className="flex items-center gap-2">
-            {/* Theme Toggle */}
-            <button
-              onClick={toggleTheme}
-              className={`p-1.5 rounded-lg ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600' : 'bg-gray-200 hover:bg-gray-300'} transition-colors cursor-pointer`}
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? (
-                <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fillRule="evenodd" clipRule="evenodd" />
-                </svg>
-              ) : (
-                <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-                </svg>
-              )}
-            </button>
-
-            {/* Mobile menu toggle */}
-            <button
-              ref={menuButtonRef}
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={`p-1.5 rounded-lg ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600' : 'bg-gray-200 hover:bg-gray-300'} transition-colors`}
-              aria-label="Toggle mobile menu"
-            >
-              {mobileMenuOpen ? (
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              ) : (
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile menu */}
-        {mobileMenuOpen && (
-          <div ref={mobileMenuRef} className="md:hidden mt-2 md:mt-3 pt-2 md:pt-3 border-t border-gray-200 dark:border-slate-700">
-            <div className="mb-3 md:mb-4 px-1">
-              <form onSubmit={handleSearch} className="relative">
-                <input
-                  type="text"
-                  placeholder="Search units or universities..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className={`w-full px-3 md:px-4 py-1.5 md:py-2 pl-9 md:pl-10 rounded-lg border text-sm ${
-                    theme === 'dark' 
-                      ? 'bg-slate-800 border-slate-700 text-white placeholder-gray-400' 
-                      : 'bg-gray-100 border-gray-200 text-gray-900 placeholder-gray-500'
-                  } focus:outline-none focus:border-blue-500`}
-                />
-                <Search className={`absolute left-2.5 md:left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-4 md:h-4 ${
-                  theme === 'dark' ? 'text-gray-400' : 'text-gray-500'
-                }`} />
-              </form>
-            </div>
-            <div className="flex flex-col space-y-1 md:space-y-2">
-              <Link 
-                href="/about" 
-                onClick={() => setMobileMenuOpen(false)}
-                className={`px-2.5 md:px-3 py-1.5 md:py-2 rounded-md text-xs md:text-sm ${pathname === '/about' ? 'font-bold' : 'font-medium'} ${theme === 'dark' ? 'text-gray-300 hover:bg-slate-800 hover:text-white' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'}`}
-              >
-                About Us
-              </Link>
-              <Link 
-                href="/regions" 
-                onClick={() => setMobileMenuOpen(false)}
-                className={`px-2.5 md:px-3 py-1.5 md:py-2 rounded-md text-xs md:text-sm ${pathname === '/regions' || pathname?.startsWith('/region') ? 'font-bold' : 'font-medium'} ${theme === 'dark' ? 'text-gray-300 hover:bg-slate-800 hover:text-white' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'}`}
-              >
-                Regions
-              </Link>
-              <Link 
-                href="/universities" 
-                onClick={() => setMobileMenuOpen(false)}
-                className={`px-2.5 md:px-3 py-1.5 md:py-2 rounded-md text-xs md:text-sm ${pathname === '/universities' || pathname?.startsWith('/university') ? 'font-bold' : 'font-medium'} ${theme === 'dark' ? 'text-gray-300 hover:bg-slate-800 hover:text-white' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'}`}
-              >
-                Universities
-              </Link>
-            </div>
-          </div>
+            )}
+            {rail}
+          </>
         )}
-      </div>
-    </header>
+        <div className="header-tools" inert={homeOpen}>
+          <CatalogueSearch compact />
+          <button
+            className="theme-toggle"
+            title="Switch colour theme"
+            aria-label="Switch colour theme"
+            onClick={toggleTheme}
+          >
+            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          <Link
+            className="nd-user"
+            href={session ? "/account" : createAccountHref()}
+          >
+            <UserRound size={16} />
+            {profile?.username || (session ? "My account" : "Sign in")}
+          </Link>
+        </div>
+      </header>
+      {!isHome && rail}
+    </>
   );
 }

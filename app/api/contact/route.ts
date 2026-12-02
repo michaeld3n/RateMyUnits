@@ -36,12 +36,14 @@ ${message}
 Reply to: ${email}
     `;
 
+    const key = process.env.RESEND_CONTACT_API_KEY || process.env.RESEND_API_KEY;
+    if (!key) return NextResponse.json({error:'Contact delivery is unavailable.'},{status:503});
     // Send email using Resend
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer REDACTED_RESEND_KEY`,
+        'Authorization': `Bearer ${key}`,
       },
       body: JSON.stringify({
         from: 'RateMyUnits <onboarding@resend.dev>',

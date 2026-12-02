@@ -1,6 +1,7 @@
+import {submissionOwner} from '@/lib/submission-owner';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 
 // ── Server-side Supabase client (service role — bypasses RLS for trusted writes) ──
 function getSupabaseAdmin() {
@@ -114,8 +115,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Database not configured' }, { status: 500 });
     }
 
+    const owner = await submissionOwner(request,supabase);
+    if (owner instanceof NextResponse) return owner;
     const contentType = request.headers.get('content-type') || '';
+    let file:File | null = null;
     let fields: Record<string, string | null | undefined>;
+    let objectKey: string | undefined;
     let uploadedFileUrl: string | null = null;
     let uploadedFileName: string | null = null;
 
@@ -135,38 +140,7 @@ export async function POST(request: NextRequest) {
         content:           null,
       };
 
-      const file = formData.get('file') as File | null;
-      if (!file || file.size === 0) {
-        return NextResponse.json({ error: 'No file provided' }, { status: 400 });
-      }
-      if (file.size > MAX_FILE_SIZE) {
-        return NextResponse.json({ error: 'File too large (max 20 MB)' }, { status: 400 });
-      }
-      const mimeType = file.type;
-      if (!ALLOWED_MIME_TYPES[mimeType]) {
-        return NextResponse.json(
-          { error: 'Only PDF, DOCX, PPTX, XLSX, JPG, and PNG files are allowed' },
-          { status: 400 }
-        );
-      }
-
-      // Upload to R2 — use a temp UUID for the key, then update after Supabase insert
-      const tempId = crypto.randomUUID();
-      const ext = ALLOWED_MIME_TYPES[mimeType];
-      const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const objectKey = `resources/${fields.universitySlug}/${fields.unitCode?.toUpperCase()}/${tempId}-${safeFileName}`;
-
-      const arrayBuffer = await file.arrayBuffer();
-      await r2.send(new PutObjectCommand({
-        Bucket: R2_BUCKET,
-        Key: objectKey,
-        Body: new Uint8Array(arrayBuffer),
-        ContentType: mimeType,
-        ContentDisposition: `inline; filename="${safeFileName}"`,
-      }));
-
-      uploadedFileUrl = R2_PUBLIC_URL ? `${R2_PUBLIC_URL}/${objectKey}` : null;
-      uploadedFileName = file.name;
+      file = formData.get('file') as File | null;
     } else {
       // JSON path (Google Drive links)
       try {
@@ -182,7 +156,38 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: validationError }, { status: 400 });
     }
 
-    if (fields.resourceType === 'google_drive') {
+    if (fields.resourceType === 'file') {
+      if (!file || file.size === 0) {
+        return NextResponse.json({ error: 'No file provided' }, { status: 400 });
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        return NextResponse.json({ error: 'File too large (max 20 MB)' }, { status: 400 });
+      }
+      const mimeType = file.type;
+      if (!ALLOWED_MIME_TYPES[mimeType]) {
+        return NextResponse.json(
+          { error: 'Only PDF, DOCX, PPTX, XLSX, JPG, and PNG files are allowed' },
+          { status: 400 }
+        );
+      }
+
+      // Give each uploaded file a unique key before recording its metadata.
+      const tempId = crypto.randomUUID();
+      const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      objectKey = `resources/${fields.universitySlug}/${fields.unitCode?.toUpperCase()}/${tempId}-${safeFileName}`;
+
+      const arrayBuffer = await file.arrayBuffer();
+      await r2.send(new PutObjectCommand({
+        Bucket: R2_BUCKET,
+        Key: objectKey,
+        Body: new Uint8Array(arrayBuffer),
+        ContentType: mimeType,
+        ContentDisposition: `inline; filename="${safeFileName}"`,
+      }));
+
+      uploadedFileUrl = R2_PUBLIC_URL ? `${R2_PUBLIC_URL}/${objectKey}` : null;
+      uploadedFileName = file.name;
+    } else if (fields.resourceType === 'google_drive') {
       if (!fields.content || !/(?:drive|docs)\.google\.com/.test(fields.content)) {
         return NextResponse.json(
           { error: 'A valid Google Drive link is required' },
@@ -192,9 +197,7 @@ export async function POST(request: NextRequest) {
     }
 
     // ── Insert into Supabase ──────────────────────────────────────────────────
-    const { data: inserted, error } = await supabase
-      .from('resources')
-      .insert({
+    const payload = {
         unit_code:        fields.unitCode!.toUpperCase().trim(),
         university_slug:  fields.universitySlug!.toLowerCase().trim(),
         title:            fields.title!.trim(),
@@ -209,11 +212,17 @@ export async function POST(request: NextRequest) {
         like_count:       0,
         dislike_count:    0,
         is_approved:      false,   // requires manual approval before going live
-      })
-      .select('id')
-      .single();
+    };
+    const {data:inserted,error} = owner
+      ? await supabase.rpc('insert_student_resource',{owner_id:owner,payload})
+      : await supabase.from('resources').insert(payload).select('id').single();
 
     if (error) {
+      // A confirmed SQL rejection means no metadata row references this object.
+      if (objectKey && /^[A-Z0-9]{5}$/.test(error.code ?? '')) {
+        try {await r2.send(new DeleteObjectCommand({Bucket:R2_BUCKET,Key:objectKey}));}
+        catch {console.error('Could not clean up rejected resource upload', objectKey);}
+      }
       console.error('Supabase insert error:', error);
       return NextResponse.json(
         { error: 'Failed to save resource', details: error.message },
@@ -221,7 +230,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ success: true, id: inserted?.id }, { status: 201 });
+    return NextResponse.json({ success: true, id: owner ? inserted : inserted?.id }, { status: 201 });
   } catch (err) {
     console.error('Resources submit API error:', err);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

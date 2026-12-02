@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 import { useTheme } from '@/contexts/ThemeContext';
 import { allUniversities, allUnits } from '@/lib/units-data';
 import { usydDegrees, usydMajorsByDegree } from '@/lib/data/usyd-units';
 import { uoaDegrees, uoaMajorsByDegree } from '@/lib/data/uoa-units';
-import { unswDegrees, unswMajorsByDegree } from '@/lib/data/unsw-units';
 import { uwaDegrees, uwaMajorsByDegree } from '@/lib/data/uwa-units';
 
 export default function StatisticsPage() {
@@ -22,13 +21,11 @@ export default function StatisticsPage() {
   // Calculate total degrees
   const totalDegrees = Object.keys(usydDegrees).length + 
                        Object.keys(uoaDegrees).length + 
-                       Object.keys(unswDegrees).length +
                        Object.keys(uwaDegrees).length;
 
   // Calculate total majors
   const totalMajors = Object.values(usydMajorsByDegree).flat().length +
                       Object.values(uoaMajorsByDegree).flat().length +
-                      Object.values(unswMajorsByDegree).flat().length +
                       Object.values(uwaMajorsByDegree).flat().length;
 
   // University breakdown data
@@ -46,13 +43,6 @@ export default function StatisticsPage() {
       degrees: Object.keys(uoaDegrees).length,
       majors: Object.values(uoaMajorsByDegree).flat().length,
       units: allUnits.filter(u => u.universitySlug === 'uoa').length,
-    },
-    {
-      name: 'University of New South Wales',
-      slug: 'unsw',
-      degrees: Object.keys(unswDegrees).length,
-      majors: Object.values(unswMajorsByDegree).flat().length,
-      units: allUnits.filter(u => u.universitySlug === 'unsw').length,
     },
     {
       name: 'University of Western Australia',
@@ -161,8 +151,7 @@ export default function StatisticsPage() {
         ? 'bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900' 
         : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'
     }`}>
-      <Header />
-      <main className="flex-1 pt-16 md:pt-28 pb-6 md:pb-16 px-2 md:px-6 relative z-10">
+      <main data-format="statistics" className="flex-1 pt-16 md:pt-28 pb-6 md:pb-16 px-2 md:px-6 relative z-10">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="text-center mb-4 md:mb-12">
@@ -373,7 +362,6 @@ export default function StatisticsPage() {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

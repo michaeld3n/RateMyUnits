@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import VoteButtons from '@/components/nightdesk/VoteButtons';
+import { useEffect, useState } from 'react';
+
+
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -113,47 +114,6 @@ function ResourceCard({
   universitySlug: string;
   unitSlug: string;
 }) {
-  const [likeCount, setLikeCount] = useState(resource.like_count || 0);
-  const [dislikeCount, setDislikeCount] = useState(resource.dislike_count || 0);
-  const [userVote, setUserVote] = useState<'like' | 'dislike' | null>(null);
-  const pendingVoteRef = useRef<{ resourceId: string; voteType: 'like' | 'dislike' } | null>(null);
-
-  useEffect(() => {
-    const flush = () => {
-      if (pendingVoteRef.current) {
-        navigator.sendBeacon(
-          '/api/resources/vote',
-          JSON.stringify(pendingVoteRef.current)
-        );
-      }
-    };
-    window.addEventListener('beforeunload', flush);
-    return () => {
-      window.removeEventListener('beforeunload', flush);
-      flush();
-    };
-  }, []);
-
-  const handleVote = (voteType: 'like' | 'dislike') => {
-    if (userVote === voteType) {
-      // deselect
-      if (voteType === 'like') setLikeCount(prev => Math.max(resource.like_count, prev - 1));
-      else setDislikeCount(prev => Math.max(resource.dislike_count, prev - 1));
-      setUserVote(null);
-      pendingVoteRef.current = null;
-      return;
-    }
-    if (userVote && userVote !== voteType) {
-      // switch
-      if (userVote === 'like') setLikeCount(prev => Math.max(resource.like_count, prev - 1));
-      else setDislikeCount(prev => Math.max(resource.dislike_count, prev - 1));
-    }
-    if (voteType === 'like') setLikeCount(prev => prev + 1);
-    else setDislikeCount(prev => prev + 1);
-    setUserVote(voteType);
-    pendingVoteRef.current = { resourceId: resource.id, voteType };
-  };
-
   const typeMeta = {
     google_drive: {
       label: '🔗 Google Drive',
@@ -307,34 +267,7 @@ function ResourceCard({
           theme === 'dark' ? 'border-slate-700' : 'border-gray-200'
         }`}
       >
-        <button
-          onClick={() => handleVote('like')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-            userVote === 'like'
-              ? 'bg-green-600 text-white'
-              : theme === 'dark'
-              ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-          }`}
-        >
-          <span>👍</span>
-          <span>{likeCount}</span>
-          <span>Helpful</span>
-        </button>
-        <button
-          onClick={() => handleVote('dislike')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-            userVote === 'dislike'
-              ? 'bg-red-600 text-white'
-              : theme === 'dark'
-              ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-          }`}
-        >
-          <span>👎</span>
-          <span>{dislikeCount}</span>
-          <span>Not Helpful</span>
-        </button>
+        <VoteButtons kind="resources" id={resource.id} likes={resource.like_count} dislikes={resource.dislike_count}/>
       </div>
     </div>
   );
@@ -394,15 +327,13 @@ export default function ResourcesPage() {
   if (!unit || !university) {
     return (
       <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
-        <Header />
-        <main className="pt-28 pb-16">
+        <main data-format="resources" className="pt-28 pb-16">
           <div className="max-w-7xl mx-auto px-6 text-center">
             <h1 className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               Unit Not Found
             </h1>
           </div>
         </main>
-        <Footer />
       </div>
     );
   }
@@ -411,13 +342,12 @@ export default function ResourcesPage() {
 
   return (
     <div className={`min-h-screen relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
-      <Header />
 
-      <main className="pt-16 md:pt-24 pb-6 md:pb-16 relative z-10">
+      <main data-format="resources" className="pt-16 md:pt-24 pb-6 md:pb-16 relative z-10">
         <div className="max-w-7xl mx-auto px-2 md:px-6">
 
           {/* Breadcrumb */}
-          <div className="mb-2 md:mb-6 flex items-center justify-center flex-wrap gap-x-1 gap-y-0.5 md:gap-x-2 text-[11px] md:text-sm text-center">
+          <nav aria-label="Breadcrumb" className="unit-crumbs">
             <Link
               href="/universities"
               className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}
@@ -442,7 +372,7 @@ export default function ResourcesPage() {
             </Link>
             <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
             <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}>Resources</span>
-          </div>
+          </nav>
 
           {/* Unit header card */}
           <div
@@ -679,7 +609,6 @@ export default function ResourcesPage() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

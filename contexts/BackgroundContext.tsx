@@ -13,7 +13,7 @@ const BackgroundContext = createContext<BackgroundContextType | undefined>(undef
 
 // Move backgroundImages outside component to prevent re-creation on every render
 // Now using locally stored images for faster loading
-const backgroundImages = [
+export const backgroundImages = [
   '/images/universities/img-1.jpg',
   '/images/universities/img-2.jpg',
   '/images/universities/img-4.jpg',

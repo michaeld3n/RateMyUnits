@@ -1,7 +1,9 @@
 'use client';
+import {useAccount} from '@/contexts/AccountContext';
+import {studentAuth as supabase} from '@/lib/student-auth';
 
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -77,7 +79,9 @@ export default function ReviewPage() {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   
   // Name preference state
-  const [displayName, setDisplayName] = useState('');
+  const {session,profile}=useAccount();
+  const [guestName,setGuestName]=useState('');
+  const displayName=profile?.username || guestName;
   const [useAnonymous, setUseAnonymous] = useState(false);
   
   // Email copy preferences
@@ -94,7 +98,6 @@ export default function ReviewPage() {
   if (!unit) {
     return (
       <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
-        <Header />
         <main className="pt-28 pb-16">
           <div className="max-w-7xl mx-auto px-6 text-center">
             <h1 className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Unit Not Found</h1>
@@ -212,9 +215,11 @@ export default function ReviewPage() {
       console.log('Submitting review to API:', reviewData);
 
       // Submit to API
+      const token=(await supabase?.auth.getSession())?.data.session?.access_token;
+      if(session && !token)throw new Error('Your session expired. Sign in again before submitting.');
       const response = await fetch('/api/reviews/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(token ? {Authorization: 'Bearer '+token} : {}) },
         body: JSON.stringify(reviewData)
       });
 
@@ -705,11 +710,10 @@ export default function ReviewPage() {
 
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
-      <Header />
       <main className="pt-16 md:pt-24 pb-6 md:pb-16">
         <div className="max-w-6xl mx-auto px-2 md:px-8">
           {/* Breadcrumb */}
-          <div className="mb-2 md:mb-6 flex items-center justify-center flex-wrap gap-x-1 gap-y-0.5 md:gap-x-2 text-xs md:text-sm text-center">
+          <nav aria-label="Breadcrumb" className="unit-crumbs">
             <Link 
               href="/universities" 
               className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}
@@ -735,13 +739,13 @@ export default function ReviewPage() {
             {/* Final Breadcrumb segment */}
             <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
             <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}>Write Review</span>
-          </div>
+          </nav>
           
           {/* Review Form */}
           <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-lg md:rounded-3xl shadow-2xl p-2 md:p-10 mb-2 md:mb-6`}>
             <div className="mb-2 md:mb-8 text-center">
               <h1 className={`text-xl md:text-4xl font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                Write Review
+                Write a review
               </h1>
               <Link 
                 href={`/university/${slug}/unit/${unitId}`}
@@ -758,9 +762,10 @@ export default function ReviewPage() {
               </Link>
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <nav className="nd-form-nav" aria-label="Review sections">{Object.entries({verification:'Verification',byline:'Byline',ratings:'Ratings',experience:'Experience',copy:'Email copy'}).map(([id,label])=><a href={'#'+id} key={id}>{label}</a>)}</nav>
+            <form className="nd-review-form" onSubmit={handleSubmit}>
               {/* Student Verification Section */}
-              <div className={`p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
+              <div id="verification" className={`p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
                 isVerificationSectionComplete()
                   ? theme === 'dark' 
                     ? 'bg-green-900/20 border-green-500 shadow-lg shadow-green-500/50' 
@@ -937,7 +942,7 @@ export default function ReviewPage() {
               </div>
 
               {/* Name Preference Section */}
-              <div className={`p-4 md:p-8 rounded-xl mb-4 md:mb-8 border-2 transition-all ${
+              <div id="byline" className={`p-4 md:p-8 rounded-xl mb-4 md:mb-8 border-2 transition-all ${
                 isNameSectionComplete()
                   ? theme === 'dark' 
                     ? 'bg-green-900/20 border-green-500 shadow-lg shadow-green-500/50' 
@@ -969,7 +974,7 @@ export default function ReviewPage() {
                       className="w-4 h-4 md:w-5 md:h-5 text-blue-600 focus:ring-2 focus:ring-blue-500"
                     />
                     <label htmlFor="customName" className={`flex-1 cursor-pointer ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
-                      <span className="text-sm md:text-base font-semibold">Use a custom name</span>
+                      <span className="text-sm md:text-base font-semibold">{profile?'Use my username':'Use a display name'}</span>
                     </label>
                   </div>
                   
@@ -978,7 +983,8 @@ export default function ReviewPage() {
                       <input
                         type="text"
                         value={displayName}
-                        onChange={(e) => setDisplayName(e.target.value)}
+                        readOnly={!!profile}
+                        onChange={event=>setGuestName(event.target.value)}
                         placeholder="Enter your first name or preferred name"
                         className={`w-3/4 md:w-full px-3 py-2 md:px-4 md:py-3 rounded-lg border-2 text-sm md:text-base ${
                           theme === 'dark'
@@ -997,7 +1003,6 @@ export default function ReviewPage() {
                       checked={useAnonymous}
                       onChange={() => {
                         setUseAnonymous(true);
-                        setDisplayName('');
                       }}
                       className="w-4 h-4 md:w-5 md:h-5 text-blue-600 focus:ring-2 focus:ring-blue-500"
                     />
@@ -1009,7 +1014,7 @@ export default function ReviewPage() {
               </div>
 
               {/* Unit Ratings Section - Academic */}
-              <div className={`p-2 md:p-4 rounded-md md:rounded-xl mb-2 md:mb-6 border-2 transition-all ${
+              <div id="ratings" className={`p-2 md:p-4 rounded-md md:rounded-xl mb-2 md:mb-6 border-2 transition-all ${
                 isDimensionRatingsComplete()
                   ? theme === 'dark' 
                     ? 'bg-green-900/20 border-green-500 shadow-lg shadow-green-500/50' 
@@ -1224,7 +1229,7 @@ export default function ReviewPage() {
               })()}
 
               {/* Review Details */}
-              <div className={`p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
+              <div id="experience" className={`p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
                 isSemesterYearComplete()
                   ? theme === 'dark' 
                     ? 'bg-green-900/20 border-green-500 shadow-lg shadow-green-500/50' 
@@ -1361,7 +1366,7 @@ export default function ReviewPage() {
               </div>
 
               {/* Email Copy Section */}
-              <div className={`p-4 md:p-6 rounded-xl mb-4 md:mb-6 border-2 transition-all ${
+              <div id="copy" className={`p-4 md:p-6 rounded-xl mb-4 md:mb-6 border-2 transition-all ${
                 isEmailCopyComplete()
                   ? theme === 'dark' ? 'bg-green-900/20 border-green-500' : 'bg-green-50 border-green-500'
                   : theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-gray-50 border-gray-300'
@@ -1557,7 +1562,6 @@ export default function ReviewPage() {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

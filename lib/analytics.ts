@@ -15,7 +15,9 @@ declare global {
 // https://developers.google.com/analytics/devguides/collection/gtagjs/pages
 export const pageview = (url: string) => {
   if (typeof window !== 'undefined' && window.gtag) {
-    window.gtag('config', GA_MEASUREMENT_ID as string, {
+    // Use 'event' instead of 'config' for SPA navigation — 'config' is for initial setup only
+    // and may not reliably send page_view hits on subsequent calls in GA4
+    window.gtag('event', 'page_view', {
       page_path: url,
       page_location: window.location.href,
       page_title: document.title,

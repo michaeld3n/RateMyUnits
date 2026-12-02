@@ -1,8 +1,8 @@
 'use client';
 
 import { useTheme } from '@/contexts/ThemeContext';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 import { motion } from 'framer-motion';
 
 export default function WorkWithUsPage() {
@@ -10,9 +10,8 @@ export default function WorkWithUsPage() {
 
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
-      <Header />
 
-      <main className="relative pt-16 md:pt-32 pb-6 md:pb-20 px-2 md:px-6">
+      <main data-format="guide" className="relative pt-16 md:pt-32 pb-6 md:pb-20 px-2 md:px-6">
         <div className="max-w-4xl mx-auto">
           
           {/* Hero Section */}
@@ -228,7 +227,6 @@ export default function WorkWithUsPage() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

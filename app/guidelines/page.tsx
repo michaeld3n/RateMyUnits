@@ -1,7 +1,5 @@
 'use client';
 
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import { useTheme } from '@/contexts/ThemeContext';
 
 export default function GuidelinesPage() {
@@ -9,8 +7,7 @@ export default function GuidelinesPage() {
 
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
-      <Header />
-      <main className="mx-auto max-w-4xl px-2 md:px-6 py-4 md:py-10 pt-16 md:pt-28">
+      <main data-format="guide" className="mx-auto max-w-4xl px-2 md:px-6 py-4 md:py-10 pt-16 md:pt-28">
         {/* Page Header */}
         <div className="text-center mb-3 md:mb-12">
           <h1 className={`text-lg md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -100,7 +97,6 @@ export default function GuidelinesPage() {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

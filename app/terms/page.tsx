@@ -1,16 +1,15 @@
 'use client';
 
 import { useTheme } from '@/contexts/ThemeContext';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 
 export default function TermsOfServicePage() {
   const { theme } = useTheme();
 
   return (
     <>
-      <Header />
-      <main className={`min-h-screen pt-16 md:pt-28 pb-6 md:pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+      <main data-format="policy" className={`min-h-screen pt-16 md:pt-28 pb-6 md:pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
         <div className="max-w-4xl mx-auto px-2 md:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-3 md:mb-12">
@@ -22,12 +21,13 @@ export default function TermsOfServicePage() {
             </p>
           </div>
 
+          <details className="reading-nav"><summary>On this page</summary><nav aria-label="On this page"><a href="#welcome-to-ratemyunits">Welcome to RateMyUnits</a><a href="#submitting-reviews">Submitting Reviews</a><a href="#what-you-can-t-do">What You Can't Do</a><a href="#the-important-stuff-please-read">The Important Stuff (Please Read!)</a><a href="#questions">Questions?</a></nav></details>
           {/* Content */}
           <div className={`space-y-3 md:space-y-8 text-sm lg:text-base leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             
             {/* Agreement */}
             <section>
-              <h2 className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="welcome-to-ratemyunits" className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Welcome to RateMyUnits
               </h2>
               <p className="mb-1.5 md:mb-4">
@@ -40,11 +40,11 @@ export default function TermsOfServicePage() {
 
             {/* Review Submission */}
             <section>
-              <h2 className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="submitting-reviews" className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Submitting Reviews
               </h2>
               <p className="mb-1.5 md:mb-4">
-                <strong>No accounts needed!</strong> Reviews are submitted anonymously. When you submit a review:
+                You can submit a guest review under a display name or as Anonymous Student. Signed-in students can use their username. When you submit a review:
               </p>
               <ul className="list-disc list-inside space-y-0.5 md:space-y-2 mb-1.5 md:mb-4">
                 <li>You must have actually taken the unit you're reviewing</li>
@@ -63,7 +63,7 @@ export default function TermsOfServicePage() {
 
             {/* What You Can't Do */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="what-you-can-t-do" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 What You Can't Do
               </h2>
               <p className="mb-4">Don't:</p>
@@ -82,7 +82,7 @@ export default function TermsOfServicePage() {
 
             {/* The Important Stuff */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="the-important-stuff-please-read" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 The Important Stuff (Please Read!)
               </h2>
               
@@ -110,7 +110,7 @@ export default function TermsOfServicePage() {
 
             {/* Questions? */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="questions" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Questions?
               </h2>
               <p className="mb-4">
@@ -134,7 +134,6 @@ export default function TermsOfServicePage() {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

@@ -5,7 +5,7 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 // Only create client if environment variables are set
 export const supabase = supabaseUrl && supabaseAnonKey 
-  ? createClient(supabaseUrl, supabaseAnonKey)
+  ? createClient(supabaseUrl, supabaseAnonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"ratemyunits-public"}})
   : null;
 
 // ============================================================================
@@ -202,7 +202,7 @@ export async function getReviewStats(unitCode: string, universitySlug: string = 
  * @param unitCode - The unit code
  * @param limit - Number of reviews to fetch (default: 5)
  */
-export async function getRecentReviews(unitCode: string, universitySlug: string = 'usyd', limit: number = 5) {
+export async function getRecentReviews(unitCode: string, universitySlug: string = 'usyd', limit: number = 5, sharedId?: string) {
   if (!supabase) {
     console.warn('⚠️ Supabase client not initialized');
     return [];
@@ -236,22 +236,16 @@ export async function getRecentReviews(unitCode: string, universitySlug: string 
       return [];
     }
 
-    // Get recent approved reviews
-    const { data: reviews, error: reviewsError } = await supabase
-      .from('reviews')
-      .select('*')
-      .eq('unit_id', unit.id)
-      .eq('status', 'approved')
-      .order('created_at', { ascending: false })
-      .limit(limit);
-
-    if (reviewsError) {
-      console.error('❌ Error fetching reviews:', reviewsError);
-      return [];
+    const fields = 'id,overall_rating,instructional_clarity,workload,difficulty,assessment_fairness,content_clarity,support_access,value_for_effort,enjoyment,stress,career_relevance,learning_value,satisfaction,review_text,study_tips,semester,year,display_name,is_anonymous,created_at,like_count,dislike_count,grade_received,is_verified';
+    const approved = () => supabase!.from('reviews').select(fields).eq('unit_id', unit.id).eq('status', 'approved');
+    const {data: recent, error} = await approved().order('created_at', {ascending:false}).limit(limit);
+    if (error) throw error;
+    const reviews = recent || [];
+    if (sharedId && /^[a-f0-9-]{36}$/i.test(sharedId) && !reviews.some(review=>review.id===sharedId)) {
+      const {data:shared} = await approved().eq('id',sharedId).maybeSingle();
+      if (shared) reviews.push(shared);
     }
-
-    console.log(`✅ Found ${reviews?.length || 0} reviews for unit ${unitCode}`);
-    return reviews || [];
+    return reviews;
 
   } catch (error) {
     console.error('❌ Error in getRecentReviews:', error);

@@ -1,8 +1,10 @@
 'use client';
+import {studentAuth} from '@/lib/student-auth';
+import {useAccount} from '@/contexts/AccountContext';
 
 import { useState } from 'react';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -24,6 +26,7 @@ function isGoogleDriveUrl(url: string): boolean {
 }
 
 export default function SubmitResource() {
+  const {session}=useAccount();
   const params = useParams();
   const { theme } = useTheme();
   const router = useRouter();
@@ -112,6 +115,9 @@ export default function SubmitResource() {
     if (!canSubmit || !unit) return;
     setIsSubmitting(true);
     try {
+      const token = (await studentAuth?.auth.getSession())?.data.session?.access_token;
+      if (session && !token) throw new Error('Your session expired. Sign in again to credit this upload.');
+      const authHeaders:Record<string,string> = token ? {Authorization:'Bearer '+token} : {};
       const submitterName = useAnonymous ? 'Anonymous Student' : displayName.trim();
 
       if (resourceType === 'file' && selectedFile) {
@@ -129,6 +135,7 @@ export default function SubmitResource() {
 
         const res = await fetch('/api/resources/submit', {
           method: 'POST',
+          headers: authHeaders,
           body: formData,
           // Note: do NOT set Content-Type header — browser sets it with boundary automatically
         });
@@ -151,7 +158,7 @@ export default function SubmitResource() {
         };
         const res = await fetch('/api/resources/submit', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...authHeaders },
           body: JSON.stringify(payload),
         });
         if (!res.ok) {
@@ -170,13 +177,11 @@ export default function SubmitResource() {
   if (!unit || !university) {
     return (
       <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
-        <Header />
-        <main className="pt-28 pb-16">
+        <main data-format="resources" className="pt-28 pb-16">
           <div className="max-w-6xl mx-auto px-8 text-center">
             <h1 className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Unit Not Found</h1>
           </div>
         </main>
-        <Footer />
       </div>
     );
   }
@@ -196,13 +201,12 @@ export default function SubmitResource() {
 
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
-      <Header />
 
-      <main className="pt-16 md:pt-24 pb-6 md:pb-16">
+      <main data-format="resources" className="pt-16 md:pt-24 pb-6 md:pb-16">
         <div className="max-w-6xl mx-auto px-2 md:px-8">
 
           {/* Breadcrumb */}
-          <div className="mb-2 md:mb-6 flex items-center justify-center flex-wrap gap-x-1 gap-y-0.5 md:gap-x-2 text-xs md:text-sm text-center">
+          <nav aria-label="Breadcrumb" className="unit-crumbs">
             <Link href="/universities" className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>Universities</Link>
             <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
             <Link href={`/university/${universitySlug}`} className={`hover:underline max-w-[120px] sm:max-w-none truncate ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>{university.name}</Link>
@@ -212,7 +216,7 @@ export default function SubmitResource() {
             <Link href={`/university/${universitySlug}/unit/${unitSlug}/resources`} className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>Resources</Link>
             <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
             <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}>Submit</span>
-          </div>
+          </nav>
 
           {/* ONE tall form box */}
           <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-lg md:rounded-3xl shadow-2xl p-2 md:p-10 mb-2 md:mb-6`}>
@@ -771,7 +775,6 @@ export default function SubmitResource() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

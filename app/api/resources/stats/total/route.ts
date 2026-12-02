@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { allUniversities } from '@/lib/units-data';
 import { createClient } from '@supabase/supabase-js';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,8 @@ export async function GET() {
     const { count, error } = await supabase
       .from('resources')
       .select('*', { count: 'exact', head: true })
-      .eq('is_approved', true);
+      .eq('is_approved', true)
+      .in('university_slug', allUniversities.map(c=>c.slug));
 
     if (error) {
       console.error('Error fetching total resources:', error);

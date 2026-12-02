@@ -1,0 +1,111 @@
+// Disposable PostgreSQL. No site environment or network access required.
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {PGlite} from "@electric-sql/pglite";
+
+const db = new PGlite();
+const author = "00000000-0000-0000-0000-000000000001";
+const voter = "00000000-0000-0000-0000-000000000002";
+async function as(role, user="") {
+  await db.exec("reset role; set role "+role);
+  await db.query("select set_config('test.uid',$1,false)",[user]);
+}
+async function first(sql, args=[]) {return (await db.query(sql,args)).rows[0];}
+async function vote(kind,id,choice) {
+  await db.query("select account_vote($1,$2,$3)",[kind,id,choice]);
+}
+async function score(review,resource) {
+  const actual=await first("select * from my_karma()");
+  assert.deepEqual(Object.values(actual).map(Number),[review,resource,review+resource]);
+}
+const ratings="overall_rating instructional_clarity workload difficulty assessment_fairness content_clarity support_access value_for_effort enjoyment stress career_relevance learning_value satisfaction".split(" ");
+try {
+  await db.exec(`
+    create role anon; create role authenticated; create role service_role; create schema auth;
+    create table auth.users(id uuid primary key);
+    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
+    create function auth.jwt() returns jsonb language sql stable as $$select '{}'::jsonb$$;
+    create table universities(id uuid primary key,slug text); create table units(id uuid primary key,code text,university_id uuid);
+    create table reviews(id uuid primary key default gen_random_uuid(),unit_id uuid,${ratings.map(k=>k+" numeric").join(",")},
+      review_text text,study_tips text,grade_received text,semester text,year int,display_name text,is_anonymous boolean,
+      verification_type text,verification_file_url text,is_verified boolean,status text,review_code text,created_at timestamptz default now(),like_count int default 0,dislike_count int default 0);
+    create table resources(id uuid primary key default gen_random_uuid(), unit_code text,university_slug text,title text,
+      description text,resource_type text,resource_category text,content text,file_name text,file_url text,submitter_name text,
+      submitter_email text,like_count int,dislike_count int,is_approved boolean);
+  `);
+  await db.query("insert into auth.users values ($1),($2)",[author,voter]);
+  for(const file of ["20261130_night_desk_accounts.sql","20261130000100_account_votes.sql","20261201000100_contributor_karma.sql","20261201000200_saved_resources.sql"])
+    await db.exec(await readFile(new URL("../supabase/migrations/"+file,import.meta.url),"utf8"));
+  await as("service_role");
+  const {id:review}=await first("select insert_student_review($1,$2) as id",[author,{display_name:"Anonymous Student",is_anonymous:true}]);
+  const {id:resource}=await first("select insert_student_resource($1,$2) as id",[author,{title:"Revision notes",resource_type:"file",submitter_name:"Anonymous Student"}]);
+  await assert.rejects(first("select insert_student_resource($1,'{}')",["00000000-0000-0000-0000-000000000099"]));
+  await db.exec("reset role");
+  assert.equal((await first("select count(*)::int as n from resources")).n,1);
+  // Unowned legacy/guest submissions must never be claimed through a matching name.
+  await db.exec("insert into reviews(display_name,status,like_count) values('Anonymous Student','approved',70); insert into resources(submitter_name,is_approved,like_count) values('Anonymous Student',true,50)");
+  await as("authenticated",author); await score(0,0);
+  await assert.rejects(first("select * from nightdesk_private.resource_owners"));
+  await assert.rejects(first("select insert_student_resource($1,'{}')",[author]));
+  await db.exec("reset role");await db.query("update reviews set status='approved' where id=$1",[review]);await db.query("update resources set is_approved=true where id=$1",[resource]);
+  // Bookmarks are private and retries preserve a single entry.
+  await as("authenticated",author);
+  await db.query("select set_resource_saved($1,true)",[resource]);
+  await db.query("select set_resource_saved($1,true)",[resource]);
+  assert.deepEqual((await db.query("select id from my_saved_resources()")).rows,[{id:resource}]);
+  await as("authenticated",voter);
+  assert.equal((await db.query("select * from my_saved_resources()")).rows.length,0);
+  await db.query("select set_resource_saved($1,false)",[resource]);
+  await as("authenticated",author);
+  assert.equal((await db.query("select * from my_saved_resources()")).rows.length,1);
+  await db.query("select set_resource_saved($1,false)",[resource]);
+  assert.equal((await db.query("select * from my_saved_resources()")).rows.length,0);
+  await db.query("select set_resource_saved($1,true)",[resource]);
+  await as("authenticated",voter);await vote("reviews",review,"like");await vote("resources",resource,"like");await vote("resources",resource,"like");await score(0,0);
+  await as("authenticated",author);await score(1,2);
+  await as("authenticated",voter);await vote("resources",resource,"dislike");
+  // Upgrade a database with real vote counts and saved resources already in it.
+  await as("authenticated",author);await score(1,-2);
+  await db.exec("reset role");
+  await db.exec(await readFile(new URL("../supabase/migrations/20261201000300_half_weight_unhelpful_credits.sql",import.meta.url),"utf8"));
+  await as("authenticated",author);await score(1,-1);
+  await as("authenticated",voter);await vote("reviews",review,"dislike");await vote("reviews",review,"dislike");
+  await as("authenticated",author);await score(-0.5,-1);
+  await as("authenticated",voter);await vote("resources",resource,"like");
+  await as("authenticated",author);await score(-0.5,2);
+  await as("authenticated",voter);await score(0,0);await vote("reviews",review,"like");
+  await db.exec("reset role");await db.query("update resources set is_approved=false where id=$1",[resource]);
+  await as("authenticated",author);await score(1,0);
+  assert.equal((await db.query("select * from my_saved_resources()")).rows.length,0);
+  await assert.rejects(db.query("select set_resource_saved($1,true)",[resource]));
+
+  await as("authenticated",voter);await vote("reviews",review,"remove_like");
+  await as("authenticated",author);await score(0,0);
+  await db.exec("reset role");await db.query("delete from resources where id=$1",[resource]);
+  assert.equal((await first("select count(*)::int as n from nightdesk_private.resource_owners")).n,0);
+  // Same unit code at two campuses is two independently saveable targets.
+  await db.exec(await readFile(new URL("../supabase/migrations/20261201000400_saved_units.sql",import.meta.url),"utf8"));
+  await db.exec("insert into universities values(gen_random_uuid(),'uwa'),(gen_random_uuid(),'usyd'); insert into units select gen_random_uuid(),'TEST1001',id from universities");
+  await as("authenticated",author);
+  await db.exec("select set_unit_saved('uwa','TEST1001',true); select set_unit_saved('uwa','TEST1001',true); select set_unit_saved('usyd','TEST1001',true)");
+  assert.deepEqual((await db.query("select university_slug from my_saved_units() order by university_slug")).rows,[{university_slug:"usyd"},{university_slug:"uwa"}]);
+  await as("authenticated",voter);
+  assert.equal((await db.query("select * from my_saved_units()")).rows.length,0);
+  await db.exec("select set_unit_saved('uwa','TEST1001',false)");
+  await as("authenticated",author);
+  await db.exec("select set_unit_saved('usyd','TEST1001',false)");
+  assert.deepEqual((await db.query("select university_slug from my_saved_units()")).rows,[{university_slug:"uwa"}]);
+  await assert.rejects(db.exec("select set_unit_saved('uwa','UNKNOWN',true)"));
+  await assert.rejects(db.exec("select * from nightdesk_private.saved_units"));
+  await score(0,0);
+  await db.exec("reset role; delete from units");
+  assert.equal((await first("select count(*)::int as n from nightdesk_private.saved_units")).n,0);
+  await as("anon");await assert.rejects(first("select * from my_karma()"));
+  await assert.rejects(first("select * from my_saved_resources()"));
+  await assert.rejects(db.query("select set_resource_saved($1,true)",[resource]));
+  await assert.rejects(db.exec("select * from my_saved_units()"));
+  await assert.rejects(db.exec("select set_unit_saved('uwa','TEST1001',true)"));
+  console.log("Saved units passed: campus identity, duplicate saves, account isolation, removal and guest access.");
+  console.log("Saved resources passed: account isolation, safe retries, removal, approval and guest access.");
+  console.log("Credits passed: private ownership, atomic insert, guest isolation, weighted votes, retries, switching, moderation and deletion.");
+} finally {await db.close();}

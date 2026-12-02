@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import "./nightdesk.css";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import {AccountProvider} from "@/contexts/AccountContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { BackgroundProvider } from "@/contexts/BackgroundContext";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
@@ -26,22 +30,42 @@ export const metadata: Metadata = {
     default: "RateMyUnits - Student Reviews for University Units & Courses",
     template: "%s | RateMyUnits"
   },
-  description: "Discover honest, student-written reviews for university units across USYD, UoA, and UNSW. Make informed decisions about your courses with comprehensive ratings on teaching quality, workload, and student experience. Join thousands of students sharing their academic insights.",
+  description: "Discover honest, student-written reviews for university units across USYD, UoA, and UWA. Make informed decisions about your courses with comprehensive ratings on teaching quality, workload, and student experience. Join thousands of students sharing their academic insights.",
   keywords: [
-    "university reviews",
-    "course reviews",
-    "unit reviews",
-    "student reviews",
-    "USYD reviews",
-    "University of Sydney",
-    "UoA reviews",
-    "University of Auckland",
-    "UNSW reviews",
-    "university course ratings",
-    "subject reviews",
+    // Brand
     "RateMyUnits",
+    // Generic intent
+    "university unit reviews",
+    "university course reviews",
+    "student reviews",
+    "unit ratings",
+    "course ratings",
+    "university subject reviews",
     "course selection help",
-    "university degree planning"
+    "university degree planning",
+    // USYD
+    "USYD review",
+    "USYD reviews",
+    "USYD unit review",
+    "USYD unit reviews",
+    "USYD course review",
+    "University of Sydney reviews",
+    "University of Sydney unit reviews",
+    // UoA
+    "UoA review",
+    "UoA reviews",
+    "UoA unit review",
+    "UoA unit reviews",
+    "University of Auckland reviews",
+    "University of Auckland unit reviews",
+    // UWA
+    "UWA review",
+    "UWA reviews",
+    "UWA unit review",
+    "UWA unit reviews",
+    "UWA course review",
+    "University of Western Australia reviews",
+    "University of Western Australia unit reviews",
   ],
   authors: [{ name: "RateMyUnits" }],
   creator: "RateMyUnits",
@@ -129,9 +153,9 @@ export default function RootLayout({
             <Suspense fallback={null}>
               <Analytics />
             </Suspense>
-            <MobileNotification />
+
             {/* <CookieConsent /> */}
-            {children}
+            <AccountProvider><div className="nd-shell"><div className="nd-frame"><Header/><div className="nd-route">{children}</div><Footer/></div></div></AccountProvider>
           </BackgroundProvider>
         </ThemeProvider>
       </body>

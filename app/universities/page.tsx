@@ -1,9 +1,8 @@
 'use client';
 
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import AdUnit from '@/components/AdUnit';
 import Link from 'next/link';
+import CampusPhoto from '@/components/nightdesk/CampusPhoto';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useBackground } from '@/contexts/BackgroundContext';
 import { useEffect, useState } from 'react';
@@ -130,8 +129,7 @@ export default function UniversitiesPage() {
   
   return (
     <>
-      <Header />
-      <main className={`min-h-screen pt-20 md:pt-28 pb-12 md:pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+      <main data-format="directory" className={`min-h-screen pt-20 md:pt-28 pb-12 md:pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
         
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           {/* Header Section */}
@@ -184,7 +182,7 @@ export default function UniversitiesPage() {
               <p className="text-xs md:text-sm">Try adjusting your search terms</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 lg:gap-6 mb-12 md:mb-20">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 lg:gap-6 mb-12 md:mb-20">
           {filteredUniversities.map((university) => (
             <Link
               key={university.slug}
@@ -197,28 +195,10 @@ export default function UniversitiesPage() {
                   : 'bg-white border border-gray-200 hover:border-gray-300 shadow-sm'
               }`}>
                 
-                {/* University Logo Header */}
-                <div className={`p-3 md:p-4 lg:p-6 border-b md:h-24 lg:h-28 xl:h-[7.5rem] overflow-hidden flex items-center ${theme === 'dark' ? 'border-slate-800' : 'border-gray-100'}`}>
-                  <div className="flex flex-col md:flex-row items-center gap-2 md:gap-3 lg:gap-4 w-full">
-                    <img 
-                      src={university.logo} 
-                      alt={`${university.name} logo`}
-                      className="h-14 w-14 md:h-12 md:w-12 lg:h-16 lg:w-16 object-contain rounded-lg"
-                    />
-                    <div className="flex-1 text-center md:text-left flex flex-col justify-center">
-                      <h3 className={`text-xs md:text-sm lg:text-base xl:text-lg font-bold leading-tight mb-0.5 md:mb-1 ${
-                        theme === 'dark' ? 'text-white' : 'text-gray-900'
-                      }`}>
-                        {university.slug === 'unsw' ? 'University of NSW' : university.name}
-                      </h3>
-                      <div className={`flex items-center justify-center md:justify-start gap-1 md:gap-1.5 text-xs lg:text-sm ${
-                        theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                      }`}>
-                        <span>📍</span>
-                        <span>{university.location}</span>
-                      </div>
-                    </div>
-                  </div>
+                <div className="directory-campus">
+                  <CampusPhoto slug={university.slug} name={university.name}/>
+                  <h3>{university.name}</h3>
+                  <p>{university.location}</p>
                 </div>
 
                 {/* Stats Grid - Hidden on mobile */}
@@ -374,7 +354,6 @@ export default function UniversitiesPage() {
       </main>
       {/* Ad — above footer */}
       <AdUnit slot="9606330226" className="max-w-5xl mx-auto px-4 py-6" />
-      <Footer />
     </>
   );
 }

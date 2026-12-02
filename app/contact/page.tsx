@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { useTheme } from '@/contexts/ThemeContext';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 
 export default function ContactPage() {
   const { theme } = useTheme();
@@ -66,8 +66,7 @@ export default function ContactPage() {
 
   return (
     <>
-      <Header />
-      <main className={`min-h-screen pt-16 md:pt-28 relative overflow-hidden ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+      <main data-format="help" className={`min-h-screen pt-16 md:pt-28 relative overflow-hidden ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
         {/* Hero Background Images - REMOVED */}
         
         <div className="max-w-4xl mx-auto px-2 md:px-6 pb-6 md:pb-20 relative z-10">
@@ -229,7 +228,7 @@ export default function ContactPage() {
 
               {submitStatus === 'error' && (
                 <div className="p-3 md:p-4 rounded-lg bg-red-500/10 border-2 border-red-500 text-red-600 dark:text-red-400 text-center text-sm md:text-base">
-                  ❌ Please fill in all fields or try again later. If the issue persists, email us directly at michaeldengyt1@gmail.com
+                  Your message could not be sent. Please check the fields and try again.
                 </div>
               )}
               </form>
@@ -237,7 +236,6 @@ export default function ContactPage() {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

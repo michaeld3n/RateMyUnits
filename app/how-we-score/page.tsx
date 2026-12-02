@@ -1,7 +1,5 @@
 'use client';
 
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useBackground } from '@/contexts/BackgroundContext';
 
@@ -77,8 +75,7 @@ export default function HowWeScorePage() {
 
   return (
     <>
-      <Header />
-      <main className={`min-h-screen flex-1 pt-16 md:pt-28 pb-6 md:pb-16 px-2 md:px-6 relative overflow-hidden ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+      <main data-format="guide" className={`min-h-screen flex-1 pt-16 md:pt-28 pb-6 md:pb-16 px-2 md:px-6 relative overflow-hidden ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
         {/* Hero Background Images - REMOVED */}
         
         <div className="relative z-10">
@@ -303,7 +300,6 @@ export default function HowWeScorePage() {
         </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

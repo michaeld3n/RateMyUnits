@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:karma": "node scripts/test-karma.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1057.0",
@@ -28,6 +29,7 @@
     "three": "^0.181.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/geojson": "^7946.0.16",
@@ -37,6 +39,7 @@
     "@types/react-dom": "^19",
     "@types/stats.js": "^0.17.4",
     "@types/three": "^0.181.0",
+    "baseline-browser-mapping": "^2.10.33",
     "eslint": "^9",
     "eslint-config-next": "^16.0.10",
     "postcss": "^8.5.6",

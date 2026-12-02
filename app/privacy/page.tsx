@@ -1,16 +1,15 @@
 'use client';
 
 import { useTheme } from '@/contexts/ThemeContext';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 
 export default function PrivacyPolicyPage() {
   const { theme } = useTheme();
 
   return (
     <>
-      <Header />
-      <main className={`min-h-screen pt-16 md:pt-28 pb-6 md:pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+      <main data-format="policy" className={`min-h-screen pt-16 md:pt-28 pb-6 md:pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
         <div className="max-w-4xl mx-auto px-2 md:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-3 md:mb-12">
@@ -22,16 +21,17 @@ export default function PrivacyPolicyPage() {
             </p>
           </div>
 
+          <details className="reading-nav"><summary>On this page</summary><nav aria-label="On this page"><a href="#the-simple-version">The Simple Version</a><a href="#what-we-collect">What We Collect</a><a href="#how-we-use-it">How We Use It</a><a href="#who-sees-your-data">Who Sees Your Data</a><a href="#cookies-the-important-part">🍪 Cookies (The Important Part!)</a><a href="#security">Security</a><a href="#how-long-we-keep-data">How Long We Keep Data</a><a href="#your-rights-gdpr-ccpa">Your Rights (GDPR/CCPA)</a><a href="#ad-blocker-policy-future">🚫 Ad Blocker Policy (Future)</a><a href="#policy-updates">Policy Updates</a><a href="#questions">Questions?</a></nav></details>
           {/* Content */}
           <div className={`space-y-3 md:space-y-8 text-sm lg:text-base leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             
             {/* Introduction */}
             <section>
-              <h2 className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="the-simple-version" className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 The Simple Version
               </h2>
               <p className="mb-1.5 md:mb-4">
-                RateMyUnits is a free platform for students to anonymously review university units. <strong>We don't have user accounts</strong>, so we don't collect much personal information. Here's what we do collect and why:
+                Anyone can share a study resource as a guest or submit a guest review under a display name or as Anonymous Student. If you choose to sign in with Google, Supabase Auth processes your account email. Reviews submitted while signed in appear in your private history, including those you publish anonymously. Your saved units and resources are private to your account. Your Credits total is based on votes on your published reviews and resources.
               </p>
               <ul className="list-disc list-inside space-y-0.5 md:space-y-2">
                 <li><strong>Cookies</strong> - To remember your preferences (like dark mode) and measure site traffic</li>
@@ -45,7 +45,7 @@ export default function PrivacyPolicyPage() {
 
             {/* What We Collect */}
             <section>
-              <h2 className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="what-we-collect" className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 What We Collect
               </h2>
               
@@ -53,7 +53,7 @@ export default function PrivacyPolicyPage() {
                 When You Submit a Review
               </h3>
               <ul className="list-disc list-inside space-y-1 md:space-y-2 mb-2 md:mb-4">
-                <li><strong>Review Content:</strong> Your ratings, comments, and unit feedback (posted anonymously)</li>
+                <li><strong>Review Content:</strong> Your ratings, comments, and unit feedback (posted under your username or anonymously)</li>
                 <li><strong>Email (Optional):</strong> If you want a copy of your review emailed to you</li>
                 <li><strong>Verification (Sometimes):</strong> Student ID or transcript to verify you took the unit (deleted within 30 days)</li>
               </ul>
@@ -78,11 +78,11 @@ export default function PrivacyPolicyPage() {
 
             {/* How We Use It */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="how-we-use-it" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 How We Use It
               </h2>
               <ul className="list-disc list-inside space-y-2">
-                <li><strong>Show Reviews:</strong> Display your anonymous reviews to help other students</li>
+                <li><strong>Show Reviews:</strong> Display approved reviews to help other students</li>
                 <li><strong>Fight Spam:</strong> Use IP addresses to prevent fake reviews and abuse</li>
                 <li><strong>Make Site Better:</strong> Analyze usage patterns to improve features</li>
                 <li><strong>Verify Legitimacy:</strong> Check that reviewers actually took the units they're reviewing</li>
@@ -94,7 +94,7 @@ export default function PrivacyPolicyPage() {
 
             {/* Who Sees Your Data */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="who-sees-your-data" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Who Sees Your Data
               </h2>
               
@@ -102,7 +102,7 @@ export default function PrivacyPolicyPage() {
                 Public (Everyone)
               </h3>
               <ul className="list-disc list-inside space-y-2 mb-4">
-                <li>Your reviews and ratings (posted anonymously - no email shown)</li>
+                <li>Your reviews and ratings (posted under your username or anonymously - no email shown)</li>
                 <li>The date you posted the review</li>
               </ul>
 
@@ -131,7 +131,7 @@ export default function PrivacyPolicyPage() {
 
             {/* Cookies */}
             <section className={`p-6 rounded-xl border-2 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-blue-50 border-blue-200'}`}>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="cookies-the-important-part" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 🍪 Cookies (The Important Part!)
               </h2>
               <p className="mb-4">
@@ -170,7 +170,7 @@ export default function PrivacyPolicyPage() {
 
             {/* Data Security */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="security" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Security
               </h2>
               <p className="mb-4">
@@ -188,7 +188,7 @@ export default function PrivacyPolicyPage() {
 
             {/* Data Retention */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="how-long-we-keep-data" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 How Long We Keep Data
               </h2>
               <ul className="list-disc list-inside space-y-2">
@@ -201,7 +201,7 @@ export default function PrivacyPolicyPage() {
 
             {/* Your Rights */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="your-rights-gdpr-ccpa" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Your Rights (GDPR/CCPA)
               </h2>
               <p className="mb-4">
@@ -222,7 +222,7 @@ export default function PrivacyPolicyPage() {
 
             {/* Ad Blocker Policy (Future) */}
             <section className={`p-6 rounded-xl border-2 ${theme === 'dark' ? 'bg-amber-950/30 border-amber-800' : 'bg-amber-50 border-amber-200'}`}>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="ad-blocker-policy-future" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 🚫 Ad Blocker Policy (Future)
               </h2>
               <p className="mb-4">
@@ -230,7 +230,7 @@ export default function PrivacyPolicyPage() {
               </p>
               <ul className="list-disc list-inside space-y-2 mb-4">
                 <li>Ads keep the site <strong>completely free</strong> for students</li>
-                <li>We don't have subscriptions, accounts, or paywalls</li>
+                <li>Browsing and guest reviews are free. Accounts support voting, Credits and private review history.</li>
                 <li>Ads only show on RateMyUnits (no tracking you across the internet)</li>
               </ul>
               <p className={`font-semibold ${theme === 'dark' ? 'text-amber-300' : 'text-amber-700'}`}>
@@ -240,7 +240,7 @@ export default function PrivacyPolicyPage() {
 
             {/* Changes to Policy */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="policy-updates" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Policy Updates
               </h2>
               <p>
@@ -250,7 +250,7 @@ export default function PrivacyPolicyPage() {
 
             {/* Contact */}
             <section>
-              <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="questions" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 Questions?
               </h2>
               <p className="mb-4">
@@ -268,13 +268,12 @@ export default function PrivacyPolicyPage() {
                 TL;DR
               </h3>
               <p className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                We collect minimal data (reviews, cookies, analytics). No user accounts means we barely know who you are. We use cookies to remember preferences and will show ads later to keep the site free. We don't sell your data. Questions? Email us! 🎓
+                We collect minimal data (reviews, cookies, analytics). Your account links you privately to the reviews you submit. We use cookies to remember preferences and will show ads later to keep the site free. We don't sell your data. Questions? Email us! 🎓
               </p>
             </section>
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { allUniversities } from '@/lib/units-data';
 import { createClient } from '@supabase/supabase-js';
 
 export const dynamic = 'force-dynamic';
@@ -20,8 +21,9 @@ export async function GET() {
 
     const { count, error } = await supabase
       .from('reviews')
-      .select('*', { count: 'exact', head: true })
-      .eq('status', 'approved');
+      .select('units!inner(universities!inner(slug))', { count: 'exact', head: true })
+      .eq('status', 'approved')
+      .in('units.universities.slug', allUniversities.map(c=>c.slug));
 
     if (error) {
       console.error('Error fetching total reviews:', error);

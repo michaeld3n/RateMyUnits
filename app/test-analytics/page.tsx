@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 import { useTheme } from '@/contexts/ThemeContext';
 
 export default function TestAnalytics() {
@@ -39,7 +39,6 @@ export default function TestAnalytics() {
 
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
-      <Header />
       <main className="pt-32 pb-16 px-6">
         <div className="max-w-4xl mx-auto">
           <h1 className={`text-4xl font-bold mb-8 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -115,7 +114,6 @@ if (window.gtag) {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

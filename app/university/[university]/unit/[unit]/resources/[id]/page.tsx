@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import SaveButton from '@/components/nightdesk/SaveButton';
+import VoteButtons from '@/components/nightdesk/VoteButtons';
+import { useEffect, useState } from 'react';
+
+
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -71,24 +73,6 @@ export default function ResourceDetailPage() {
   const [resource, setResource] = useState<Resource | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const [likeCount, setLikeCount] = useState(0);
-  const [dislikeCount, setDislikeCount] = useState(0);
-  const [userVote, setUserVote] = useState<'like' | 'dislike' | null>(null);
-  const pendingVoteRef = useRef<{ resourceId: string; voteType: 'like' | 'dislike' } | null>(null);
-
-  useEffect(() => {
-    const flush = () => {
-      if (pendingVoteRef.current) {
-        navigator.sendBeacon('/api/resources/vote', JSON.stringify(pendingVoteRef.current));
-      }
-    };
-    window.addEventListener('beforeunload', flush);
-    return () => {
-      window.removeEventListener('beforeunload', flush);
-      flush();
-    };
-  }, []);
-
   useEffect(() => {
     async function fetchResource() {
       if (!supabase) { setLoading(false); return; }
@@ -102,8 +86,8 @@ export default function ResourceDetailPage() {
         if (error || !data) { setNotFound(true); }
         else {
           setResource(data as Resource);
-          setLikeCount(data.like_count || 0);
-          setDislikeCount(data.dislike_count || 0);
+
+
         }
       } catch {
         setNotFound(true);
@@ -114,25 +98,6 @@ export default function ResourceDetailPage() {
     fetchResource();
   }, [resourceId]);
 
-  const handleVote = (voteType: 'like' | 'dislike') => {
-    if (!resource) return;
-    if (userVote === voteType) {
-      if (voteType === 'like') setLikeCount(prev => Math.max(resource.like_count, prev - 1));
-      else setDislikeCount(prev => Math.max(resource.dislike_count, prev - 1));
-      setUserVote(null);
-      pendingVoteRef.current = null;
-      return;
-    }
-    if (userVote && userVote !== voteType) {
-      if (userVote === 'like') setLikeCount(prev => Math.max(resource.like_count, prev - 1));
-      else setDislikeCount(prev => Math.max(resource.dislike_count, prev - 1));
-    }
-    if (voteType === 'like') setLikeCount(prev => prev + 1);
-    else setDislikeCount(prev => prev + 1);
-    setUserVote(voteType);
-    pendingVoteRef.current = { resourceId: resource.id, voteType };
-  };
-
   const isDark = theme === 'dark';
   const bg = isDark ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50';
   const cardBg = isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-200';
@@ -141,8 +106,7 @@ export default function ResourceDetailPage() {
   if (loading) {
     return (
       <div className={`min-h-screen ${bg}`}>
-        <Header />
-        <main className="pt-28 pb-16">
+        <main data-format="resources" className="pt-28 pb-16">
           <div className="max-w-3xl mx-auto px-4 md:px-6 space-y-4">
             {[1, 2, 3].map(i => (
               <div key={i} className={`rounded-xl p-6 animate-pulse ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
@@ -152,7 +116,6 @@ export default function ResourceDetailPage() {
             ))}
           </div>
         </main>
-        <Footer />
       </div>
     );
   }
@@ -161,8 +124,7 @@ export default function ResourceDetailPage() {
   if (notFound || !resource) {
     return (
       <div className={`min-h-screen ${bg}`}>
-        <Header />
-        <main className="pt-28 pb-16">
+        <main data-format="resources" className="pt-28 pb-16">
           <div className="max-w-3xl mx-auto px-4 md:px-6 text-center">
             <div className="text-5xl mb-4">🔍</div>
             <h1 className={`text-2xl font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Resource not found</h1>
@@ -175,7 +137,6 @@ export default function ResourceDetailPage() {
             </Link>
           </div>
         </main>
-        <Footer />
       </div>
     );
   }
@@ -192,11 +153,10 @@ export default function ResourceDetailPage() {
 
   return (
     <div className={`min-h-screen ${bg}`}>
-      <Header />
-      <main className="pt-16 md:pt-24 pb-6 md:pb-16">
+      <main data-format="resources" className="pt-16 md:pt-24 pb-6 md:pb-16">
         <div className="max-w-6xl mx-auto px-2 md:px-6">
           {/* Breadcrumb */}
-          <div className="mb-2 md:mb-6 flex items-center justify-center flex-wrap gap-x-1 gap-y-0.5 md:gap-x-2 text-[11px] md:text-sm text-center">
+          <nav aria-label="Breadcrumb" className="unit-crumbs">
             <Link
               href="/universities"
               className={`hover:underline ${isDark ? 'text-blue-400' : 'text-blue-600'}`}
@@ -232,7 +192,7 @@ export default function ResourceDetailPage() {
                 </span>
               </>
             )}
-          </div>
+          </nav>
         </div>
         <div className="max-w-6xl mx-auto px-4 md:px-6">
 
@@ -259,6 +219,8 @@ export default function ResourceDetailPage() {
                 </span>
               </div>
             </div>
+
+            <div className="mb-4"><SaveButton target={{kind:"resource",id:resource.id}} path={`/university/${universitySlug}/unit/${unitSlug}/resources/${resource.id}`}/></div>
 
             {/* Description */}
             {resource.description && (
@@ -331,39 +293,11 @@ export default function ResourceDetailPage() {
 
             {/* Like / Dislike */}
             <div className={`flex items-center gap-2 pt-4 border-t ${isDark ? 'border-slate-700' : 'border-gray-200'}`}>
-              <button
-                onClick={() => handleVote('like')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all cursor-pointer ${
-                  userVote === 'like'
-                    ? 'bg-green-600 text-white'
-                    : isDark
-                    ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                <span>👍</span>
-                <span>{likeCount}</span>
-                <span>Helpful</span>
-              </button>
-              <button
-                onClick={() => handleVote('dislike')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all cursor-pointer ${
-                  userVote === 'dislike'
-                    ? 'bg-red-600 text-white'
-                    : isDark
-                    ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                <span>👎</span>
-                <span>{dislikeCount}</span>
-                <span>Not helpful</span>
-              </button>
+              <VoteButtons kind="resources" id={resource.id} likes={resource.like_count} dislikes={resource.dislike_count}/>
             </div>
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

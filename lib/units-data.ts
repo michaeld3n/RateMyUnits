@@ -18,7 +18,7 @@
 
 import { usydUnits, usydDegrees, usydMajorsByDegree } from './data/usyd-units';
 import { uoaUnits, uoaDegrees, uoaMajorsByDegree } from './data/uoa-units';
-import { unswUnits, unswDegrees, unswMajorsByDegree } from './data/unsw-units';
+import { unswDegrees, unswMajorsByDegree } from './data/unsw-units';
 import { uwaUnits, uwaDegrees, uwaMajorsByDegree } from './data/uwa-units';
 
 export interface Unit {
@@ -42,7 +42,7 @@ export interface University {
 }
 
 // All universities
-export const allUniversities: University[] = [
+const catalogueUniversities: University[] = [
   {
     slug: 'usyd',
     name: 'University of Sydney',
@@ -73,6 +73,9 @@ export const allUniversities: University[] = [
   }
 ];
 
+export const allUniversities = catalogueUniversities.filter(campus => campus.slug !== 'unsw');
+
+
 // ============================================================================
 // ALL UNITS - COMBINED FROM ALL UNIVERSITIES
 // ============================================================================
@@ -87,11 +90,6 @@ export const allUnits: Unit[] = [
     ...unit,
     university: 'University of Auckland',
     universitySlug: 'uoa' as const
-  })),
-  ...unswUnits.map(unit => ({
-    ...unit,
-    university: 'University of New South Wales',
-    universitySlug: 'unsw' as const
   })),
   ...uwaUnits.map(unit => ({
     ...unit,

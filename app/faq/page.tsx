@@ -1,8 +1,8 @@
 'use client';
 
 import { useTheme } from '@/contexts/ThemeContext';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+
+
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 
@@ -20,7 +20,7 @@ const faqs = [
 			},
 			{
 				q: 'Which universities are supported?',
-				a: "We currently support the University of Sydney (USYD), University of Auckland (UoA), and University of New South Wales (UNSW). We're actively working to add more universities across Australia and New Zealand.",
+				a: "We currently support the University of Sydney (USYD), University of Auckland (UoA), and University of Western Australia (UWA). We're actively working to add more universities across Australia and New Zealand.",
 			},
 		],
 	},
@@ -37,7 +37,7 @@ const faqs = [
 			},
 			{
 				q: 'Are reviews anonymous?',
-				a: "Yes, all reviews are submitted anonymously. We don't publicly display any personal information. However, we do moderate reviews to ensure they follow our Community Guidelines.",
+				a: "You can write a guest review under a display name or as Anonymous Student. Signed-in reviewers can use their RateMyUnits username. Your account email is private. However, we do moderate reviews to ensure they follow our Community Guidelines.",
 			},
 			{
 				q: 'Can I edit or delete my review after submitting?',
@@ -126,9 +126,8 @@ export default function FAQPage() {
 
 	return (
 		<div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
-			<Header />
 
-			<main className="relative pt-16 md:pt-32 pb-6 md:pb-20 px-2 md:px-6">
+			<main data-format="help" className="relative pt-16 md:pt-32 pb-6 md:pb-20 px-2 md:px-6">
 				<div className="max-w-4xl mx-auto">
 					{/* Hero Section */}
 					<motion.div
@@ -284,7 +283,6 @@ export default function FAQPage() {
 				</div>
 			</main>
 
-			<Footer />
 		</div>
 	);
 }

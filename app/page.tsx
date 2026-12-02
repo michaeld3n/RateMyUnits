@@ -1,26 +1,33 @@
-'use client';
+import Link from "next/link";
+import { ListChecks } from "lucide-react";
+import HomeBanner from "@/components/nightdesk/HomeBanner";
+import HomeContributions from "@/components/nightdesk/HomeContributions";
+import HomeFeed from "@/components/nightdesk/HomeFeed";
 
-import Header from '@/components/Header';
-import Hero from '@/components/Hero';
-import Footer from '@/components/Footer';
-import IntroSection from '@/components/IntroSection';
-import SiteStats from '@/components/SiteStats';
-import { useTheme } from '@/contexts/ThemeContext';
+export const revalidate = 60;
 
 export default function Home() {
-  const { theme } = useTheme();
-  
   return (
-    <div className={`min-h-screen flex flex-col overflow-x-hidden ${
-      theme === 'dark' 
-        ? 'bg-slate-950' 
-        : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'
-    }`}>
-      <Header />
-      <Hero />
-      <IntroSection />
-      <SiteStats />
-      <Footer />
-    </div>
+    <main className="home-page">
+      <HomeBanner />
+      <section className="moderation-note" aria-labelledby="moderation-title">
+        <div>
+          <ListChecks aria-hidden="true" />
+          <h2 id="moderation-title">Reviewed by the RateMyUnits team</h2>
+        </div>
+        <p>
+          You can write a review or share a study resource as a guest. Our team
+          checks every submission against the community guidelines before it
+          goes public. You can choose <strong>Skip Verification</strong> on
+          either form and we’ll still review your submission.
+        </p>
+        <p>
+          <Link href="/account/create">Create an account</Link> to save units
+          and resources, revisit your reviews and earn Credits.
+        </p>
+      </section>
+      <HomeFeed />
+      <HomeContributions />
+    </main>
   );
 }

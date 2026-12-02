@@ -1,0 +1,30 @@
+# RateMyUnits v2 release log
+
+## Current step · 2 December 2026
+
+Verified Netlify project rmutest serves ratemyunits.com from michaeld3n/RateMyUnits main. Previous production deploy 6a1c312d2ac0b30009172cc5 used commit 3484c9d. Exported all rows from the six baseline public tables into a private directory on Michael’s Mac. Counts were 82 reviews, 3 resources including unpublished rows, 491 units, 4 universities, zero review_votes and zero verification_files. Netlify published v2 commit 74c2834 in [deploy 6b0fde8e8a0b857d1dc3dbd7](https://app.netlify.com/projects/rmutest/deploys/6b0fde8e8a0b857d1dc3dbd7). The six production migrations completed together in one transaction. The final SQL result was true.
+
+**Production sign-in passed.** From /account/create on ratemyunits.com the owner selected Continue with Google, selected their Google account, approved access and returned to /account. The page showed Member since, profile setup and Sign out. Signing out restored the guest header. The owner can choose their own permanent username and university on a later sign-in.
+
+**Legacy data verified.** All six baseline tables had identical row counts after release. Every original row matched its backup by ID and every field. Both public resource detail pages and their original hosted files returned HTTP 200. Production guest submission, mail delivery and upload writes were outside this sign-in smoke test. The prior deploy and the release sequence below remain available for maintainers.
+
+## Access for maintainers
+
+| Service | Where and why |
+| --- | --- |
+| GitHub | michaeld3n/RateMyUnits contains the source. Use the release branch for review. Local Git passed a push dry run. |
+| Netlify | Open the existing project serving ratemyunits.com. Check its linked branch, previous production deploy and environment before promoting v2. |
+| Supabase | Use the existing production project lwqrebpvsqbyajuxzqxg for the release. The separate staging project etkcnuidytzntvexfgno has the six migrations and its own test accounts. |
+| Google Cloud | RateMyUnits Production owns the published OAuth client. RateMyUnits Staging owns the local test client. Both providers have been configured. |
+| Google account | Use the browser account picker for the final sign-in test. Ordinary students only need their Google account. |
+| Resend and Cloudflare R2 | Contact mail and study file hosting use the existing integrations. Their dashboards are needed only for delivery or storage troubleshooting. |
+
+## Release sequence
+
+1. Record the existing Netlify deploy and verify the production backup and migration state. Keep the original project, row IDs, file URLs and keys.
+2. Build the v2 release branch on Netlify and verify its preview, including the existing review and resource URLs.
+3. Coordinate the six migrations with publication because the voting migration changes legacy write grants. Follow the order in [local account testing](LOCAL_ACCOUNT_TESTING.md).
+4. On ratemyunits.com, open Sign in, complete Google consent, verify the return to the account page and sign out. Compare approved reviews and both original resources against the pre-release baseline.
+5. Record the deploy ID, commit, migration result and browser test outcome here. If release checks fail, use the previous deploy and its matching grants. Preserve new submissions.
+
+[Maintainer handoff and verified legacy counts](../CLAUDE.md)
