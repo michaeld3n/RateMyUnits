@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 
-// Only create Resend client if API key is configured
-const resendKey = process.env.RESEND_API_KEY;
+// Only create Resend client if an API key is configured. Falls back to the contact
+// form key, which is the same Resend account.
+const resendKey = process.env.RESEND_API_KEY || process.env.RESEND_CONTACT_API_KEY;
 const resend = resendKey ? new Resend(resendKey) : null;
 
 interface EmailReviewData {
@@ -36,15 +37,18 @@ interface EmailReviewData {
 
 export async function POST(request: NextRequest) {
   try {
-    if (!resend || !process.env.RESEND_API_KEY) {
-      console.error('RESEND_API_KEY not configured');
+    if (!resend) {
+      console.error('RESEND_API_KEY / RESEND_CONTACT_API_KEY not configured');
       return NextResponse.json(
         { error: 'Email service not configured' },
         { status: 500 }
       );
     }
 
-    const data: EmailReviewData = await request.json();
+    const data = (await request.json().catch(() => null)) as EmailReviewData | null;
+    if (!data || typeof data.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || !data.reviewCode || !data.unitCode) {
+      return NextResponse.json({ error: 'A valid email, review code and unit are required.' }, { status: 400 });
+    }
 
     // Generate email HTML
     const emailHtml = `
@@ -108,7 +112,7 @@ export async function POST(request: NextRequest) {
                   <td>
                     <p style="margin: 0 0 10px 0; font-size: 14px; color: #6b7280; font-weight: 600;">Overall Rating</p>
                     <p style="margin: 0; font-size: 32px; color: #f59e0b; font-weight: bold;">
-                      ${'⭐'.repeat(Math.floor(data.overallRating))}${'☆'.repeat(5 - Math.floor(data.overallRating))} ${data.overallRating.toFixed(1)}/5.0
+                      ${'⭐'.repeat(Math.round(data.overallRating))}${'☆'.repeat(5 - Math.round(data.overallRating))} ${(data.overallRating * 2).toFixed(1)}/10
                     </p>
                   </td>
                 </tr>
@@ -147,27 +151,27 @@ export async function POST(request: NextRequest) {
                     <table width="100%" cellpadding="8" cellspacing="0" style="margin-bottom: 15px;">
                       <tr>
                         <td style="font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb;">📚 Instruction</td>
-                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${data.ratings.instructional_clarity.toFixed(1)}/5</td>
+                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${(data.ratings.instructional_clarity * 2).toFixed(1)}/10</td>
                       </tr>
                       <tr>
                         <td style="font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb;">🎯 Difficulty</td>
-                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${data.ratings.difficulty.toFixed(1)}/5</td>
+                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${(data.ratings.difficulty * 2).toFixed(1)}/10</td>
                       </tr>
                       <tr>
                         <td style="font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb;">⏱️ Workload</td>
-                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${data.ratings.workload.toFixed(1)}/5</td>
+                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${(data.ratings.workload * 2).toFixed(1)}/10</td>
                       </tr>
                       <tr>
                         <td style="font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb;">✅ Assessment</td>
-                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${data.ratings.assessment_fairness.toFixed(1)}/5</td>
+                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${(data.ratings.assessment_fairness * 2).toFixed(1)}/10</td>
                       </tr>
                       <tr>
                         <td style="font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb;">📖 Content</td>
-                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${data.ratings.content_clarity.toFixed(1)}/5</td>
+                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${(data.ratings.content_clarity * 2).toFixed(1)}/10</td>
                       </tr>
                       <tr>
                         <td style="font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb;">🆘 Support</td>
-                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${data.ratings.support_access.toFixed(1)}/5</td>
+                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${(data.ratings.support_access * 2).toFixed(1)}/10</td>
                       </tr>
                     </table>
 
@@ -176,27 +180,27 @@ export async function POST(request: NextRequest) {
                     <table width="100%" cellpadding="8" cellspacing="0">
                       <tr>
                         <td style="font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb;">😊 Enjoyment</td>
-                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${data.ratings.enjoyment.toFixed(1)}/5</td>
+                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${(data.ratings.enjoyment * 2).toFixed(1)}/10</td>
                       </tr>
                       <tr>
                         <td style="font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb;">😰 Stress</td>
-                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${data.ratings.stress.toFixed(1)}/5</td>
+                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${(data.ratings.stress * 2).toFixed(1)}/10</td>
                       </tr>
                       <tr>
                         <td style="font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb;">💪 Value</td>
-                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${data.ratings.value_for_effort.toFixed(1)}/5</td>
+                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${(data.ratings.value_for_effort * 2).toFixed(1)}/10</td>
                       </tr>
                       <tr>
                         <td style="font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb;">💼 Career</td>
-                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${data.ratings.career_relevance.toFixed(1)}/5</td>
+                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${(data.ratings.career_relevance * 2).toFixed(1)}/10</td>
                       </tr>
                       <tr>
                         <td style="font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb;">🎓 Learning</td>
-                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${data.ratings.learning_value.toFixed(1)}/5</td>
+                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${(data.ratings.learning_value * 2).toFixed(1)}/10</td>
                       </tr>
                       <tr>
                         <td style="font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb;">⭐ Satisfaction</td>
-                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${data.ratings.satisfaction.toFixed(1)}/5</td>
+                        <td align="right" style="font-size: 13px; color: #1f2937; font-weight: 600; border-bottom: 1px solid #e5e7eb;">${(data.ratings.satisfaction * 2).toFixed(1)}/10</td>
                       </tr>
                     </table>
                   </td>
@@ -247,7 +251,7 @@ export async function POST(request: NextRequest) {
     // For testing: using onboarding@resend.dev (works without domain verification)
     // For production: verify your domain and use noreply@ratemyunits.com
     const { data: emailData, error } = await resend.emails.send({
-      from: 'RateMyUnits <onboarding@resend.dev>',
+      from: process.env.RESEND_FROM || 'RateMyUnits <onboarding@resend.dev>',
       to: [data.email],
       subject: `Your Review Copy - ${data.unitCode} | Review Code: ${data.reviewCode}`,
       html: emailHtml,

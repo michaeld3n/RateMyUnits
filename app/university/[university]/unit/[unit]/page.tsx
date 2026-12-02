@@ -208,64 +208,64 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
           {/* Row 1: Academic Components */}
           {review.instructional_clarity > 0 && (
             <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-sm">📚</span> <span className="hidden md:inline">Teaching: </span><span className="font-semibold">{review.instructional_clarity.toFixed(1)}</span>
+              <span className="text-sm">📚</span> <span className="hidden md:inline">Teaching: </span><span className="font-semibold">{(review.instructional_clarity * 2).toFixed(1)}<small className="opacity-60">/10</small></span>
             </span>
           )}
           {review.difficulty > 0 && (
             <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-sm">🎯</span> <span className="hidden md:inline">Difficulty: </span><span className="font-semibold">{review.difficulty.toFixed(1)}</span>
+              <span className="text-sm">🎯</span> <span className="hidden md:inline">Difficulty: </span><span className="font-semibold">{(review.difficulty * 2).toFixed(1)}<small className="opacity-60">/10</small></span>
             </span>
           )}
           {review.workload > 0 && (
             <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-sm">⏱️</span> <span className="hidden md:inline">Workload: </span><span className="font-semibold">{review.workload.toFixed(1)}</span>
+              <span className="text-sm">⏱️</span> <span className="hidden md:inline">Workload: </span><span className="font-semibold">{(review.workload * 2).toFixed(1)}<small className="opacity-60">/10</small></span>
             </span>
           )}
           {review.assessment_fairness > 0 && (
             <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-sm">✅</span> <span className="hidden md:inline">Assessment: </span><span className="font-semibold">{review.assessment_fairness.toFixed(1)}</span>
+              <span className="text-sm">✅</span> <span className="hidden md:inline">Assessment: </span><span className="font-semibold">{(review.assessment_fairness * 2).toFixed(1)}<small className="opacity-60">/10</small></span>
             </span>
           )}
           {review.content_clarity > 0 && (
             <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-sm">📖</span> <span className="hidden md:inline">Organization: </span><span className="font-semibold">{review.content_clarity.toFixed(1)}</span>
+              <span className="text-sm">📖</span> <span className="hidden md:inline">Organization: </span><span className="font-semibold">{(review.content_clarity * 2).toFixed(1)}<small className="opacity-60">/10</small></span>
             </span>
           )}
           {review.support_access > 0 && (
             <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-sm">🆘</span> <span className="hidden md:inline">Support: </span><span className="font-semibold">{review.support_access.toFixed(1)}</span>
+              <span className="text-sm">🆘</span> <span className="hidden md:inline">Support: </span><span className="font-semibold">{(review.support_access * 2).toFixed(1)}<small className="opacity-60">/10</small></span>
             </span>
           )}
           
           {/* Row 2: Experience Components */}
           {review.enjoyment > 0 && (
             <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-sm">😊</span> <span className="hidden md:inline">Enjoyment: </span><span className="font-semibold">{review.enjoyment.toFixed(1)}</span>
+              <span className="text-sm">😊</span> <span className="hidden md:inline">Enjoyment: </span><span className="font-semibold">{(review.enjoyment * 2).toFixed(1)}<small className="opacity-60">/10</small></span>
             </span>
           )}
           {review.stress > 0 && (
             <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-sm">😰</span> <span className="hidden md:inline">Stress: </span><span className="font-semibold">{review.stress.toFixed(1)}</span>
+              <span className="text-sm">😰</span> <span className="hidden md:inline">Stress: </span><span className="font-semibold">{(review.stress * 2).toFixed(1)}<small className="opacity-60">/10</small></span>
             </span>
           )}
           {review.value_for_effort > 0 && (
             <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-sm">💪</span> <span className="hidden md:inline">Value: </span><span className="font-semibold">{review.value_for_effort.toFixed(1)}</span>
+              <span className="text-sm">💪</span> <span className="hidden md:inline">Value: </span><span className="font-semibold">{(review.value_for_effort * 2).toFixed(1)}<small className="opacity-60">/10</small></span>
             </span>
           )}
           {review.career_relevance > 0 && (
             <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-sm">💼</span> <span className="hidden md:inline">Career: </span><span className="font-semibold">{review.career_relevance.toFixed(1)}</span>
+              <span className="text-sm">💼</span> <span className="hidden md:inline">Career: </span><span className="font-semibold">{(review.career_relevance * 2).toFixed(1)}<small className="opacity-60">/10</small></span>
             </span>
           )}
           {review.learning_value > 0 && (
             <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-sm">🎓</span> <span className="hidden md:inline">Learning: </span><span className="font-semibold">{review.learning_value.toFixed(1)}</span>
+              <span className="text-sm">🎓</span> <span className="hidden md:inline">Learning: </span><span className="font-semibold">{(review.learning_value * 2).toFixed(1)}<small className="opacity-60">/10</small></span>
             </span>
           )}
           {review.satisfaction > 0 && (
             <span className={`text-xs leading-tight ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              <span className="text-sm">⭐</span> <span className="hidden md:inline">Satisfaction: </span><span className="font-semibold">{review.satisfaction.toFixed(1)}</span>
+              <span className="text-sm">⭐</span> <span className="hidden md:inline">Satisfaction: </span><span className="font-semibold">{(review.satisfaction * 2).toFixed(1)}<small className="opacity-60">/10</small></span>
             </span>
           )}
         </div>

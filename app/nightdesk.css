@@ -672,3 +672,14 @@ a.uni-hero-eyebrow:hover {text-decoration:underline}
 .nd-review-form [data-section] :is(textarea,select,input):focus {border-color:var(--accent)!important;outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)!important}
 @media(max-width:600px){.nd-form-nav{gap:5px;padding:6px;top:4px}.nd-form-nav a{padding:4px 9px;font-size:12px}.nd-review-form [data-section]{border-radius:12px!important;border-left-width:3px!important}}
 @media(max-width:600px){.uni-controls{gap:6px}.uni-search input{padding:7px 0;font-size:14px}.uni-controls select{padding:7px 9px;font-size:14px}.uni-degree-grid a{padding:10px 12px}.uni-hero-stats div{padding:9px 11px}.uni-hero-stats dd{font-size:19px}}
+
+/* One content width for every page on desktop (matches the unit page).
+   The space either side of it is reserved for future ad rails. */
+.nd-shell {--page-max:1024px}
+.nd-page,.guide-page,.join-page,.home-stories,.about-body,.top-reviews {width:min(var(--page-max),100%)!important;max-width:none!important}
+.nd-page.nd-narrow {width:min(var(--page-max),100%)!important}
+.nd-page.nd-narrow>*:not(h1):not(.nd-lede) {max-width:800px}
+.home-page>:is(.moderation-note,.home-feed),.nd-footer {width:min(var(--page-max),100%);margin-inline:auto}
+/* Older Tailwind pages: their outermost centred container uses the same width */
+.nd-shell main :is(.max-w-7xl,.max-w-6xl,.max-w-5xl,.max-w-4xl).mx-auto:not(.mx-auto .mx-auto) {max-width:var(--page-max)!important;width:100%}
+.nd-shell [data-format=policy]>div {max-width:none}

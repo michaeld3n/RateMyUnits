@@ -90,14 +90,14 @@ export default function HowWeScorePage() {
         <h2><span className="guide-emoji" aria-hidden="true">⭐</span> The Basics</h2>
         <p>
           Each review consists of <strong>twelve individual ratings</strong> across different categories. 
-          All ratings use a 1-5 star scale, where:
+          Every rating is out of 10. You rate with five stars, and each half star is worth one point:
         </p>
         <ul>
-          <li><strong>1 star</strong> = Poor</li>
-          <li><strong>2 stars</strong> = Below Average</li>
-          <li><strong>3 stars</strong> = Average</li>
-          <li><strong>4 stars</strong> = Good</li>
-          <li><strong>5 stars</strong> = Excellent</li>
+          <li><strong>2/10</strong> (1 star) = Poor</li>
+          <li><strong>4/10</strong> (2 stars) = Below Average</li>
+          <li><strong>6/10</strong> (3 stars) = Average</li>
+          <li><strong>8/10</strong> (4 stars) = Good</li>
+          <li><strong>10/10</strong> (5 stars) = Excellent</li>
         </ul>
         <p>
           These twelve ratings are then <strong>aggregated to create an overall score</strong> for the unit.
@@ -140,7 +140,7 @@ export default function HowWeScorePage() {
         </ul>
         <p>
           <strong>Example:</strong> If a unit has 10 approved reviews with workload ratings of 
-          [3, 4, 2, 4, 3, 5, 3, 4, 3, 4], the displayed workload score would be 3.5 stars.
+          [6, 8, 4, 8, 6, 10, 6, 8, 6, 8] out of 10, the displayed workload score would be 7.0/10.
         </p>
       </section>
 

@@ -41,7 +41,8 @@ export async function POST(req: NextRequest) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
-        from: 'RateMyUnits <onboarding@resend.dev>',
+        // Set RESEND_FROM (e.g. RateMyUnits <noreply@ratemyunits.com>) once the domain is verified in Resend.
+        from: process.env.RESEND_FROM || 'RateMyUnits <onboarding@resend.dev>',
         to: ['michaeldengyt1@gmail.com'],
         subject: `RateMyUnits ${topic}: ${subject}`.slice(0, 200),
         text: `New contact form message from RateMyUnits\n\nType: ${topic}\nName: ${name}\nEmail: ${email}\nSubject: ${subject}${university ? `\nUniversity: ${university}` : ''}${unitCode ? `\nUnit(s): ${unitCode}` : ''}\n\nMessage:\n${message}\n\n---\nReply to: ${email}`,

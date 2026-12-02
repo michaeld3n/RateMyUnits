@@ -91,3 +91,9 @@ Michael asked that nothing is pushed until he approves it. This batch was checke
 - About: new "Why RateMyUnits exists" section covering unit reviews versus rating named staff, and free resource sharing compared with paid note sites.
 - University and degree pages: per-university data moved to `lib/university-profiles.ts`, with a shared `UniversityHero` header and themed degree grid, controls, unit grid, skeletons and statistics. Content is unchanged. The description is clamped to 4 lines on phones.
 - Not checked locally: staging has no review or resource data, so counts show 0 or "—". Email still needs Resend keys in Netlify.
+
+## Width standard and full API run · 2 December (Claude, NOT pushed)
+
+- One desktop content width: 1024 px (`--page-max` in `app/nightdesk.css`), matching the unit page. The space either side is reserved for ad rails. Measured at 1440 px on the unit, university, review form, resources, Explore, FAQ, Statistics and Privacy pages: all 1024 px wide at the same offsets. The home hero stays full-bleed.
+- API run on localhost against production data. All read endpoints returned 200 with live data (totals 82 and 2, per-university stats, per-unit reviews, bulk stats). All write endpoints rejected invalid input (400/401) without saving. **Failing:** `/api/send-review-copy` returns "Email service not configured" until `RESEND_API_KEY` is set. Notes: `/api/reviews/stats` returns `stats:null` (it reads a missing `unit_statistics` view and nothing uses it), and `/api/analytics/track` reports 0 visits (the `page_views` table is unused; GA4 handles analytics).
+- Statistics is dynamic. Review and resource counts come from four `force-dynamic` APIs on every visit, and the per-university resource counts cover all five categories. Units, degrees and majors come from the catalogue in `lib/data`.
