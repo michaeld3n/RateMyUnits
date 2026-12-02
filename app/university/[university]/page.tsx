@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 
 
 import AdUnit from '@/components/AdUnit';
+import { AD_SLOTS } from '@/lib/ads';
 import UnitCard from '@/components/UnitCard';
 import { useTheme } from '@/contexts/ThemeContext';
 import { getAllUnitsSync } from '@/lib/units-data';
@@ -239,6 +240,8 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
           <p>No degrees available for this university yet.</p>
         )}
       </section>
+
+      <AdUnit slot={AD_SLOTS.displayHorizontal} />
 
       <section id="units" className="scroll-mt-24" aria-labelledby="units-title">
         <div className="nd-heading">

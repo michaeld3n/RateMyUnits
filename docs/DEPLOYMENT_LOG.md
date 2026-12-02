@@ -97,3 +97,37 @@ Michael asked that nothing is pushed until he approves it. This batch was checke
 - One desktop content width: 1024 px (`--page-max` in `app/nightdesk.css`), matching the unit page. The space either side is reserved for ad rails. Measured at 1440 px on the unit, university, review form, resources, Explore, FAQ, Statistics and Privacy pages: all 1024 px wide at the same offsets. The home hero stays full-bleed.
 - API run on localhost against production data. All read endpoints returned 200 with live data (totals 82 and 2, per-university stats, per-unit reviews, bulk stats). All write endpoints rejected invalid input (400/401) without saving. **Failing:** `/api/send-review-copy` returns "Email service not configured" until `RESEND_API_KEY` is set. Notes: `/api/reviews/stats` returns `stats:null` (it reads a missing `unit_statistics` view and nothing uses it), and `/api/analytics/track` reports 0 visits (the `page_views` table is unused; GA4 handles analytics).
 - Statistics is dynamic. Review and resource counts come from four `force-dynamic` APIs on every visit, and the per-university resource counts cover all five categories. Units, degrees and majors come from the catalogue in `lib/data`.
+
+## Release · 2 December, evening (Claude)
+
+Everything below was checked on `localhost:4319` against production data (`node scripts/dev-live.mjs`, launch config `ratemyunits-live-data`) before this push. Michael approved the push.
+
+### Already live (pushed as 9357751)
+- **Home:** "Discover your …" headline with a rotating ending, "Find your university" and "Share notes free" buttons, and the new subline. The **Most helpful reviews** card sits beside the headline: the 20 approved reviews with text and the most helpful votes. It shows one card at a time, slides up to the next, and shows controls only on hover or focus. On phones it swipes, with its controls below the card. File sharing leads the story sections, with selling points.
+- **Explore:** overview only, plus the "Don't see your university or unit?" panel. **Contact:** themed topic cards (add a university, add a unit, report a problem, suggest an idea), `?topic=` preselect, university and unit fields, Instagram DM. **About:** "Why RateMyUnits exists" (unit reviews versus rating named staff, and free resource sharing).
+- **Account create page:** explains the benefits and Credits and says an account is optional.
+- **University and degree pages:** shared `UniversityHero` header, profiles moved to `lib/university-profiles.ts`.
+- **Themed pages:** How we score, Guidelines, Terms and Privacy rebuilt with shared `guide-*` classes and unchanged text. FAQ, Statistics, Universities, Regions, Australia, New Zealand and Work with us got left-aligned headers.
+- **Unit card:** rating-coloured edge, code tag, icon counts. **Review form:** numbered sections turn green with a ✓ when complete (existing completion logic), and a sticky section bar marks finished steps.
+- **Email:** review copies fall back to `RESEND_CONTACT_API_KEY`, the sender is configurable with `RESEND_FROM`, and review-copy input is validated.
+
+### This push
+- **Ratings out of 10 everywhere:** unit review category scores (were /5), the review-copy email (was /5) and the How we score wording ("each half star is one point"). Storage remains five-point; display doubles it.
+- **Layout:** the home page and footer are full width again (a site-wide 1024px rule had squeezed them). **1024px applies only to unit pages** (unit, review form, resources list, resource, upload; class `unit-scope`), leaving ad gutters. Explore, university, degree and info pages keep their original widths. Checked at 1440px: the footer spans the full width and reaches the bottom of short pages, and the sidebar fills the full height while scrolling and meets the footer.
+- **Phone text:** the root font size is 14px below 600px, with smaller headings, feeds, stories, footer and guide cards. The hero keeps its own sizes.
+- **Ads (slot IDs in `lib/ads.ts`):**
+  - Display 1 `2190904160` (horizontal): unit page between ratings and reviews; resources list after the list; university page between degrees and units; degree page between majors and units; Explore between search and map; end of Statistics, FAQ and About.
+  - Display 2 `8251161464` (vertical): `AdRails`, sticky 160px rails in both unit-page gutters, mounted only on screens ≥1600px so no ad is requested into a hidden box.
+  - Multiplex `8900616896`: end of the unit, resource and degree pages, and near the bottom of the home page.
+  - The older `9606330226` stays at the bottom of Explore, university, Universities and Regions.
+  - No manual ads on forms, account, contact, thank-you or policy pages, or in the footer (AdSense rules on low-content pages and accidental clicks).
+  - The AdSense script loads on every page (including home, for overlay formats), and `google-adsense-account` meta is set.
+
+### AdSense dashboard settings (Michael)
+Ads → By site → ratemyunits.com → Edit: Auto ads **on**; Overlay formats **Anchor on, Vignette on, Side rail off** (manual rails cover unit-page gutters); In-page formats **Banner off, Multiplex off**; Intent-driven formats **off**. Overlay formats exist only in Auto ads. Optional: Ads → Page exclusions → `ratemyunits.com/` → "Remove in-page ads" (this also removes the home Multiplex).
+
+### Still open
+- Netlify needs `RESEND_CONTACT_API_KEY` (same value as local) for the contact form and review copies. Review copies to students also need ratemyunits.com verified in Resend and `RESEND_FROM` set.
+- Migrations 7 and 8 not applied (staging first).
+- Delete the two RMU-QA-F4C7 test rows.
+- The unit page, review form and resource pages still use older inner markup with theme CSS (◐ in the page audit).

@@ -1,6 +1,8 @@
 'use client';
 
 import { Search } from 'lucide-react';
+import AdUnit from '@/components/AdUnit';
+import { AD_SLOTS } from '@/lib/ads';
 import UniversityHero from '@/components/nightdesk/UniversityHero';
 import { universityProfiles } from '@/lib/university-profiles';
 import { useState, useEffect, useRef } from 'react';
@@ -331,6 +333,8 @@ export default function DegreePage() {
         </section>
       )}
 
+      <AdUnit slot={AD_SLOTS.displayHorizontal} />
+
       <section aria-labelledby="degree-units-title">
         <div className="nd-heading">
           <h2 id="degree-units-title">Browse from {units.length} {units.length === 1 ? 'unit' : 'units'}</h2>
@@ -411,6 +415,7 @@ export default function DegreePage() {
           </>
         )}
       </section>
+      <AdUnit slot={AD_SLOTS.multiplex} format="autorelaxed" className="mt-8" />
     </main>
   );
 }

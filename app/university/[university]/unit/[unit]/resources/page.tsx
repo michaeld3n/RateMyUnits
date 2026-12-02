@@ -1,6 +1,9 @@
 'use client';
 
 import VoteButtons from '@/components/nightdesk/VoteButtons';
+import AdUnit from '@/components/AdUnit';
+import AdRails from '@/components/AdRails';
+import { AD_SLOTS } from '@/lib/ads';
 import { useEffect, useState } from 'react';
 
 
@@ -344,6 +347,7 @@ export default function ResourcesPage() {
     <div className={`min-h-screen relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
 
       <main data-format="resources" className="unit-scope pt-16 md:pt-24 pb-6 md:pb-16 relative z-10">
+        <AdRails />
         <div className="max-w-7xl mx-auto px-2 md:px-6">
 
           {/* Breadcrumb */}
@@ -606,6 +610,8 @@ export default function ResourcesPage() {
               Submit a Resource
             </Link>
           </div>
+          {/* Ad — after the resource list and its call to action */}
+          <AdUnit slot={AD_SLOTS.displayHorizontal} className="mt-10 md:mt-12" />
         </div>
       </main>
 

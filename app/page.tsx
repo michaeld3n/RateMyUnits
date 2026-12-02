@@ -3,6 +3,8 @@ import { ListChecks } from "lucide-react";
 import HomeBanner from "@/components/nightdesk/HomeBanner";
 import HomeContributions from "@/components/nightdesk/HomeContributions";
 import HomeFeed from "@/components/nightdesk/HomeFeed";
+import AdUnit from "@/components/AdUnit";
+import { AD_SLOTS } from "@/lib/ads";
 import TopReviews from "@/components/nightdesk/TopReviews";
 
 export const revalidate = 60;
@@ -29,6 +31,9 @@ export default function Home() {
       </section>
       <HomeFeed />
       <HomeContributions />
+      <section className="home-ad" aria-label="Advertisement">
+        <AdUnit slot={AD_SLOTS.multiplex} format="autorelaxed" />
+      </section>
     </main>
   );
 }

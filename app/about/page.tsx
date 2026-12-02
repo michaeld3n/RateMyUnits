@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FolderOpen, MessageSquareText } from "lucide-react";
+import AdUnit from "@/components/AdUnit";
+import { AD_SLOTS } from "@/lib/ads";
 
 const features = [
   {
@@ -184,6 +186,7 @@ export default function AboutPage() {
             the sidebar for more reading room.
           </p>
         </section>
+        <AdUnit slot={AD_SLOTS.displayHorizontal} className="mt-8" />
       </div>
     </main>
   );

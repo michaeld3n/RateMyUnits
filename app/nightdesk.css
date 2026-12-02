@@ -715,3 +715,15 @@ a.uni-hero-eyebrow:hover {text-decoration:underline}
   .contact-page h1{font-size:28px!important}
   .uni-hero .uni-hero-description{font-size:13.5px}
 }
+
+/* Vertical ad rails in the unit-page gutters (wide screens only) */
+.unit-scope {position:relative}
+.ad-rail {display:none}
+@media(min-width:1600px){
+  .ad-rail {display:block;position:absolute;top:0;bottom:0;width:160px;pointer-events:none}
+  .ad-rail-left {left:calc(((100% - 1024px) / 2 - 160px) / 2)}
+  .ad-rail-right {right:calc(((100% - 1024px) / 2 - 160px) / 2)}
+  .ad-rail-inner {position:sticky;top:96px;pointer-events:auto}
+}
+.ad-slot {margin-block:8px}
+.home-ad {padding:8px clamp(20px,5vw,80px) clamp(24px,4vw,48px)}

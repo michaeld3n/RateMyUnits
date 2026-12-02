@@ -3,6 +3,7 @@ import Map from "@/components/nightdesk/Map";
 import Link from "next/link";
 import { BookPlus, School } from "lucide-react";
 import AdUnit from "@/components/AdUnit";
+import { AD_SLOTS } from "@/lib/ads";
 
 // One overview page. The old ?view=universities / ?view=regions links still land
 // here, and /universities and /regions keep working as standalone pages.
@@ -36,6 +37,7 @@ export default function Explore() {
         <h2>Search the catalogue</h2>
         <CatalogueSearch />
       </section>
+      <AdUnit slot={AD_SLOTS.displayHorizontal} className="mt-8" />
       <section>
         <h2>Campus map</h2>
         <Map />

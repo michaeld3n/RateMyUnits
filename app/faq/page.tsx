@@ -5,6 +5,8 @@ import { useTheme } from '@/contexts/ThemeContext';
 
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import AdUnit from '@/components/AdUnit';
+import { AD_SLOTS } from '@/lib/ads';
 
 const faqs = [
 	{
@@ -280,6 +282,7 @@ export default function FAQPage() {
 							</svg>
 						</a>
 					</motion.div>
+					<AdUnit slot={AD_SLOTS.displayHorizontal} className="mt-10" />
 				</div>
 			</main>
 

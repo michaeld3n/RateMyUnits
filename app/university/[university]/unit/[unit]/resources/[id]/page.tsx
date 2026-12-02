@@ -2,6 +2,9 @@
 
 import SaveButton from '@/components/nightdesk/SaveButton';
 import VoteButtons from '@/components/nightdesk/VoteButtons';
+import AdUnit from '@/components/AdUnit';
+import AdRails from '@/components/AdRails';
+import { AD_SLOTS } from '@/lib/ads';
 import { useEffect, useState } from 'react';
 
 
@@ -154,6 +157,7 @@ export default function ResourceDetailPage() {
   return (
     <div className={`min-h-screen ${bg}`}>
       <main data-format="resources" className="unit-scope pt-16 md:pt-24 pb-6 md:pb-16">
+        <AdRails />
         <div className="max-w-6xl mx-auto px-2 md:px-6">
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="unit-crumbs">
@@ -296,6 +300,8 @@ export default function ResourceDetailPage() {
               <VoteButtons kind="resources" id={resource.id} likes={resource.like_count} dislikes={resource.dislike_count}/>
             </div>
           </div>
+          {/* Ad — native "related" grid after the resource */}
+          <AdUnit slot={AD_SLOTS.multiplex} format="autorelaxed" className="mt-8 md:mt-10" />
         </div>
       </main>
     </div>

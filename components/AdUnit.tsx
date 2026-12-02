@@ -28,11 +28,13 @@ interface AdUnitProps {
   /** Ad unit slot ID from your AdSense dashboard */
   slot: string;
   /** AdSense format. Defaults to "auto" (responsive) */
-  format?: 'auto' | 'rectangle' | 'horizontal' | 'vertical';
+  format?: 'auto' | 'rectangle' | 'horizontal' | 'vertical' | 'autorelaxed';
   /** Enable full-width responsive scaling. Defaults to true */
   responsive?: boolean;
   /** Extra classes on the wrapper */
   className?: string;
+  /** Reserved height while the ad loads (px). */
+  minHeight?: number;
 }
 
 export default function AdUnit({
@@ -40,6 +42,7 @@ export default function AdUnit({
   format = 'auto',
   responsive = true,
   className = '',
+  minHeight = 90,
 }: AdUnitProps) {
   const pushed = useRef(false);
   const [adBlocked, setAdBlocked] = useState(false);
@@ -91,14 +94,14 @@ export default function AdUnit({
   if (adBlocked) return null;
 
   return (
-    <div className={`overflow-hidden text-center w-full ${className}`}>
+    <div className={`ad-slot overflow-hidden text-center w-full ${className}`} aria-label="Advertisement">
       <ins
         className="adsbygoogle"
-        style={{ display: 'block', width: '100%', minHeight: '90px' }}
+        style={{ display: 'block', width: '100%', minHeight: `${minHeight}px` }}
         data-ad-client={PUBLISHER_ID}
         data-ad-slot={slot}
         data-ad-format={format}
-        data-full-width-responsive={responsive ? 'true' : 'false'}
+        {...(format === 'autorelaxed' ? {} : { 'data-full-width-responsive': responsive ? 'true' : 'false' })}
       />
     </div>
   );

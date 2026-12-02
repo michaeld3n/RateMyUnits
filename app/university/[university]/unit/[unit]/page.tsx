@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 
 
 import AdUnit from '@/components/AdUnit';
+import AdRails from '@/components/AdRails';
+import { AD_SLOTS } from '@/lib/ads';
 import Link from 'next/link';
 import SaveButton from '@/components/nightdesk/SaveButton';
 import { useParams } from 'next/navigation';
@@ -385,6 +387,7 @@ export default function UnitPage() {
       
 
       <main className="unit-scope pt-16 md:pt-24 pb-6 md:pb-16 relative z-10">
+        <AdRails />
         <div className="max-w-5xl mx-auto px-2 md:px-6">
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="unit-crumbs">
@@ -732,6 +735,9 @@ export default function UnitPage() {
 
           </div>
 
+          {/* Ad: between the ratings summary and the reviews */}
+          <AdUnit slot={AD_SLOTS.displayHorizontal} className="my-4 md:my-6" />
+
           {/* Reviews Section */}
           <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-xl md:rounded-3xl shadow-xl p-3 md:p-10`}>
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-0 mb-4 md:mb-8">
@@ -1010,8 +1016,8 @@ export default function UnitPage() {
           </div>
         </div>
       </main>
-      {/* Ad — above footer */}
-      <AdUnit slot="9606330226" className="max-w-4xl mx-auto px-4 py-6" />
+      {/* Ad — native "related" grid at the end of the page */}
+      <AdUnit slot={AD_SLOTS.multiplex} format="autorelaxed" className="max-w-[1024px] mx-auto px-4 py-6" />
     </div>
   );
 }

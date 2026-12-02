@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import AdUnit from '@/components/AdUnit';
+import { AD_SLOTS } from '@/lib/ads';
 
 
 import { useTheme } from '@/contexts/ThemeContext';
@@ -360,6 +362,7 @@ export default function StatisticsPage() {
               </a>
             </div>
           </div>
+          <AdUnit slot={AD_SLOTS.displayHorizontal} className="mt-10" />
         </div>
       </main>
     </div>
