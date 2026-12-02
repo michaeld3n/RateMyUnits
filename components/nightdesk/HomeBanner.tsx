@@ -13,14 +13,13 @@ import { backgroundImages } from "@/contexts/BackgroundContext";
 import { campusPhotos } from "@/lib/campus-photos";
 import LiveTotals from "./LiveTotals";
 
-// Rotating end of the headline. The first entry is what search engines and
-// reduced-motion visitors see.
+// Rotating end of the headline. The first entry is what reduced-motion visitors see.
 const HEADLINE_ENDINGS = [
   "next unit.",
+  "study notes.",
   "electives.",
   "major.",
-  "university.",
-  "study notes.",
+  "exam prep.",
 ];
 
 const firstSlide = backgroundImages.indexOf(campusPhotos.usyd);
@@ -85,21 +84,24 @@ export default function HomeBanner() {
             <img src="/rmu-mark-180.png" alt="" />
             RateMyUnits
           </div>
-          <h1 id="home-title" aria-label="Choose your next unit.">
-            Choose your
+          <h1 id="home-title" aria-label="Find your next unit.">
+            Find your
             <br />
             <em key={ending} className="headline-ending" aria-hidden="true">
               {HEADLINE_ENDINGS[ending]}
             </em>
           </h1>
           <p>
-            Student reviews and shared study resources from universities across
-            Australia and New Zealand.
+            Honest student reviews and free study-note sharing for universities
+            across Australia and New Zealand.
           </p>
           <div className="landing-actions">
             <Link href="/explore">
-              Choose your university
+              Discover your university
             </Link>
+            <a href="#study-resources">
+              Share notes free
+            </a>
             <a href="#student-activity">
               Latest reviews <ArrowDown size={16} />
             </a>

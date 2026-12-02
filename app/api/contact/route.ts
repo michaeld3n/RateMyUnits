@@ -1,73 +1,58 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-interface ContactFormData {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-  feedbackType: string;
-}
+const TOPICS: Record<string, string> = {
+  bug: 'Bug report',
+  feature: 'Feature suggestion',
+  'suggest-unit': 'Missing unit or university',
+  general: 'General feedback',
+  other: 'Other',
+};
+const LIMITS = { name: 100, email: 200, subject: 150, message: 5000 } as const;
 
 export async function POST(req: NextRequest) {
+  const body = await req.json().catch(() => null);
+  const field = (key: keyof typeof LIMITS) =>
+    typeof body?.[key] === 'string' ? body[key].trim() : '';
+  const name = field('name'), email = field('email'), subject = field('subject'), message = field('message');
+  const topic = TOPICS[body?.feedbackType] ?? 'Other';
+
+  // Validate before anything else so bad requests never reach the mail provider.
+  if (!name || !email || !subject || !message)
+    return NextResponse.json({ error: 'Please fill in every field.' }, { status: 400 });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
+  for (const [key, max] of Object.entries(LIMITS))
+    if (field(key as keyof typeof LIMITS).length > max)
+      return NextResponse.json({ error: `Your ${key} is too long (max ${max} characters).` }, { status: 400 });
+
+  const key = process.env.RESEND_CONTACT_API_KEY || process.env.RESEND_API_KEY;
+  if (!key) {
+    console.error('Contact form: RESEND_CONTACT_API_KEY / RESEND_API_KEY is not set');
+    return NextResponse.json(
+      { error: 'Messages can’t be sent right now. Please DM us on Instagram @ratemyunits.' },
+      { status: 503 },
+    );
+  }
+
   try {
-    const body = await req.json() as ContactFormData;
-    const { name, email, subject, message, feedbackType } = body;
-
-    const feedbackTypeLabels: Record<string, string> = {
-      bug: '🐛 Bug Report',
-      feature: '💡 Feature Suggestion',
-      'suggest-unit': '📚 Suggest a Unit',
-      general: '⭐ General Feedback',
-      other: '📧 Other'
-    };
-
-    const emailContent = `
-New Contact Form Submission from RateMyUnits
-
-Type: ${feedbackTypeLabels[feedbackType] || 'Unknown'}
-Name: ${name}
-Email: ${email}
-Subject: ${subject}
-
-Message:
-${message}
-
----
-Reply to: ${email}
-    `;
-
-    const key = process.env.RESEND_CONTACT_API_KEY || process.env.RESEND_API_KEY;
-    if (!key) return NextResponse.json({error:'Contact delivery is unavailable.'},{status:503});
-    // Send email using Resend
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${key}`,
-      },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         from: 'RateMyUnits <onboarding@resend.dev>',
         to: ['michaeldengyt1@gmail.com'],
-        subject: `RateMyUnits ${feedbackTypeLabels[feedbackType] || 'Contact'}: ${subject}`,
-        text: emailContent,
+        subject: `RateMyUnits ${topic}: ${subject}`.slice(0, 200),
+        text: `New contact form message from RateMyUnits\n\nType: ${topic}\nName: ${name}\nEmail: ${email}\nSubject: ${subject}\n\nMessage:\n${message}\n\n---\nReply to: ${email}`,
         reply_to: email,
       }),
     });
-
     if (!response.ok) {
-      throw new Error('Failed to send email');
+      console.error('Contact form: Resend returned', response.status, await response.text().catch(() => ''));
+      return NextResponse.json({ error: 'Your message could not be sent. Please try again.' }, { status: 502 });
     }
-
-    return NextResponse.json({ 
-      success: true, 
-      message: 'Message sent successfully' 
-    }, { status: 200 });
-
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Contact form error:', error);
-    return NextResponse.json({ 
-      success: false, 
-      message: 'Failed to send message' 
-    }, { status: 500 });
+    return NextResponse.json({ error: 'Your message could not be sent. Please try again.' }, { status: 500 });
   }
 }

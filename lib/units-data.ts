@@ -345,9 +345,11 @@ export function getAllUnitsSync(): Unit[] {
 
 // Completely synchronous version - NO async at all - EXPORTED
 export function getUnitBySlugSync(universitySlug: string, unitSlug: string): Unit | null {
+  // Case-insensitive: USYD ids are lowercase (buss1030), UWA ids uppercase (STAT1520),
+  // and students share links in either form.
+  const wanted = decodeURIComponent(unitSlug).toLowerCase();
   const foundUnit = allUnits.find(
-    unit => unit.universitySlug === universitySlug && unit.id === unitSlug
+    unit => unit.universitySlug === universitySlug && unit.id.toLowerCase() === wanted
   );
-  console.log('🔍 getUnitBySlugSync called:', { universitySlug, unitSlug, found: !!foundUnit, faculty: foundUnit?.faculty });
   return foundUnit || null;
 }

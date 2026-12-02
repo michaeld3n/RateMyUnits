@@ -224,8 +224,11 @@ export default function SubmitResource() {
             {/* Title */}
             <div className="mb-2 md:mb-8 text-center">
               <h1 className={`text-xl md:text-4xl font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                Submit Resource
+                Share a study resource
               </h1>
+              <p className={`text-sm md:text-base mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                Free hosting for your notes, practice questions and guides. No account needed.
+              </p>
               <Link
                 href={`/university/${universitySlug}/unit/${unitSlug}`}
                 className={`text-sm md:text-lg font-semibold hover:underline ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'}`}

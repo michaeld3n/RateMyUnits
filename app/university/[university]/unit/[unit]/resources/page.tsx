@@ -95,11 +95,11 @@ function formatDate(dateString: string): string {
 }
 
 const categoryLabels: Record<string, string> = {
-  assignments: '📝 Assignments',
-  exams: '📄 Exams',
-  quizzes: '🎯 Quizzes',
-  practicals: '🔬 Practicals',
-  general_notes: '📚 General Notes',
+  assignments: 'Assignments',
+  exams: 'Exams',
+  quizzes: 'Quizzes',
+  practicals: 'Practicals',
+  general_notes: 'General Notes',
 };
 
 // ─── Resource Card ────────────────────────────────────────────────────────────
@@ -116,14 +116,14 @@ function ResourceCard({
 }) {
   const typeMeta = {
     google_drive: {
-      label: '🔗 Google Drive',
+      label: 'Google Drive',
       color:
         theme === 'dark'
           ? 'bg-blue-900/60 text-blue-200'
           : 'bg-blue-100 text-blue-800',
     },
     text: {
-      label: '📝 Text',
+      label: 'Text',
       color:
         theme === 'dark'
           ? 'bg-purple-900/60 text-purple-200'
@@ -211,7 +211,7 @@ function ResourceCard({
             {embedUrl ? (
               <div className={`rounded-lg overflow-hidden border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
                 <div className={`px-3 py-1.5 flex items-center justify-between text-xs ${theme === 'dark' ? 'bg-slate-800 text-gray-400' : 'bg-gray-50 text-gray-500'}`}>
-                  <span>📄 Preview</span>
+                  <span>Preview</span>
                   <a
                     href={resource.content}
                     target="_blank"

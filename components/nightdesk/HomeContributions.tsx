@@ -1,8 +1,42 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpenText, Files, MapPin } from "lucide-react";
+import { BookOpenText, Check, Files, MapPin } from "lucide-react";
 
-const stories = [
+type Story = {
+  id: string;
+  label: string;
+  Icon: typeof Files;
+  title: string;
+  paragraphs: string[];
+  points?: string[];
+  photo: string;
+  alt: string;
+  links: string[][];
+};
+
+const stories: Story[] = [
+  {
+    id: "study-resources",
+    label: "Free study file sharing",
+    Icon: Files,
+    title: "Share your notes for free. Find the ones you need.",
+    paragraphs: [
+      "RateMyUnits is a free home for student study files. Upload the revision sheet you made for finals, your practice questions or your lab guide, and it stays with that unit for every student who takes it next.",
+      "Looking for material? Open your unit’s resources page to browse approved notes, preview files in the browser and save the ones you want to My saves.",
+    ],
+    points: [
+      "Free to upload and free to download",
+      "No account needed: share as a guest or as Anonymous Student",
+      "PDF, Word, PowerPoint and Excel up to 20 MB, or a Google Drive link",
+      "Checked by our team before it goes live, and organised by unit",
+    ],
+    photo: "/images/universities/img-17.jpg",
+    alt: "Outdoor study spaces on a green campus lawn",
+    links: [
+      ["Share your notes", "/explore"],
+      ["Sharing guidelines", "/guidelines"],
+    ],
+  },
   {
     id: "student-reviews",
     label: "Student reviews",
@@ -18,23 +52,6 @@ const stories = [
     links: [
       ["Find a unit to review", "/explore?view=universities"],
       ["How ratings work", "/how-we-score"],
-    ],
-  },
-  {
-    id: "study-resources",
-    label: "Free resource sharing",
-    Icon: Files,
-    title: "Your notes could be someone’s starting point.",
-    paragraphs: [
-      "That revision sheet you made for finals, a set of practice questions you wrote, or your guide to a tricky practical can help the next group of students taking the same unit.",
-      "RateMyUnits hosts student study files for free. Open the unit’s resources page to upload your own file up to 20 MB or share a Google Drive link. Once approved, it sits with the unit so future students can find it.",
-      "Looking for material? Browse the approved uploads for your unit and open a preview or follow the resource link.",
-    ],
-    photo: "/images/universities/img-17.jpg",
-    alt: "Outdoor study spaces on a green campus lawn",
-    links: [
-      ["Find resources for your unit", "/explore"],
-      ["Sharing guidelines", "/guidelines"],
     ],
   },
   {
@@ -59,7 +76,7 @@ export default function HomeContributions() {
   return (
     <div className="home-stories">
       {stories.map(
-        ({ id, label, Icon, title, paragraphs, photo, alt, links }) => (
+        ({ id, label, Icon, title, paragraphs, points, photo, alt, links }) => (
           <section className="home-story" aria-labelledby={id} key={id}>
             <div className="story-image">
               <Image
@@ -78,6 +95,16 @@ export default function HomeContributions() {
               {paragraphs.map((p) => (
                 <p key={p}>{p}</p>
               ))}
+              {points && (
+                <ul className="story-points">
+                  {points.map((point) => (
+                    <li key={point}>
+                      <Check size={17} aria-hidden="true" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className="story-links">
                 {links.map(([text, url]) => (
                   <Link key={url} href={url}>

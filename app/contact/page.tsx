@@ -1,241 +1,119 @@
 'use client';
 
-import { useState } from 'react';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { BookPlus, Bug, CircleHelp, Instagram, Lightbulb, Mail, Send } from 'lucide-react';
 
+const TOPICS = [
+  { value: 'bug', label: 'Report a bug' },
+  { value: 'feature', label: 'Suggest a feature' },
+  { value: 'suggest-unit', label: 'Missing unit or university' },
+  { value: 'general', label: 'General feedback' },
+  { value: 'other', label: 'Something else' },
+];
 
+const EMPTY = { name: '', email: '', subject: '', message: '', feedbackType: 'bug' };
 
 export default function ContactPage() {
-  const { theme } = useTheme();
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-    feedbackType: 'bug'
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [form, setForm] = useState(EMPTY);
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [error, setError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const update = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setForm({ ...form, [e.target.name]: e.target.value });
+
+  async function submit(e: FormEvent) {
     e.preventDefault();
-    
-    // Validate all fields are filled
-    if (!formData.name || !formData.email || !formData.subject || !formData.message) {
-      setSubmitStatus('error');
-      return;
-    }
-    
-    setIsSubmitting(true);
-    setSubmitStatus('idle');
-
+    setState('sending');
+    setError('');
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
       });
-
       if (response.ok) {
-        setSubmitStatus('success');
-        setFormData({
-          name: '',
-          email: '',
-          subject: '',
-          message: '',
-          feedbackType: 'bug'
-        });
-      } else {
-        setSubmitStatus('error');
+        setState('sent');
+        setForm(EMPTY);
+        return;
       }
-    } catch (error) {
-      setSubmitStatus('error');
-    } finally {
-      setIsSubmitting(false);
+      const body = await response.json().catch(() => ({}));
+      setError(body.error || 'Your message could not be sent. Please try again.');
+    } catch {
+      setError('Your message could not be sent. Check your connection and try again.');
     }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
+    setState('error');
+  }
 
   return (
-    <>
-      <main data-format="help" className={`min-h-screen pt-16 md:pt-28 relative overflow-hidden ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
-        {/* Hero Background Images - REMOVED */}
-        
-        <div className="max-w-4xl mx-auto px-2 md:px-6 pb-6 md:pb-20 relative z-10">
-          <div className={`rounded-lg md:rounded-2xl shadow-xl p-2.5 md:p-8 lg:p-12 ${
-            theme === 'dark' 
-              ? 'bg-slate-900/90 border border-slate-700' 
-              : 'bg-white/90 border border-gray-200'
-          }`}>
-            <div className="text-center mb-3 md:mb-12">
-              <h1 className={`text-lg md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-1.5 md:mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                Get in <span className="text-blue-600">Touch</span>
-              </h1>
-              <p className={`text-sm md:text-base lg:text-xl max-w-2xl mx-auto px-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                Have feedback, found a bug, or want to suggest a feature? We&apos;d love to hear from you!
-              </p>
-            </div>
+    <main className="nd-page contact-page">
+      <section className="contact-intro">
+        <h1>Get in touch</h1>
+        <p className="nd-lede">
+          Found a bug, missing a unit, or have an idea? Every message goes straight to the
+          RateMyUnits team.
+        </p>
+        <ul className="contact-reasons">
+          <li><Bug aria-hidden="true" /><span><strong>Something broken?</strong> Tell us the page and what happened.</span></li>
+          <li><BookPlus aria-hidden="true" /><span><strong>Missing a unit or university?</strong> Send the unit code and we’ll add it.</span></li>
+          <li><Lightbulb aria-hidden="true" /><span><strong>Ideas welcome.</strong> Most new features started as a student’s suggestion.</span></li>
+        </ul>
+        <nav className="contact-links" aria-label="Other ways to get help">
+          <Link href="/faq"><CircleHelp aria-hidden="true" size={17} /> FAQ</Link>
+          <Link href="/guidelines"><Mail aria-hidden="true" size={17} /> Community guidelines</Link>
+          <a href="https://www.instagram.com/ratemyunits" target="_blank" rel="noreferrer">
+            <Instagram aria-hidden="true" size={17} /> @ratemyunits
+          </a>
+        </nav>
+      </section>
 
-              {/* Suggest a Unit Section */}
-            <div className={`rounded-lg md:rounded-2xl p-2 md:p-6 mb-2 md:mb-8 ${theme === 'dark' ? 'bg-gradient-to-r from-blue-900/30 to-purple-900/30 border border-blue-800' : 'bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200'}`}>
-              <div className="flex items-start gap-1.5 md:gap-4">
-              <div className="text-base md:text-2xl lg:text-3xl">📚</div>
-              <div>
-                <h2 className={`text-sm md:text-base lg:text-xl font-bold mb-0.5 md:mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  Missing a Unit or University?
-                </h2>
-                <p className={`text-sm lg:text-base leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                  Can&apos;t find your unit or university? Help us grow! Select &quot;Suggest a Unit&quot; below and let us know what&apos;s missing. We&apos;ll do our best to add it to the platform.
-                </p>
-              </div>
-              </div>
-            </div>
-
-            {/* Contact Form */}
-            <div className={`rounded-lg md:rounded-2xl p-2.5 md:p-8 ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} shadow-lg`}>
-              <form onSubmit={handleSubmit} className="space-y-2 md:space-y-6">
-              {/* Feedback Type */}
-              <div>
-                <label className={`block text-sm font-semibold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                  What&apos;s this about?
-                </label>
-                <select
-                  name="feedbackType"
-                  value={formData.feedbackType}
-                  onChange={handleChange}
-                  className={`w-full px-3 md:px-4 py-2 md:py-3 rounded-lg border text-sm ${
-                    theme === 'dark'
-                      ? 'bg-slate-700 border-slate-600 text-white'
-                      : 'bg-white border-gray-300 text-gray-900'
-                  } focus:outline-none focus:ring-2 focus:ring-blue-500`}
-                  required
-                >
-                  <option value="bug">🐛 Bug Report</option>
-                  <option value="feature">💡 Feature Suggestion</option>
-                  <option value="suggest-unit">📚 Suggest a Unit</option>
-                  <option value="general">⭐ General Feedback</option>
-                  <option value="other">📧 Other</option>
-                </select>
-              </div>
-
-              {/* Name */}
-              <div>
-                <label className={`block text-sm font-semibold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                  Your Name
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="John Doe"
-                  className={`w-full px-3 md:px-4 py-2 md:py-3 rounded-lg border text-sm ${
-                    theme === 'dark'
-                      ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
-                      : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
-                  } focus:outline-none focus:ring-2 focus:ring-blue-500`}
-                  required
-                />
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className={`block text-sm font-semibold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                  Your Email
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="john@example.com"
-                  className={`w-full px-3 md:px-4 py-2 md:py-3 rounded-lg border text-sm ${
-                    theme === 'dark'
-                      ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
-                      : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
-                  } focus:outline-none focus:ring-2 focus:ring-blue-500`}
-                  required
-                />
-              </div>
-
-              {/* Subject */}
-              <div>
-                <label className={`block text-sm font-semibold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                  Subject
-                </label>
-                <input
-                  type="text"
-                  name="subject"
-                  value={formData.subject}
-                  onChange={handleChange}
-                  placeholder="Quick summary of your message"
-                  className={`w-full px-3 md:px-4 py-2 md:py-3 rounded-lg border text-sm ${
-                    theme === 'dark'
-                      ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
-                      : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
-                  } focus:outline-none focus:ring-2 focus:ring-blue-500`}
-                  required
-                />
-              </div>
-
-              {/* Message */}
-              <div>
-                <label className={`block text-sm font-semibold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                  Message
-                </label>
-                <textarea
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="Tell us what's on your mind..."
-                  rows={6}
-                  className={`w-full px-3 md:px-4 py-2 md:py-3 rounded-lg border text-sm ${
-                    theme === 'dark'
-                      ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
-                      : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
-                  } focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none`}
-                  required
-                />
-              </div>
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className={`w-full py-3 md:py-4 rounded-lg font-semibold text-white transition-colors text-sm md:text-base ${
-                  isSubmitting
-                    ? 'bg-gray-400 cursor-not-allowed'
-                    : 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
-                }`}
-              >
-                {isSubmitting ? 'Sending...' : 'Send Message'}
-              </button>
-
-              {/* Status Messages */}
-              {submitStatus === 'success' && (
-                <div className="p-3 md:p-4 rounded-lg bg-green-500/10 border-2 border-green-500 text-green-600 dark:text-green-400 text-center text-sm md:text-base">
-                  ✅ Message sent successfully! We&apos;ll get back to you soon.
-                </div>
-              )}
-
-              {submitStatus === 'error' && (
-                <div className="p-3 md:p-4 rounded-lg bg-red-500/10 border-2 border-red-500 text-red-600 dark:text-red-400 text-center text-sm md:text-base">
-                  Your message could not be sent. Please check the fields and try again.
-                </div>
-              )}
-              </form>
-            </div>
+      <section className="nd-panel contact-form-panel" aria-labelledby="contact-form-title">
+        <h2 id="contact-form-title">Send a message</h2>
+        {state === 'sent' ? (
+          <div className="contact-sent" role="status">
+            <Send aria-hidden="true" />
+            <h3>Message sent</h3>
+            <p>Thanks! We read every message and will reply to your email if needed.</p>
+            <button type="button" className="nd-primary" onClick={() => setState('idle')}>
+              Send another
+            </button>
           </div>
-        </div>
-      </main>
-    </>
+        ) : (
+          <form onSubmit={submit} className="nd-form contact-form">
+            <label>
+              What’s this about?
+              <select name="feedbackType" value={form.feedbackType} onChange={update} required>
+                {TOPICS.map((t) => (
+                  <option key={t.value} value={t.value}>{t.label}</option>
+                ))}
+              </select>
+            </label>
+            <div className="contact-pair">
+              <label>
+                Your name
+                <input name="name" value={form.name} onChange={update} required maxLength={100} autoComplete="name" />
+              </label>
+              <label>
+                Your email
+                <input type="email" name="email" value={form.email} onChange={update} required maxLength={200} autoComplete="email" />
+              </label>
+            </div>
+            <label>
+              Subject
+              <input name="subject" value={form.subject} onChange={update} required maxLength={150} placeholder="A short summary" />
+            </label>
+            <label>
+              Message
+              <textarea name="message" value={form.message} onChange={update} required maxLength={5000} rows={6}
+                placeholder={form.feedbackType === 'suggest-unit' ? 'University, unit code and unit name' : 'Tell us what’s on your mind…'} />
+            </label>
+            <button type="submit" className="nd-primary" disabled={state === 'sending'}>
+              <Send aria-hidden="true" size={16} /> {state === 'sending' ? 'Sending…' : 'Send message'}
+            </button>
+            {state === 'error' && <p role="alert" className="contact-error">{error}</p>}
+          </form>
+        )}
+      </section>
+    </main>
   );
 }

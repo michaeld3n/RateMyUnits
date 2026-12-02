@@ -19,11 +19,11 @@ const universities: Record<string, { name: string }> = {
 };
 
 const categoryLabels: Record<string, string> = {
-  assignments: '📝 Assignments',
-  exams: '📄 Exams',
-  quizzes: '🎯 Quizzes',
-  practicals: '🔬 Practicals',
-  general_notes: '📚 General Notes',
+  assignments: 'Assignments',
+  exams: 'Exams',
+  quizzes: 'Quizzes',
+  practicals: 'Practicals',
+  general_notes: 'General Notes',
 };
 
 const categoryLabelsPlain: Record<string, string> = {
@@ -142,8 +142,8 @@ export default function ResourceDetailPage() {
   }
 
   const typeMeta = {
-    google_drive: { label: '🔗 Google Drive', color: isDark ? 'bg-blue-900/60 text-blue-200' : 'bg-blue-100 text-blue-800' },
-    text:         { label: '📝 Text',         color: isDark ? 'bg-purple-900/60 text-purple-200' : 'bg-purple-100 text-purple-800' },
+    google_drive: { label: 'Google Drive', color: isDark ? 'bg-blue-900/60 text-blue-200' : 'bg-blue-100 text-blue-800' },
+    text:         { label: 'Text',         color: isDark ? 'bg-purple-900/60 text-purple-200' : 'bg-purple-100 text-purple-800' },
     file:         { label: '📎 File',         color: isDark ? 'bg-orange-900/60 text-orange-200' : 'bg-orange-100 text-orange-800' },
   }[resource.resource_type];
 
