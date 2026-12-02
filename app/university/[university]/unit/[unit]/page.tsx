@@ -35,6 +35,8 @@ interface Review {
   semester: string;
   year: number;
   display_name: string;
+  author_credits?: number | null;
+  author_credit_tier?: number | null;
   created_at: string;
   like_count: number;
   dislike_count: number;
@@ -142,6 +144,17 @@ function ReviewCard({ review, theme }: { review: Review; theme: string }) {
           <span className={`text-sm md:text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             {review.is_anonymous ? 'Anonymous Student' : review.display_name}
           </span>
+          {(review.author_credits != null || review.author_credit_tier != null) && (
+            <Link
+              href="/account/create#credits"
+              title={review.author_credits != null ? "The author's Credits from votes on their reviews and resources" : "Anonymous author's Credits, rounded down so they stay anonymous"}
+              className={`text-xs px-1.5 py-0.5 rounded-full border whitespace-nowrap ${theme === 'dark' ? 'border-amber-500/40 text-amber-300' : 'border-amber-600/40 text-amber-700'}`}
+            >
+              {review.author_credits != null
+                ? `${review.author_credits.toLocaleString()} Credits`
+                : `${review.author_credit_tier}+ Credits`}
+            </Link>
+          )}
           <span className={`text-xs md:text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
             {formatDate(review.created_at)}
           </span>

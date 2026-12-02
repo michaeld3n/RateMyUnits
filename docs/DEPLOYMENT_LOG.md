@@ -37,7 +37,7 @@ Updated the hero to “Choose your next unit”, the browse action to “Choose 
 
 AdSense has a publisher script, an ads.txt entry and explicit unit placements in the source. Publisher account approval and impressions remain unverified. The verified login test covered Google consent, redirect, profile setup screen and sign-out. Completing a new profile on mobile is still untested in production. The interrupted submission check remains unverified.
 
-## Privacy and sign-in fixes · 2 December (Claude, uncommitted)
+## Privacy and sign-in fixes · 2 December (Claude, commit d7c07ef)
 
 The public endpoint `/api/reviews/[unitId]` used `select('*')`. A live check that read field names only showed that it returned `review_code`, `verification_file_url`, `verification_type`, `moderation_notes`, `moderated_by` and `moderated_at` for approved reviews. `review_code` was set on every review checked. The `verification-files` bucket is not public, so the photos themselves were not exposed. The endpoint and `getReviewStats` now request explicit columns via `PUBLIC_REVIEW_FIELDS` in `lib/supabase.ts`. `/api/test` no longer reads `review_code`, and the resource total uses `select('id')`.
 
@@ -46,3 +46,19 @@ The new migration `20261202000100_public_column_grants.sql` limits anon and auth
 `GoogleAccountButton` now detects in-app browsers (Instagram, TikTok, Facebook and similar) and asks the student to open the page in Safari or Chrome. Google rejects OAuth in those webviews with error 403 disallowed_useragent.
 
 Typecheck passed. The full build and browser checks were not run, to keep load low on the Mac.
+
+**Live verification after d7c07ef:** `/api/reviews/[unitId]` on ratemyunits.com no longer returns any of the private fields. Only field names were checked.
+
+## Public Credits, extra universities, home page · 2 December (Claude, commits 42bf080 and later)
+
+- Unit-page reviews show the author's Credits. Named reviews show the exact total and anonymous reviews show a rounded tier. Guest and legacy reviews show nothing. Copy on `/account/create` and `/privacy` now describes Credits as public.
+- Profile setup has a main university plus optional extra universities. First-time setup redirects to `/university/<main>#units`.
+- The home feed shows full university names from the local catalogue. The hero headline ending rotates (next unit, electives, major, university, study notes) and stays fixed under reduced motion.
+- Migrations 7 and 8 are **not yet applied**. `npm run test:karma` passes, including new checks for column grants, public Credits and extra universities.
+
+**PageSpeed, mobile (8:40 pm run):** Performance 84, Accessibility 100, Best Practices 100, SEO 100. FCP 1.0 s, LCP 2.7 s, TBT 340 ms, CLS 0.062, Speed Index 5.1 s. Top opportunities: render-blocking requests (~1.25 s), unused JavaScript (~281 KiB), JavaScript execution 1.6 s, and images without width and height. Suggested fixes, in order:
+1. Stop bundling the full unit catalogue into every page. `Header` imports `allUniversities` from `lib/units-data.ts`, which imports all four campus data files (~120 KB of source), and `CatalogueSearch` imports it as well. Move the university list into a small module and load search data with `import()` the first time the search box is focused.
+2. Load the Supabase auth client only when it's needed. `AccountProvider` runs on every page, so consider deferring `@supabase/supabase-js` until after first paint.
+3. Add `width` and `height` to plain `<img>` tags, including the hero logo, to reduce CLS.
+4. Check that the AdSense script runs only on pages with ad slots, once AdSense is approved.
+Re-run PageSpeed after each step. Don't run a local bundle analyser on Michael's Mac, because heavy local builds caused a crash earlier.

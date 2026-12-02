@@ -42,29 +42,54 @@ export default function Account() {
     const f = new FormData(e.currentTarget);
     setBusy(true);
     const university_slug = String(f.get("university"));
-    const req = profile
-      ? supabase
-          .from("student_profiles")
-          .update({ university_slug })
-          .eq("user_id", session.user.id)
-      : supabase.from("student_profiles").insert({
-          user_id: session.user.id,
-          username: String(f.get("username")).trim(),
-          university_slug,
-        });
-    const { error } = await req;
+    const other_universities = f
+      .getAll("other")
+      .map(String)
+      .filter((slug) => slug !== university_slug);
+    const write = (withExtras: boolean) => {
+      const fields = withExtras
+        ? { university_slug, other_universities }
+        : { university_slug };
+      return profile
+        ? supabase!
+            .from("student_profiles")
+            .update(fields)
+            .eq("user_id", session.user.id)
+        : supabase!.from("student_profiles").insert({
+            user_id: session.user.id,
+            username: String(f.get("username")).trim(),
+            ...fields,
+          });
+    };
+    let { error } = await write(true);
+    // Before the extra-universities migration the column does not exist yet.
+    if (error?.code === "PGRST204") ({ error } = await write(false));
     setBusy(false);
     setMessage(
       error
         ? error.code === "23505"
           ? "That username is already taken. Try another."
-          : error.message
-        : "Account saved.",
+          : error.code === "23514"
+            ? "That username isn’t available. Use 3–24 letters, numbers or underscores."
+            : error.message
+        : profile
+          ? "Account saved."
+          : "Welcome! Taking you to your university…",
     );
-    if (!error) refresh();
+    if (error) return;
+    // First-time setup with no pending destination: go straight to their uni's units.
+    const pending = sessionStorage.getItem("rmu-return");
+    if (!profile && !isAccountReturnPath(pending)) {
+      location.replace("/university/" + university_slug + "#units");
+      return;
+    }
+    refresh();
   }
   const campus = allUniversities.find(
     (c) => c.slug === profile?.university_slug,
+  );
+  const extraCampuses = allUniversities.filter((c) =>
+    profile?.other_universities?.includes(c.slug),
   );
   return (
     <main className="nd-page nd-narrow">
@@ -84,6 +109,17 @@ export default function Account() {
               <h2>{profile?.username ?? "Student profile"}</h2>
               {campus && (
                 <Link href={"/university/" + campus.slug}>{campus.name}</Link>
+              )}
+              {extraCampuses.length > 0 && (
+                <p>
+                  Also studying at{" "}
+                  {extraCampuses.map((c, i) => (
+                    <span key={c.slug}>
+                      {i > 0 && ", "}
+                      <Link href={"/university/" + c.slug}>{c.name}</Link>
+                    </span>
+                  ))}
+                </p>
               )}
               <p>
                 Member since{" "}
@@ -128,8 +164,14 @@ export default function Account() {
           <button onClick={refresh}>Retry loading profile</button>
         ) : (
           <form onSubmit={save} className="nd-form">
+            {!profile && (
+              <p>
+                Almost done. Pick a username and your university, and we’ll
+                take you straight to its units.
+              </p>
+            )}
             <label>
-              Username
+              {profile ? "Username" : "Choose a username"}
               <input
                 name="username"
                 required
@@ -140,14 +182,14 @@ export default function Account() {
               />
             </label>
             <label>
-              My university
+              Main university (opens from My Uni)
               <select
                 required
                 name="university"
                 defaultValue={profile?.university_slug || ""}
               >
                 <option disabled value="">
-                  Choose one university
+                  Choose your university
                 </option>
                 {allUniversities.map((c) => (
                   <option key={c.slug} value={c.slug}>
@@ -156,8 +198,30 @@ export default function Account() {
                 ))}
               </select>
             </label>
+            <fieldset>
+              <legend>
+                Other universities (optional, e.g. transfer or exchange)
+              </legend>
+              {allUniversities.map((c) => (
+                <label
+                  key={c.slug}
+                  style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}
+                >
+                  <input
+                    type="checkbox"
+                    name="other"
+                    value={c.slug}
+                    defaultChecked={profile?.other_universities?.includes(
+                      c.slug,
+                    )}
+                    style={{ width: "auto" }}
+                  />
+                  {c.name}
+                </label>
+              ))}
+            </fieldset>
             <button disabled={busy} className="nd-primary">
-              Save account
+              {profile ? "Save account" : "Finish and go to my university"}
             </button>
           </form>
         )}

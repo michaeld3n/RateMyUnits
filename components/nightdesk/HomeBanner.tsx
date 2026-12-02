@@ -13,6 +13,16 @@ import { backgroundImages } from "@/contexts/BackgroundContext";
 import { campusPhotos } from "@/lib/campus-photos";
 import LiveTotals from "./LiveTotals";
 
+// Rotating end of the headline. The first entry is what search engines and
+// reduced-motion visitors see.
+const HEADLINE_ENDINGS = [
+  "next unit.",
+  "electives.",
+  "major.",
+  "university.",
+  "study notes.",
+];
+
 const firstSlide = backgroundImages.indexOf(campusPhotos.usyd);
 const slideIndex = (index: number) =>
   (index + backgroundImages.length) % backgroundImages.length;
@@ -21,6 +31,7 @@ export default function HomeBanner() {
   const [index, setIndex] = useState(firstSlide);
   const [playing, setPlaying] = useState(false);
   const [previous, setPrevious] = useState(firstSlide);
+  const [ending, setEnding] = useState(0);
   function changeSlide(step: number) {
     setPrevious(index);
     setIndex(slideIndex(index + step));
@@ -32,6 +43,14 @@ export default function HomeBanner() {
     preference.addEventListener("change", update);
     return () => preference.removeEventListener("change", update);
   }, []);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(
+      () => setEnding((n) => (n + 1) % HEADLINE_ENDINGS.length),
+      2600,
+    );
+    return () => clearInterval(timer);
+  }, [playing]);
   useEffect(() => {
     if (!playing) return;
     const timer = setTimeout(() => {
@@ -66,10 +85,12 @@ export default function HomeBanner() {
             <img src="/rmu-mark-180.png" alt="" />
             RateMyUnits
           </div>
-          <h1 id="home-title">
+          <h1 id="home-title" aria-label="Choose your next unit.">
             Choose your
             <br />
-            <em>next unit.</em>
+            <em key={ending} className="headline-ending" aria-hidden="true">
+              {HEADLINE_ENDINGS[ending]}
+            </em>
           </h1>
           <p>
             Student reviews and shared study resources from universities across

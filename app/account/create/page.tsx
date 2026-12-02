@@ -63,8 +63,11 @@ export default async function CreateAccount({
       <section className="join-credits" id="credits">
         <h2>How Credits work</h2>
         <p>
-          Your private Credits total reflects votes on the approved reviews and
-          study resources you contribute while signed in.
+          Credits reflect votes on the approved reviews and study resources you
+          contribute while signed in. Your Credits appear next to your reviews so
+          other students can see how helpful your contributions have been. On a
+          review you post as Anonymous Student we only show a rounded band, such
+          as 25+ Credits, so it can’t be matched to your username.
         </p>
         <dl>
           <div>

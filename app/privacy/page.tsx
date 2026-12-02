@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
                 The Simple Version
               </h2>
               <p className="mb-1.5 md:mb-4">
-                Anyone can share a study resource as a guest or submit a guest review under a display name or as Anonymous Student. If you choose to sign in with Google, Supabase Auth processes your account email. Reviews submitted while signed in appear in your private history, including those you publish anonymously. Your saved units and resources are private to your account. Your Credits total is based on votes on your published reviews and resources.
+                Anyone can share a study resource as a guest or submit a guest review under a display name or as Anonymous Student. If you choose to sign in with Google, Supabase Auth processes your account email. Reviews submitted while signed in appear in your private history, including those you publish anonymously. Your saved units and resources are private to your account. Your Credits total is based on votes on your published reviews and resources. It is shown publicly next to reviews you post under your username. Reviews posted as Anonymous Student show only a rounded band (for example 25+ Credits) and never your username.
               </p>
               <ul className="list-disc list-inside space-y-0.5 md:space-y-2">
                 <li><strong>Cookies</strong> - To remember your preferences (like dark mode) and measure site traffic</li>

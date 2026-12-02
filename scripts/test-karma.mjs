@@ -105,6 +105,38 @@ try {
   await assert.rejects(db.query("select set_resource_saved($1,true)",[resource]));
   await assert.rejects(db.exec("select * from my_saved_units()"));
   await assert.rejects(db.exec("select set_unit_saved('uwa','TEST1001',true)"));
+  // Public column grants: private review/resource fields are hidden from client roles.
+  await db.exec("reset role; alter table reviews add column updated_at timestamptz default now(); alter table resources add column created_at timestamptz default now()");
+  await db.exec(await readFile(new URL("../supabase/migrations/20261202000100_public_column_grants.sql",import.meta.url),"utf8"));
+  for (const role of ["anon","authenticated"]) {
+    await as(role, role==="authenticated"?author:"");
+    await db.query("select id,review_text,display_name,like_count,status from reviews");
+    await db.query("select id,title,file_url,submitter_name,is_approved from resources");
+    for (const sql of ["select review_code from reviews","select verification_file_url from reviews","select * from reviews","select submitter_email from resources"])
+      await assert.rejects(db.query(sql), sql+" should be denied for "+role);
+  }
+  // Public author Credits: exact for named reviews, rounded tier for anonymous, nothing for guests.
+  await db.exec("reset role");
+  await db.exec(await readFile(new URL("../supabase/migrations/20261202000200_public_credits_and_extra_universities.sql",import.meta.url),"utf8"));
+  await as("service_role");
+  const {id:named}=await first("select insert_student_review($1,$2) as id",[author,{display_name:"author_one",is_anonymous:false}]);
+  await db.exec("reset role");
+  await db.query("update reviews set status='approved', like_count=31, dislike_count=2 where id=$1",[named]);
+  const guest=(await first("select id from reviews where review_code is null and id<>$1 and id<>$2 limit 1",[named,review])).id;
+  await as("anon");
+  const shown=Object.fromEntries((await db.query("select * from review_author_credits($1)",[[named,review,guest]])).rows.map(r=>[r.review_id,r]));
+  assert.equal(Number(shown[named].credits),30); assert.equal(shown[named].credit_tier,null);
+  assert.equal(shown[review].credits,null); assert.equal(shown[review].credit_tier,25);
+  assert.equal(shown[guest],undefined);
+  await assert.rejects(db.query("select nightdesk_private.owner_credits($1)",[author]));
+  // Extra universities: own profile only, known campuses only.
+  await as("authenticated",author);
+  await db.query("insert into student_profiles(user_id,username,university_slug,other_universities) values($1,'author_one','usyd','{uwa}')",[author]);
+  await db.query("update student_profiles set other_universities='{uwa,uoa}' where user_id=$1",[author]);
+  await assert.rejects(db.query("update student_profiles set other_universities='{harvard}' where user_id=$1",[author]));
+  await as("authenticated",voter);
+  assert.equal((await db.query("select * from student_profiles")).rows.length,0);
+  console.log("Public Credits passed: named exact, anonymous tier, guest hidden, private helper. Column grants and extra universities passed.");
   console.log("Saved units passed: campus identity, duplicate saves, account isolation, removal and guest access.");
   console.log("Saved resources passed: account isolation, safe retries, removal, approval and guest access.");
   console.log("Credits passed: private ownership, atomic insert, guest isolation, weighted votes, retries, switching, moderation and deletion.");

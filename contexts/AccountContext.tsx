@@ -3,7 +3,8 @@ import {createContext,useContext,useState,useEffect,ReactNode} from 'react';
 import {studentAuth as supabase} from '@/lib/student-auth';
 import type {Session} from '@supabase/supabase-js';
 
-type Profile={username:string;university_slug:string};
+// other_universities exists once the 20261202000200 migration is applied.
+export type Profile={username:string;university_slug:string;other_universities?:string[]};
 const Context=createContext<{session:Session|null;profile:Profile|null;loading:boolean;error:string;refresh:()=>void}>({session:null,profile:null,loading:true,error:'',refresh:()=>{}});
 export const useAccount=()=>useContext(Context);
 export function AccountProvider({children}:{children:ReactNode}){
@@ -17,7 +18,7 @@ export function AccountProvider({children}:{children:ReactNode}){
       const turn=++generation;
       setSession(next);setProfile(null);setError('');setLoading(!!next);
       if(next)setTimeout(async()=>{
-        const result=await client.from('student_profiles').select('username,university_slug').eq('user_id',next.user.id).maybeSingle();
+        const result=await client.from('student_profiles').select('*').eq('user_id',next.user.id).maybeSingle();
         if(turn===generation){setProfile(result.data);setError(result.error?'Your profile could not be loaded. Please retry.':'');setLoading(false)}
       },0);
     });

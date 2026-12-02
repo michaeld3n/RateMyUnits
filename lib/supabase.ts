@@ -249,7 +249,15 @@ export async function getRecentReviews(unitCode: string, universitySlug: string 
       const {data:shared} = await approved().eq('id',sharedId).maybeSingle();
       if (shared) reviews.push(shared);
     }
-    return reviews;
+    // Author Credits for signed-in contributors. Guest/legacy reviews have none.
+    // Ignored if the credits migration has not been applied yet.
+    const credits = new Map<string, {credits: number | null; credit_tier: number | null}>();
+    if (reviews.length) {
+      const {data: rows} = await supabase.rpc('review_author_credits', {review_ids: reviews.map(r => r.id)});
+      for (const row of (rows ?? []) as {review_id: string; credits: number | null; credit_tier: number | null}[])
+        credits.set(row.review_id, {credits: row.credits === null ? null : Number(row.credits), credit_tier: row.credit_tier});
+    }
+    return reviews.map(review => ({...review, author_credits: credits.get(review.id)?.credits ?? null, author_credit_tier: credits.get(review.id)?.credit_tier ?? null}));
 
   } catch (error) {
     console.error('❌ Error in getRecentReviews:', error);

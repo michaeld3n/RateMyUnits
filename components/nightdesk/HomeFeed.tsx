@@ -14,6 +14,9 @@ type Review = {
   created_at: string;
   units: { code: string; universities: { slug: string } };
 };
+// University names come from the local catalogue (lib/units-data.ts), not Supabase.
+const campusName = (slug: string) =>
+  allUniversities.find((c) => c.slug === slug)?.name ?? slug.toUpperCase();
 export default async function HomeFeed() {
   const visible = allUniversities.map((c) => c.slug);
   const [reviews, resources] = await Promise.all([
@@ -69,10 +72,10 @@ export default async function HomeFeed() {
               >
                 <span className="feed-code">
                   <MessageSquare size={16} />
-                  {unit.displayCode || unit.code} ·{" "}
-                  {unit.universitySlug.toUpperCase()}
+                  {unit.displayCode || unit.code}
                 </span>
                 <h3>{unit.name}</h3>
+                <span className="feed-campus">{campusName(unit.universitySlug)}</span>
                 <span className="feed-rating"><ScoreStars rating={r.overall_rating}/></span>
                 {(r.review_text || r.study_tips) && (
                   <p>{r.review_text || r.study_tips}</p>
@@ -137,7 +140,7 @@ export default async function HomeFeed() {
                 <h3>{r.title}</h3>
                 <small>
                   {r.resource_category?.replaceAll("_", " ").replace(/^./, (first: string) => first.toUpperCase())} ·{" "}
-                  {u.universitySlug.toUpperCase()}
+                  {campusName(u.universitySlug)}
                 </small>
               </Link>
             );

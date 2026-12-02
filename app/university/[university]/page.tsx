@@ -464,7 +464,7 @@ export default function UniversityPage({ params }: { params: Promise<{ universit
           </div>
 
           {/* Units & Reviews */}
-          <div className="mt-6 md:mt-8">
+          <div id="units" className="mt-6 md:mt-8 scroll-mt-24">
             <h2 className={`text-xl md:text-2xl lg:text-3xl font-bold mb-2 md:mb-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-700'}`}>
               Units & Reviews
             </h2>
