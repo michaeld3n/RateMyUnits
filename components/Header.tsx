@@ -20,7 +20,7 @@ import { CatalogueSearch } from "@/components/nightdesk/CatalogueSearch";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAccount } from "@/contexts/AccountContext";
 import { createAccountHref } from "@/lib/account-navigation";
-import { allUniversities } from "@/lib/units-data";
+import { allUniversities } from "@/lib/universities";
 export default function Header() {
   const path = usePathname(),
     { theme, toggleTheme } = useTheme(),

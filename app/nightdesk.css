@@ -752,3 +752,6 @@ a.uni-hero-eyebrow:hover {text-decoration:underline}
 .done-secondary {border:1px solid var(--edge);background:var(--canvas);color:var(--ink)}
 .done-secondary:hover {background:var(--raised)}
 @media(max-width:520px){.done-steps{gap:6px}.done-steps li{padding:9px 4px}.done-steps strong{font-size:11.5px}.done-actions a{flex:1;justify-content:center}}
+.done-icon.nf-icon {background:var(--accent);box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 35%,transparent)}
+.report-link {display:inline-flex;align-items:center;gap:4px;font-size:.8rem;font-weight:600;color:var(--muted);padding:5px 7px;border-radius:6px}
+.report-link:hover {color:#f87171;background:color-mix(in srgb,#f87171 10%,transparent)}

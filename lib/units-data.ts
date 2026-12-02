@@ -33,47 +33,10 @@ export interface Unit {
   majors?: string[]; // Array of major names this unit belongs to
 }
 
-export interface University {
-  slug: string;
-  name: string;
-  location: string;
-  country: string;
-  nicknames: string[]; // Common abbreviations/nicknames
-}
+import { allUniversities, type University } from './universities';
+export { allUniversities };
+export type { University };
 
-// All universities
-const catalogueUniversities: University[] = [
-  {
-    slug: 'usyd',
-    name: 'University of Sydney',
-    location: 'Sydney, NSW, Australia',
-    country: 'Australia',
-    nicknames: ['USYD', 'Sydney Uni', 'Sydney University', 'USyd']
-  },
-  {
-    slug: 'uoa',
-    name: 'University of Auckland',
-    location: 'Auckland, New Zealand',
-    country: 'New Zealand',
-    nicknames: ['UOA', 'Auckland Uni', 'Auckland University', 'UoA']
-  },
-  {
-    slug: 'unsw',
-    name: 'University of New South Wales',
-    location: 'Sydney, NSW, Australia',
-    country: 'Australia',
-    nicknames: ['UNSW', 'UNSW Sydney', 'New South Wales', 'NSW Uni']
-  },
-  {
-    slug: 'uwa',
-    name: 'University of Western Australia',
-    location: 'Perth, WA, Australia',
-    country: 'Australia',
-    nicknames: ['UWA', 'UWA Perth', 'Western Australia']
-  }
-];
-
-export const allUniversities = catalogueUniversities.filter(campus => campus.slug !== 'unsw');
 
 
 // ============================================================================

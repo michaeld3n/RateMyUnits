@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { searchCatalogue as SearchFn } from "@/lib/catalogue-search";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { searchCatalogue } from "@/lib/catalogue-search";
 
 export function CatalogueSearch({
   query = "",
@@ -15,9 +15,18 @@ export function CatalogueSearch({
   const [value, setValue] = useState(query);
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  // The unit catalogue (all universities' units, degrees and majors) is only
+  // downloaded when someone starts using search, not on every page load.
+  const [search, setSearch] = useState<typeof SearchFn | null>(null);
+  const loading = useRef(false);
+  const loadCatalogue = () => {
+    if (search || loading.current) return;
+    loading.current = true;
+    import("@/lib/catalogue-search").then((m) => setSearch(() => m.searchCatalogue));
+  };
   const suggestions = open && value.trim();
-  const hits = suggestions
-    ? Object.entries(searchCatalogue(value)).flatMap(([type, items]) =>
+  const hits = suggestions && search
+    ? Object.entries(search(value)).flatMap(([type, items]) =>
         items.slice(0, 2).map((item) => ({ ...item, type })),
       )
     : [];
@@ -68,8 +77,13 @@ export function CatalogueSearch({
               : "Unit code, major, degree or university"
           }
           value={value}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            loadCatalogue();
+            setOpen(true);
+          }}
+          onPointerEnter={loadCatalogue}
           onChange={(event) => {
+            loadCatalogue();
             setValue(event.target.value);
             setOpen(true);
           }}
@@ -86,7 +100,8 @@ export function CatalogueSearch({
               </small>
             </Link>
           ))}
-          {!hits.length && <p>No matching units or programmes.</p>}
+          {!search && <p>Searching…</p>}
+          {search && !hits.length && <p>No matching units or programmes.</p>}
           <Link
             href={"/search?q=" + encodeURIComponent(value)}
             onClick={() => setOpen(false)}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ListChecks } from "lucide-react";
 import HomeBanner from "@/components/nightdesk/HomeBanner";
+import { allUnits } from "@/lib/units-data";
 import HomeContributions from "@/components/nightdesk/HomeContributions";
 import HomeFeed from "@/components/nightdesk/HomeFeed";
 import AdUnit from "@/components/AdUnit";
@@ -12,7 +13,7 @@ export const revalidate = 60;
 export default function Home() {
   return (
     <main className="home-page">
-      <HomeBanner aside={<TopReviews />} />
+      <HomeBanner aside={<TopReviews />} unitCount={allUnits.length} />
       <section className="moderation-note" aria-labelledby="moderation-title">
         <div>
           <ListChecks aria-hidden="true" />

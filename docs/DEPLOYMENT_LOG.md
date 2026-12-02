@@ -149,3 +149,15 @@ Ads → By site → ratemyunits.com → Edit: Auto ads **on**; Overlay formats *
 - Apply migrations 7, 8 and 9 (staging first).
 - Optional: set `VOTE_HASH_SALT` in Netlify (any long random string) so the vote hash doesn't depend on the service key.
 - AdSense → Page exclusions: `ratemyunits.com/account/*` → "Remove all ads".
+
+## 3 December (Claude, local commits, NOT pushed: one batched push later)
+
+- **Production migrations 7–9 applied by Michael**, verified read-only: private review/resource columns are blocked from the public key, `review_author_credits` works, and guest voting is live (`GET /api/reviews/vote` returns 200 for guests).
+- **Resend:** `RESEND_CONTACT_API_KEY` added in Netlify (a new key) and redeployed. `/api/send-review-copy` now passes the key check. No real email has been sent yet.
+- **Test reviews:** two `[TEST]` ELEC2104 reviews were submitted through the real form (localhost on production data) and are pending: `c083dbd5…` (RMU Test, named) and `f4eaa0ec…` (Anonymous Student). Michael will delete them. `a4262768…` (the old QA review) is still pending.
+- **Moderation SQL** saved in `supabase/admin/moderation.sql` (see pending, delete by ID or `[TEST]`, approve all / all except tests / by ID, approve resources).
+- **Confirmation pages:** `/review-submitted` and `/resource-submitted` use a shared themed `SubmittedCard` (same content). The old fade-in could leave them nearly invisible.
+- **Unit pages are server-rendered** (`page.tsx` server, `UnitPageClient.tsx` client). The HTML includes the overall rating, component ratings and the newest reviews. Unknown units return a real 404 (new themed `app/not-found.tsx`). One schema.org `Course` block with `aggregateRating` out of 10 (the layout's duplicate Course block was removed). `revalidate = 60`.
+- **Smaller downloads:** university names moved to `lib/universities.ts`, so the header, account and home counters no longer import the 491-unit catalogue. The home unit count is passed from the server. Header search loads `lib/catalogue-search` with `import()` on focus or typing. Next's dev server preloads that chunk, so confirm on the live site with PageSpeed after the push.
+- **Report button** on each review and on resource pages (`lib/report-link.ts`) opens `/contact?topic=report` with the unit, a direct link, the byline and an excerpt prefilled. The contact form and API know the "report" topic.
+- **Score rounding (migration 10, not applied):** a database trigger outside this repo rounds `overall_rating` to the nearest 0.5 (76 of 85 reviews differ from the true average, e.g. 7.7 stored as 8.0). `20261203000100_exact_overall_rating.sql` adds a final `zz_exact_overall_rating` BEFORE trigger that stores the exact average to 3 decimals and recalculates existing rows. Tested in `npm run test:karma` against a simulated half-star trigger.

@@ -161,6 +161,20 @@ try {
     await assert.rejects(first("select * from nightdesk_private.guest_votes"));
   }
   console.log("Guest votes passed: one per IP hash, idempotent retries, switching, shared counts, server-only access.");
+  // Exact overall score: simulate the original half-star rounding trigger, then apply the fix.
+  await db.exec("reset role");
+  await db.exec(`create function public.legacy_round_overall() returns trigger language plpgsql as $f$
+    begin new.overall_rating := round(((new.instructional_clarity+new.workload+new.difficulty+new.assessment_fairness+new.content_clarity+new.support_access+new.value_for_effort+new.enjoyment+new.stress+new.career_relevance+new.learning_value+new.satisfaction)/12.0)*2)/2; return new; end $f$;
+    create trigger calc_overall before insert or update on public.reviews for each row execute function public.legacy_round_overall();`);
+  const twelve=[4,3.5,3,4,4.5,3.5,4,3,4,4.5,4,4]; // true average 3.8333 → 7.7/10
+  const dimCols=ratings.slice(1);
+  const insertReview=async()=>first(`insert into reviews(${dimCols.join(",")},status) values(${dimCols.map((_,i)=>"$"+(i+1)).join(",")},'approved') returning id, overall_rating`, twelve);
+  const legacy=await insertReview();
+  assert.equal(Number(legacy.overall_rating), 4, "legacy trigger rounds to the half star");
+  await db.exec(await readFile(new URL("../supabase/migrations/20261203000100_exact_overall_rating.sql",import.meta.url),"utf8"));
+  assert.equal(Number((await first("select overall_rating from reviews where id=$1",[legacy.id])).overall_rating), 3.833, "existing reviews are recalculated");
+  assert.equal(Number((await insertReview()).overall_rating), 3.833, "new reviews keep 3 decimals");
+  console.log("Exact overall score passed: overrides half-star rounding for new and existing reviews.");
   console.log("Saved units passed: campus identity, duplicate saves, account isolation, removal and guest access.");
   console.log("Saved resources passed: account isolation, safe retries, removal, approval and guest access.");
   console.log("Credits passed: private ownership, atomic insert, guest isolation, weighted votes, retries, switching, moderation and deletion.");

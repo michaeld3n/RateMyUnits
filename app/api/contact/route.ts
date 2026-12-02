@@ -5,6 +5,7 @@ const TOPICS: Record<string, string> = {
   feature: 'Feature suggestion',
   'suggest-unit': 'Add a unit',
   'suggest-uni': 'Add a university',
+  report: 'Report a review or resource',
   general: 'General feedback',
   other: 'Other',
 };

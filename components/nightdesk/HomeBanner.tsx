@@ -26,7 +26,7 @@ const firstSlide = backgroundImages.indexOf(campusPhotos.usyd);
 const slideIndex = (index: number) =>
   (index + backgroundImages.length) % backgroundImages.length;
 
-export default function HomeBanner({ aside }: { aside?: ReactNode }) {
+export default function HomeBanner({ aside, unitCount }: { aside?: ReactNode; unitCount: number }) {
   const [index, setIndex] = useState(firstSlide);
   const [playing, setPlaying] = useState(false);
   const [previous, setPrevious] = useState(firstSlide);
@@ -111,7 +111,7 @@ export default function HomeBanner({ aside }: { aside?: ReactNode }) {
         {aside && <div className="landing-aside">{aside}</div>}
         </div>
         <div className="landing-bottom">
-          <LiveTotals />
+          <LiveTotals unitCount={unitCount} />
           <div
             className="photo-controls"
             role="group"

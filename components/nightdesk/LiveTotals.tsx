@@ -1,8 +1,9 @@
 "use client";
-import { allUnits, allUniversities } from "@/lib/units-data";
+import { allUniversities } from "@/lib/universities";
 import CountUp from "@/components/CountUp";
 import { useEffect, useState } from "react";
-export default function LiveTotals() {
+// unitCount comes from the server so the browser never downloads the unit catalogue.
+export default function LiveTotals({ unitCount }: { unitCount: number }) {
   const [counts, setCounts] = useState<number[]>([]);
   useEffect(() => {
     const abort = new AbortController();
@@ -24,7 +25,7 @@ export default function LiveTotals() {
       {(
         [
           ["Universities", allUniversities.length],
-          ["Units covered", allUnits.length],
+          ["Units covered", unitCount],
           ["Student reviews", counts[0]],
           ["Resources shared", counts[1]],
         ] as const

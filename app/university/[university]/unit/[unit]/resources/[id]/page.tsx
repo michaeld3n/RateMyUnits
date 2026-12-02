@@ -2,6 +2,8 @@
 
 import SaveButton from '@/components/nightdesk/SaveButton';
 import VoteButtons from '@/components/nightdesk/VoteButtons';
+import { Flag } from 'lucide-react';
+import { reportHref } from '@/lib/report-link';
 import AdUnit from '@/components/AdUnit';
 import AdRails from '@/components/AdRails';
 import { AD_SLOTS } from '@/lib/ads';
@@ -298,6 +300,18 @@ export default function ResourceDetailPage() {
             {/* Like / Dislike */}
             <div className={`flex items-center gap-2 pt-4 border-t ${isDark ? 'border-slate-700' : 'border-gray-200'}`}>
               <VoteButtons kind="resources" id={resource.id} likes={resource.like_count} dislikes={resource.dislike_count}/>
+              <Link
+                className="report-link"
+                href={reportHref({
+                  kind: 'resource',
+                  unitCode: resource.unit_code,
+                  path: `/university/${universitySlug}/unit/${unitSlug}/resources/${resource.id}`,
+                  byline: resource.submitter_name,
+                  excerpt: resource.title + (resource.description ? ' — ' + resource.description : ''),
+                })}
+              >
+                <Flag size={13} aria-hidden="true" /> Report
+              </Link>
             </div>
           </div>
           {/* Ad — native "related" grid after the resource */}

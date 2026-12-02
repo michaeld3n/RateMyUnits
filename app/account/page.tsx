@@ -8,7 +8,7 @@ import AccountCredits from "@/components/nightdesk/AccountCredits";
 import Link from "next/link";
 import { BookOpen, Bookmark, UserRound } from "lucide-react";
 import { useAccount } from "@/contexts/AccountContext";
-import { allUniversities } from "@/lib/units-data";
+import { allUniversities } from "@/lib/universities";
 import { studentAuth as supabase } from "@/lib/student-auth";
 export default function Account() {
   const { session, profile, error, loading, refresh } = useAccount();

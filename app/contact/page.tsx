@@ -9,6 +9,7 @@ const TOPICS = [
   { value: 'feature', label: 'Suggest a feature' },
   { value: 'suggest-unit', label: 'Add a unit' },
   { value: 'suggest-uni', label: 'Add a university' },
+  { value: 'report', label: 'Report a review or resource' },
   { value: 'general', label: 'General feedback' },
   { value: 'other', label: 'Something else' },
 ];
@@ -23,9 +24,16 @@ export default function ContactPage() {
 
   // Links like /contact?topic=suggest-uni preselect the topic.
   useEffect(() => {
-    const topic = new URLSearchParams(location.search).get('topic');
+    const params = new URLSearchParams(location.search);
+    const topic = params.get('topic');
     if (topic && TOPICS.some((t) => t.value === topic))
-      setForm((f) => ({ ...f, feedbackType: topic }));
+      setForm((f) => ({
+        ...f,
+        feedbackType: topic,
+        // Report links carry the item's details so the student only adds a reason.
+        subject: (params.get('subject') || f.subject).slice(0, 150),
+        message: (params.get('message') || f.message).slice(0, 5000),
+      }));
   }, []);
   const pick = (topic: string) => {
     setForm((f) => ({ ...f, feedbackType: topic }));
