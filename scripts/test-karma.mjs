@@ -137,6 +137,30 @@ try {
   await as("authenticated",voter);
   assert.equal((await db.query("select * from student_profiles")).rows.length,0);
   console.log("Public Credits passed: named exact, anonymous tier, guest hidden, private helper. Column grants and extra universities passed.");
+  // Guest votes: one current vote per IP hash per item, shared counts with account votes.
+  await db.exec("reset role");
+  await db.exec(await readFile(new URL("../supabase/migrations/20261202000300_guest_votes.sql",import.meta.url),"utf8"));
+  const ipA="a".repeat(64), ipB="b".repeat(64);
+  const counts=async()=>{await db.exec("reset role"); return first("select like_count as l, dislike_count as d from reviews where id=$1",[named]);};
+  const before=await counts();
+  await as("service_role");
+  const gv=(ip,action)=>first("select guest_vote($1,'reviews',$2,$3) as r",[ip,named,action]);
+  await gv(ipA,"like"); await gv(ipA,"like"); // retry is idempotent
+  assert.deepEqual(await counts(),{l:before.l+1,d:before.d});
+  await as("service_role"); await gv(ipA,"dislike"); // switching moves the single vote
+  assert.deepEqual(await counts(),{l:before.l,d:before.d+1});
+  await as("service_role"); await gv(ipB,"like"); // another IP is another vote
+  assert.deepEqual(await counts(),{l:before.l+1,d:before.d+1});
+  await as("service_role"); assert.equal((await gv(ipA,"read")).r.choice,"dislike");
+  await assert.rejects(gv("not-a-hash","like"));
+  await as("authenticated",voter); await vote("reviews",named,"like"); // account votes still add on top
+  assert.deepEqual(await counts(),{l:before.l+2,d:before.d+1});
+  for (const role of ["anon","authenticated"]) {
+    await as(role, role==="authenticated"?voter:"");
+    await assert.rejects(first("select guest_vote($1,'reviews',$2,'like')",[ipA,named]), "guest_vote must be server-only");
+    await assert.rejects(first("select * from nightdesk_private.guest_votes"));
+  }
+  console.log("Guest votes passed: one per IP hash, idempotent retries, switching, shared counts, server-only access.");
   console.log("Saved units passed: campus identity, duplicate saves, account isolation, removal and guest access.");
   console.log("Saved resources passed: account isolation, safe retries, removal, approval and guest access.");
   console.log("Credits passed: private ownership, atomic insert, guest isolation, weighted votes, retries, switching, moderation and deletion.");

@@ -36,7 +36,8 @@ export default function VoteButtons({
     dislikeCount: dislikes || 0,
   });
   const [busy, setBusy] = useState(false),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState(""),
+    [needsSignIn, setNeedsSignIn] = useState(false);
   useEffect(() => {
     const abort = new AbortController();
     setMessage("");
@@ -45,10 +46,10 @@ export default function VoteButtons({
       likeCount: likes || 0,
       dislikeCount: dislikes || 0,
     });
-    setBusy(!!token);
-    if (token)
-      fetch(endpoint + "?" + key + "=" + encodeURIComponent(id), {
-        headers: { Authorization: "Bearer " + token },
+    setBusy(true);
+    setNeedsSignIn(false);
+    fetch(endpoint + "?" + key + "=" + encodeURIComponent(id), {
+        headers: token ? { Authorization: "Bearer " + token } : {},
         signal: abort.signal,
         cache: "no-store",
       })
@@ -56,7 +57,7 @@ export default function VoteButtons({
           if (r.ok && !abort.signal.aborted) {
             const result = await r.json();
             if (!abort.signal.aborted) setVote(result);
-          }
+          } else if (r.status === 401 && !abort.signal.aborted) setNeedsSignIn(true);
         })
         .catch(() => {})
         .finally(() => {
@@ -65,7 +66,7 @@ export default function VoteButtons({
     return () => abort.abort();
   }, [endpoint, key, id, token, likes, dislikes]);
   async function submit(choice: Choice) {
-    if (!token || busy || vote.choice === choice) return;
+    if (busy || needsSignIn || vote.choice === choice) return;
     setBusy(true);
     setMessage("");
     try {
@@ -73,10 +74,14 @@ export default function VoteButtons({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer " + token,
+          ...(token ? { Authorization: "Bearer " + token } : {}),
         },
         body: JSON.stringify({ [key]: id, voteType: choice }),
       });
+      if (r.status === 401) {
+        setNeedsSignIn(true);
+        return;
+      }
       if (!r.ok) throw Error();
       setVote(await r.json());
     } catch {
@@ -93,7 +98,7 @@ export default function VoteButtons({
           key={choice}
           aria-label={choice === "like" ? "Helpful" : "Not helpful"}
           aria-pressed={vote.choice === choice}
-          disabled={!token || busy}
+          disabled={busy || needsSignIn}
           onClick={() => submit(choice)}
         >
           {choice === "like" ? (
@@ -104,7 +109,7 @@ export default function VoteButtons({
           {choice === "like" ? vote.likeCount : vote.dislikeCount}
         </button>
       ))}
-      {!token && (
+      {needsSignIn && (
         <Link href={"/account/create?next=" + encodeURIComponent(returnPath)}>
           Sign in to vote
         </Link>

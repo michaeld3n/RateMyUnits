@@ -131,3 +131,21 @@ Ads → By site → ratemyunits.com → Edit: Auto ads **on**; Overlay formats *
 - Migrations 7 and 8 not applied (staging first).
 - Delete the two RMU-QA-F4C7 test rows.
 - The unit page, review form and resource pages still use older inner markup with theme CSS (◐ in the page audit).
+
+## Guest voting, vignette guard, full click-through test · 2 December, late (Claude)
+
+### Changes
+- **Guest helpful/unhelpful votes** (migration 9, `20261202000300_guest_votes.sql`, **not yet applied**). Guests get one current vote per IP per review or resource. The API (`lib/account-vote.ts`) stores a salted SHA-256 hash of the IP (Netlify `x-nf-client-connection-ip`; salt `VOTE_HASH_SALT`, falling back to the service key), never the raw IP. `guest_vote()` mirrors `account_vote()` and can only be called by the server. Guest and account votes share `like_count` / `dislike_count`, so Credits include both. Until migration 9 runs, guests still see "Sign in to vote". `npm run test:karma` passes, including the new guest-vote checks. Caveat: students on the same campus Wi-Fi or mobile carrier can share one public IP, so only one of them can vote on a given item as a guest. Signing in avoids this.
+- **Vignette guard** (`components/AdSenseScript.tsx`): links to `/account…`, `/contact…`, `…/review` and `…/resources/submit` get `data-google-vignette="false"`, so full-screen ads never interrupt sign-in or forms. The AdSense script does not load on a direct visit to `/account…`.
+
+### Click-through test (localhost on production data, plus live checks)
+- 60 internal links collected from rendered pages of every type (home, explore, university, degree, unit, review form, resources list, resource, upload, universities, regions, Australia, New Zealand, footer and sidebar) all return 200. The 9 external links are the university socials, Instagram and the R2 file.
+- Guest flows: vote buttons show "Sign in to vote" with a return link to the review (until migration 9). Save unit links to sign-in with a return path. Catalogue search suggests units and links to the right pages. Review form Submit stays disabled until all sections are complete. The contact form blocks empty submissions in the browser and the API validates as well.
+- Supabase production: `account_vote`, `my_karma`, `my_unit_reviews`, `my_saved_units`, `my_saved_resources`, `set_unit_saved`, `set_resource_saved`, `insert_student_review` and `insert_student_resource` exist and reject anonymous calls. `review_author_credits` (migration 8) and `guest_vote` (migration 9) are not applied yet.
+- Google sign-in: Supabase reports Google enabled with sign-ups allowed. A PKCE authorize request (the same request the button makes) redirects 302 to accounts.google.com with redirect URI `https://lwqrebpvsqbyajuxzqxg.supabase.co/auth/v1/callback` and the email/profile scopes.
+- **Incident:** while testing the live sign-in button, a vignette ad opened under the cursor and the test browser clicked through to an advertiser. That is one invalid click from an automated session. Michael can report it with AdSense's invalid-clicks form if he wants. Testing no longer clicks on the live site while ads run. The vignette guard above addresses the underlying UX problem.
+
+### Open
+- Apply migrations 7, 8 and 9 (staging first).
+- Optional: set `VOTE_HASH_SALT` in Netlify (any long random string) so the vote hash doesn't depend on the service key.
+- AdSense → Page exclusions: `ratemyunits.com/account/*` → "Remove all ads".
