@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ratemyunits-staging",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--hostname", "localhost", "--port", "4318"],
+      "port": 4318,
+      "url": "http://localhost:4318"
+    }
+  ]
+}

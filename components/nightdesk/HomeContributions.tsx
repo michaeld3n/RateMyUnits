@@ -50,7 +50,7 @@ const stories: Story[] = [
     photo: "/images/universities/img-1.jpg",
     alt: "Sunlight on the stone arches of a university courtyard",
     links: [
-      ["Find a unit to review", "/explore?view=universities"],
+      ["Find a unit to review", "/explore"],
       ["How ratings work", "/how-we-score"],
     ],
   },
@@ -66,8 +66,8 @@ const stories: Story[] = [
     photo: "/images/universities/img-11.jpg",
     alt: "An aerial view across Sydney Harbour",
     links: [
-      ["Explore universities", "/explore"],
-      ["Browse regions", "/explore?view=regions"],
+      ["Find your university", "/explore"],
+      ["Request your university", "/contact?topic=suggest-uni"],
     ],
   },
 ];
@@ -107,7 +107,7 @@ export default function HomeContributions() {
               )}
               <div className="story-links">
                 {links.map(([text, url]) => (
-                  <Link key={url} href={url}>
+                  <Link key={text} href={url}>
                     {text}
                   </Link>
                 ))}

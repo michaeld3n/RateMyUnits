@@ -62,3 +62,32 @@ Typecheck passed. The full build and browser checks were not run, to keep load l
 3. Add `width` and `height` to plain `<img>` tags, including the hero logo, to reduce CLS.
 4. Check that the AdSense script runs only on pages with ad slots, once AdSense is approved.
 Re-run PageSpeed after each step. Don't run a local bundle analyser on Michael's Mac, because heavy local builds caused a crash earlier.
+
+## Full live smoke test · 2 December (Claude)
+
+**Pages:** all 529 sitemap URLs returned 200, the slowest in 1.2 s. The 26 non-sitemap routes (account, contact, policies, search, resource list/detail/upload, review form) returned 200. `/account/saved-resources` returns 307 to `/account/saves`. An unknown path returns 404. Unit pages are client-rendered, so an unknown unit code still returns 200 with "Unit Not Found" (soft 404).
+
+**Read APIs:** review and resource totals (82 and 2), university stats (`?slug=`), per-unit reviews, both bulk stats endpoints and `/api/test` all returned 200 with data. `/api/reviews/stats` returns `stats:null`, because it reads a `unit_statistics` view that doesn't exist and falls back to old column names. Nothing in the app calls it.
+
+**Write APIs (validation only, nothing saved):** review submit 400 and bogus bearer 401; resource submit 400; review, resource and like votes 401 for guests; verification endpoints 400.
+
+**Interrupted RMU-QA-F4C7 test:** it left one pending review (`a4262768…`) and one unapproved file resource (`616f5af6…`). The resource's R2 file URL returns 200 `image/png`, which shows guest review insert, R2 upload and public file hosting all work in production. **Delete or reject both test rows in Supabase.**
+
+**Broken in production: email.** `/api/contact` returned 503 and `/api/send-review-copy` returned "Email service not configured". Netlify has neither `RESEND_CONTACT_API_KEY` nor `RESEND_API_KEY`. Add the keys in Netlify's environment variables and redeploy. The contact API now validates input first and logs the missing key.
+
+**Bug fixed:** unit lookup was case-sensitive (`/unit/BUSS1030` showed "Unit Not Found", while `/unit/buss1030` worked). It is now case-insensitive.
+
+**AdSense is live:** an anchor ad, vignette (interstitial) ads and intent-driven in-text links ("Tour Colleges", "Enroll in Classes") all appear. The intent-driven links inject into page text, including reviews. Turn them off under AdSense → Ads → Auto ads → Intent-driven formats.
+
+**Dead code:** `/api/verification/send-code` and `verify-code` are unused stubs, and `/test-analytics` and `/api/test` are public debug routes. Candidates for removal.
+
+## Local batch awaiting approval · 2 December (Claude, NOT pushed)
+
+Michael asked that nothing is pushed until he approves it. This batch was checked on `localhost:4318` against **staging**: desktop 1440 px, phone 375 px, dark and light themes, and Next's issue overlay showing none.
+
+- Home: "Discover your …" headline, "Find your university" and "Share notes free" actions, new subline about free cheatsheets and notes.
+- Explore: overview only (the University directory and Regions tabs are removed, and old `?view=` links land on the overview), plus a "Don't see your university or unit?" panel. `/universities` and `/regions` still work as standalone pages. The footer swaps Universities/Regions for "Request a university" and "Request a unit".
+- Contact: quick topic cards (Add my university, Add a unit, Report a problem, Suggest an idea), `?topic=` preselect, University and Unit fields for requests, an Instagram DM link. The API accepts and emails `university` and `unitCode`.
+- About: new "Why RateMyUnits exists" section covering unit reviews versus rating named staff, and free resource sharing compared with paid note sites.
+- University and degree pages: per-university data moved to `lib/university-profiles.ts`, with a shared `UniversityHero` header and themed degree grid, controls, unit grid, skeletons and statistics. Content is unchanged. The description is clamped to 4 lines on phones.
+- Not checked locally: staging has no review or resource data, so counts show 0 or "—". Email still needs Resend keys in Netlify.

@@ -21,8 +21,8 @@ export default function Footer() {
             label: "Browse",
             items: [
               ["Explore", "/explore"],
-              ["Universities", "/explore?view=universities"],
-              ["Regions", "/explore?view=regions"],
+              ["Request a university", "/contact?topic=suggest-uni"],
+              ["Request a unit", "/contact?topic=suggest-unit"],
               ["Statistics", "/statistics"],
             ],
           },

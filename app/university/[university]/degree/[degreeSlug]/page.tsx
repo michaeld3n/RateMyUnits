@@ -1,5 +1,8 @@
 'use client';
 
+import { Search } from 'lucide-react';
+import UniversityHero from '@/components/nightdesk/UniversityHero';
+import { universityProfiles } from '@/lib/university-profiles';
 import { useState, useEffect, useRef } from 'react';
 
 
@@ -260,384 +263,154 @@ export default function DegreePage() {
   const displayLimit = searchQuery ? filteredUnits.length : visibleCount;
   const displayedUnits = filteredUnits.slice(0, displayLimit);
 
-  // Check if degree exists
+  const topicWord = degreeSlug === 'law' ? 'Topics' : 'Majors';
+
   if (!university || !degreeName) {
     return (
-      <div className={`min-h-screen relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
-        {/* Full Page Cycling Background - REMOVED */}
-        
-        <div className="relative z-10">
-          <main className="pt-28 pb-16">
-            <div className="max-w-7xl mx-auto px-6 text-center">
-              <h1 className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Degree Not Found</h1>
-              <p className={`mt-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                The degree &quot;{degreeSlug}&quot; does not exist for {university?.name || slug}.
-              </p>
-              <Link href={`/university/${slug}`} className="text-blue-600 hover:text-blue-700 mt-4 inline-block">
-                ← Back to University
-              </Link>
-            </div>
-          </main>
-        </div>
-      </div>
+      <main className="nd-page nd-narrow">
+        <h1>Degree not found</h1>
+        <p className="nd-lede">
+          The degree “{degreeSlug}” does not exist for {university?.name || slug}.
+        </p>
+        <Link className="nd-primary" href={`/university/${slug}`}>Back to university</Link>
+      </main>
     );
   }
 
   return (
-    <div className={`min-h-screen relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
-      {/* Full Page Cycling Background - REMOVED */}
-      
+    <main className="nd-page uni-page">
+      <nav aria-label="Breadcrumb" className="unit-crumbs">
+        <Link href="/universities">Universities</Link>
+        <span aria-hidden="true">/</span>
+        <Link href={`/university/${slug}`}>{university.name}</Link>
+        <span aria-hidden="true">/</span>
+        <span>{degreeName}</span>
+      </nav>
 
-      <main className="pt-20 md:pt-28 pb-10 md:pb-16 relative z-10">
-        <div className="max-w-7xl mx-auto px-3 md:px-6">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="unit-crumbs">
-          <Link href="/universities" className={`hover:underline ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
-            Universities
-          </Link>
-          <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
-          <Link href={`/university/${slug}`} className={`hover:underline truncate ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
-            {university.name}
-          </Link>
-          <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>/</span>
-          <span className={`truncate ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{degreeName}</span>
-        </nav>
+      <UniversityHero
+        slug={slug}
+        name={university.name}
+        profile={universityProfiles[slug]}
+        showLinks={false}
+        backHref={`/university/${slug}`}
+        backLabel={university.name}
+        title={degreeName}
+        description={description}
+        stats={[
+          ['Level', 'Undergraduate'],
+          ['Units', units.length],
+          [topicWord, majors.length],
+        ]}
+      />
 
-        {/* Degree Info Card */}
-        <div className={`rounded-xl md:rounded-2xl overflow-hidden border shadow-xl mb-6 md:mb-12 ${
-          theme === 'dark' 
-            ? 'bg-slate-800 border-slate-700' 
-            : 'bg-white border-gray-200'
-        }`}>
-          {/* Header with University Logo Background */}
-          <div className="relative h-32 md:h-56 overflow-hidden">
-            {/* Background - University Logo */}
-            <div className="absolute inset-0">
-              <img
-                src={university.logo}
-                alt={`${university.name} logo`}
-                className="w-full h-full object-cover opacity-10 scale-150 blur-[2px]"
-              />
-            </div>
-            
-            {/* Dark Overlay */}
-            <div className={`absolute inset-0 ${
-              theme === 'dark'
-                ? 'bg-black/50'
-                : 'bg-black/30'
-            }`} />
-            
-            {/* Content Container */}
-            <div className="absolute inset-0 flex items-center px-3 md:px-8">
-              <div className="flex items-center gap-2 md:gap-6 w-full">
-                {/* University Logo on Left */}
-                <Link href={`/university/${slug}`} className="flex-shrink-0">
-                  <div className="w-14 h-14 md:w-28 md:h-28 rounded-lg md:rounded-xl shadow-2xl overflow-hidden hover:opacity-80 transition-opacity">
-                    <img
-                      src={university.logo}
-                      alt={`${university.name} logo`}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                </Link>
-
-                {/* Degree Information on Right */}
-                <div className="flex-1 min-w-0">
-                  <h1 className="text-base md:text-4xl font-bold mb-1 md:mb-2 text-white drop-shadow-lg truncate">
-                    {degreeName}
-                  </h1>
-                  <p className="text-sm md:text-base text-white/90 mb-1 md:mb-2 truncate">
-                    {university.name}
-                  </p>
-                  <div className="flex items-center gap-1.5 md:gap-3 text-sm flex-wrap">
-                    <span className="px-2 md:px-3 py-0.5 md:py-1 rounded-full font-semibold bg-white/20 text-white backdrop-blur-sm whitespace-nowrap">
-                      Undergraduate
-                    </span>
-                    <span className="text-white/90 whitespace-nowrap">
-                      {units.length} Units
-                    </span>
-                    <span className="hidden md:inline text-white/90">
-                      • {majors.length} {degreeSlug === 'law' ? 'Topics' : 'Majors'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+      {majors.length > 0 && (
+        <section className="nd-panel" aria-labelledby="majors-title">
+          <h2 id="majors-title" style={{ marginTop: 0 }}>{topicWord} in this degree</h2>
+          <p>Select a {degreeSlug === 'law' ? 'topic' : 'major'} to filter units</p>
+          <div
+            ref={majorsContainerRef}
+            className="degree-majors"
+            style={{ maxHeight: majorsExpanded ? 'none' : '104px', overflow: 'hidden', transition: 'max-height 0.3s ease-in-out' }}
+          >
+            {majors.map((major) => (
+              <button
+                key={major}
+                type="button"
+                aria-pressed={searchQuery.toLowerCase() === major.toLowerCase()}
+                onClick={() => setSearchQuery(searchQuery.toLowerCase() === major.toLowerCase() ? '' : major)}
+              >
+                {major}
+              </button>
+            ))}
           </div>
+          {showMajorsButton && (
+            <button type="button" className="degree-majors-toggle" onClick={() => setMajorsExpanded(!majorsExpanded)}>
+              {majorsExpanded ? 'Show less' : 'Show more'}
+            </button>
+          )}
+        </section>
+      )}
 
-          {/* Description Section */}
-          <div className="p-3 md:p-8">
-            <p className={`text-xs md:text-base leading-relaxed line-clamp-2 md:line-clamp-none ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-              {description}
-            </p>
-          </div>
+      <section aria-labelledby="degree-units-title">
+        <div className="nd-heading">
+          <h2 id="degree-units-title">Browse from {units.length} {units.length === 1 ? 'unit' : 'units'}</h2>
+          {searchQuery && (
+            <small>
+              {displayedUnits.length} {displayedUnits.length === 1 ? 'result' : 'results'} found
+              {displayedUnits.length === 0 && ' · try a different search term'}
+            </small>
+          )}
+        </div>
+        <div className="uni-controls">
+          <label className="uni-search">
+            <Search aria-hidden="true" size={16} />
+            <input
+              type="search"
+              placeholder="Search by unit code, name, or major…"
+              aria-label="Search units"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </label>
+          <select aria-label="Sort units" value={sortField} onChange={(e) => setSortField(e.target.value as typeof sortField)}>
+            <option value="">Sort by…</option>
+            <option value="reviews">Most reviews</option>
+            <option value="rating">Highest rating</option>
+            <option value="resources">Most resources</option>
+          </select>
+          <select aria-label="Sort order" value={sortDir} onChange={(e) => setSortDir(e.target.value as typeof sortDir)}>
+            <option value="">Order…</option>
+            <option value="desc">Descending</option>
+            <option value="asc">Ascending</option>
+          </select>
         </div>
 
-        {/* Majors Section */}
-        {majors.length > 0 && (
-          <div className={`mb-4 md:mb-12 rounded-lg md:rounded-2xl overflow-hidden border shadow-md md:shadow-xl ${
-            theme === 'dark' 
-              ? 'bg-slate-800 border-slate-700' 
-              : 'bg-white border-gray-200'
-          }`}>
-            <div className="p-2 md:p-8">
-              <h2 className={`text-xs md:text-2xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                {degreeSlug === 'law' ? 'Topics in this Degree' : 'Majors in this Degree'}
-              </h2>
-              <p className={`text-xs md:text-sm mb-1.5 md:mb-6 leading-tight md:leading-normal ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                {degreeSlug === 'law' 
-                  ? 'Click on a topic to filter units'
-                  : 'Click on a major to filter units'
-                }
-              </p>
-              <div 
-                ref={majorsContainerRef}
-                className="flex flex-wrap gap-0.5 md:gap-2"
-                style={{
-                  maxHeight: majorsExpanded ? 'none' : '104px',
-                  overflow: 'hidden',
-                  transition: 'max-height 0.3s ease-in-out'
-                }}
-              >
-                {majors.map((major, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setSearchQuery(major)}
-                    className={`px-1.5 md:px-4 py-0.5 md:py-2 rounded-full text-xs md:text-sm font-semibold transition-all cursor-pointer ${
-                      searchQuery.toLowerCase() === major.toLowerCase()
-                        ? theme === 'dark' 
-                          ? 'bg-teal-600 text-white hover:bg-teal-500' 
-                          : 'bg-teal-600 text-white hover:bg-teal-700'
-                        : theme === 'dark' 
-                          ? 'bg-teal-900 text-teal-200 hover:bg-teal-800' 
-                          : 'bg-teal-100 text-teal-700 hover:bg-teal-200'
-                    }`}
-                  >
-                    {major}
-                  </button>
-                ))}
-              </div>
-              {showMajorsButton && (
-                <div className="flex justify-center">
-                  <button
-                    onClick={() => setMajorsExpanded(!majorsExpanded)}
-                    className={`mt-1.5 md:mt-4 px-2.5 md:px-6 py-0.5 md:py-2 rounded-md md:rounded-lg text-sm font-semibold cursor-pointer ${
-                      theme === 'dark' 
-                        ? 'bg-slate-800 text-blue-400 hover:bg-slate-700 hover:text-blue-300' 
-                        : 'bg-gray-100 text-blue-600 hover:bg-gray-200 hover:text-blue-700'
-                    } transition-all`}
-                  >
-                    {majorsExpanded ? 'Show Less' : 'Show More'}
-                  </button>
-                </div>
-              )}
-            </div>
+        {units.length === 0 ? (
+          <p className="uni-empty">No units available yet for this degree. Check back soon!</p>
+        ) : displayedUnits.length === 0 && searchQuery ? (
+          <div className="nd-panel uni-empty">
+            <p>No units match your search for “{searchQuery}”.</p>
+            <button type="button" className="nd-primary" onClick={() => setSearchQuery('')}>Clear search</button>
           </div>
-        )}
-
-        {/* Search Section */}
-        <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-xl md:rounded-3xl shadow-2xl p-4 md:p-8 mb-6 md:mb-12`}>
-          <h2 className={`text-base md:text-2xl font-bold mb-3 md:mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            Browse from {units.length} {units.length === 1 ? 'unit' : 'units'}
-          </h2>
-
-          {/* Search + Sort row */}
-          <div className="flex flex-wrap gap-2 md:gap-3 items-center mb-4 md:mb-6">
-            {/* Search input */}
-            <div className="relative flex-1 min-w-[160px] max-w-xs">
-              <input
-                type="text"
-                placeholder="Search by unit code, name, or major..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full px-4 py-2.5 rounded-lg border-2 text-xs md:text-sm transition-all ${
-                  theme === 'dark'
-                    ? 'bg-slate-800 border-slate-700 text-white placeholder-gray-500 focus:border-blue-500'
-                    : 'bg-white border-gray-200 text-gray-900 placeholder-gray-400 focus:border-blue-500'
-                } focus:outline-none focus:ring-2 ${
-                  theme === 'dark' ? 'focus:ring-blue-500/20' : 'focus:ring-blue-100'
-                }`}
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className={`absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded text-xs font-medium transition-colors ${
-                    theme === 'dark'
-                      ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  ✕
-                </button>
-              )}
-            </div>
-
-            {/* Sort by field */}
-            <div className="relative shrink-0">
-              <select
-                value={sortField}
-                onChange={(e) => setSortField(e.target.value as typeof sortField)}
-                className={`appearance-none w-[170px] pl-3 pr-8 py-2.5 rounded-lg border-2 text-sm cursor-pointer ${
-                  theme === 'dark'
-                    ? 'bg-slate-800 border-slate-700 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
-                    : 'bg-white border-gray-200 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
-                } outline-none transition-all`}
-              >
-                <option value="">Sort by...</option>
-                <option value="reviews">👍 Most Reviews</option>
-                <option value="rating">⭐ Highest Rating</option>
-                <option value="resources">📁 Most Resources</option>
-              </select>
-              <svg className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-
-            {/* Sort direction */}
-            <div className="relative shrink-0">
-              <select
-                value={sortDir}
-                onChange={(e) => setSortDir(e.target.value as typeof sortDir)}
-                className={`appearance-none w-[150px] pl-3 pr-8 py-2.5 rounded-lg border-2 text-sm cursor-pointer ${
-                  theme === 'dark'
-                    ? 'bg-slate-800 border-slate-700 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
-                    : 'bg-white border-gray-200 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
-                } outline-none transition-all`}
-              >
-                <option value="">Order...</option>
-                <option value="desc">↓ Descending</option>
-                <option value="asc">↑ Ascending</option>
-              </select>
-              <svg className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
+        ) : isLoadingStats && Object.keys(unitReviewCounts).length === 0 ? (
+          <div className="uni-unit-grid" aria-busy="true">
+            {[1, 2, 3, 4, 5, 6].map((i) => <div key={i} className="uni-skeleton" />)}
           </div>
-
-          {/* Search Results Count */}
-          {searchQuery && (
-            <div className="mb-3 md:mb-4">
-              <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                {displayedUnits.length} {displayedUnits.length === 1 ? 'result' : 'results'} found
-                {displayedUnits.length === 0 && ' - try a different search term'}
-              </p>
-            </div>
-          )}
-          
-          {units.length === 0 ? (
-            <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-xl md:rounded-2xl p-6 md:p-12 text-center`}>
-              <p className={`text-sm md:text-lg ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                No units available yet for this degree. Check back soon!
-              </p>
-            </div>
-          ) : displayedUnits.length === 0 && searchQuery ? (
-            <div className={`${theme === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-xl md:rounded-2xl p-6 md:p-12 text-center`}>
-              <p className={`text-sm md:text-lg ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} mb-3 md:mb-4`}>
-                No units match your search for &quot;{searchQuery}&quot;
-              </p>
-              <button
-                onClick={() => setSearchQuery('')}
-                className={`px-4 md:px-6 py-2 rounded-lg text-xs md:text-base font-semibold ${
-                  theme === 'dark'
-                    ? 'bg-blue-600 text-white hover:bg-blue-700'
-                    : 'bg-blue-600 text-white hover:bg-blue-700'
-                }`}
-              >
-                Clear Search
-              </button>
-            </div>
-          ) : isLoadingStats && Object.keys(unitReviewCounts).length === 0 ? (
-            /* Loading Skeleton - Show while fetching review stats */
-            <div className="grid grid-cols-2 md:grid-cols-2 gap-2 md:gap-6">
-              {[1, 2, 3, 4, 5, 6].map(i => (
-                <div
-                  key={i}
-                  className={`p-4 md:p-6 rounded-lg border animate-pulse ${
-                    theme === 'dark'
-                      ? 'bg-slate-800 border-slate-700'
-                      : 'bg-white border-gray-200'
-                  }`}
-                >
-                  <div className={`h-5 md:h-6 rounded mb-2 md:mb-3 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                  <div className={`h-3 md:h-4 rounded mb-1.5 md:mb-2 w-3/4 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                  <div className={`h-3 md:h-4 rounded w-1/2 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                </div>
+        ) : (
+          <>
+            <div ref={unitsGridRef} className="uni-unit-grid">
+              {displayedUnits.map((unit) => (
+                <UnitCard
+                  key={unit.id}
+                  unit={unit}
+                  universitySlug={slug}
+                  reviewCount={unitReviewCounts[unit.code] || 0}
+                  averageRating={unitRatings[unit.code] || 0}
+                  academicsRating={unitAcademicsRatings[unit.code] || 0}
+                  studentExperienceRating={unitExperienceRatings[unit.code] || 0}
+                  resourceCount={unitResourceCounts[unit.code] || 0}
+                />
               ))}
             </div>
-          ) : (
-            <>
-              {/* Units Grid */}
-              <div ref={unitsGridRef} className="grid grid-cols-2 md:grid-cols-2 gap-2 md:gap-6">
-                {displayedUnits.map((unit) => (
-                  <UnitCard
-                    key={unit.id}
-                    unit={unit}
-                    universitySlug={slug}
-                    reviewCount={unitReviewCounts[unit.code] || 0}
-                    averageRating={unitRatings[unit.code] || 0}
-                    academicsRating={unitAcademicsRatings[unit.code] || 0}
-                    studentExperienceRating={unitExperienceRatings[unit.code] || 0}
-                    resourceCount={unitResourceCounts[unit.code] || 0}
-                  />
-                ))}
+            {!searchQuery && filteredUnits.length > 6 && (
+              <div className="uni-more">
+                {visibleCount < filteredUnits.length && visibleCount >= 6 && (
+                  <button type="button" className="nd-primary" onClick={() => setVisibleCount((n) => n + 6)}>
+                    Show more units
+                  </button>
+                )}
+                {visibleCount === 6 && filteredUnits.length > 6 && (
+                  <button type="button" onClick={() => setVisibleCount(filteredUnits.length)}>Show all units</button>
+                )}
+                {visibleCount > 6 && (
+                  <button type="button" onClick={() => setVisibleCount((n) => Math.max(6, n - 6))}>Show less</button>
+                )}
+                <small>Showing {displayedUnits.length} of {filteredUnits.length} units</small>
               </div>
-
-              {/* Show More / Show All / Show Less buttons */}
-              {!searchQuery && filteredUnits.length > 6 && (
-                <div className="text-center mt-6 md:mt-8">
-                  <div className="flex gap-2 md:gap-4 justify-center flex-wrap">
-                    {/* Show More Button (adds 6 units) - only if not showing all */}
-                    {visibleCount < filteredUnits.length && visibleCount >= 6 && (
-                      <button
-                        onClick={() => setVisibleCount(prev => prev + 6)}
-                        className={`px-4 md:px-6 py-2 md:py-3 rounded-lg text-xs md:text-base font-medium transition-all cursor-pointer ${
-                          theme === 'dark'
-                            ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                            : 'bg-blue-600 hover:bg-blue-700 text-white'
-                        }`}
-                      >
-                        Show More Units
-                      </button>
-                    )}
-                    
-                    {/* Show All Button - only show initially (when at 6 units) */}
-                    {visibleCount === 6 && filteredUnits.length > 6 && (
-                      <button
-                        onClick={() => setVisibleCount(filteredUnits.length)}
-                        className={`px-4 md:px-6 py-2 md:py-3 rounded-lg text-xs md:text-base font-medium transition-all cursor-pointer ${
-                          theme === 'dark'
-                            ? 'bg-slate-700 hover:bg-slate-600 text-white'
-                            : 'bg-gray-600 hover:bg-gray-700 text-white'
-                        }`}
-                      >
-                        Show All Units
-                      </button>
-                    )}
-                    
-                    {/* Show Less Units Button - only after expanding */}
-                    {visibleCount > 6 && (
-                      <button
-                        onClick={() => setVisibleCount(prev => Math.max(6, prev - 6))}
-                        className={`px-4 md:px-6 py-2 md:py-3 rounded-lg text-xs md:text-base font-medium transition-all cursor-pointer ${
-                          theme === 'dark'
-                            ? 'bg-slate-700 hover:bg-slate-600 text-white'
-                            : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
-                        }`}
-                      >
-                        Show Less Units
-                      </button>
-                    )}
-                  </div>
-                  <p className={`text-sm mt-2 md:mt-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    Showing {displayedUnits.length} of {filteredUnits.length} units
-                  </p>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-        </div>
-      </main>
-    </div>
+            )}
+          </>
+        )}
+      </section>
+    </main>
   );
 }

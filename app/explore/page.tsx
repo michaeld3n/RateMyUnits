@@ -1,63 +1,46 @@
 import { CampusCards, CatalogueSearch } from "@/components/nightdesk/Catalogue";
 import Map from "@/components/nightdesk/Map";
 import Link from "next/link";
+import { BookPlus, School } from "lucide-react";
 import AdUnit from "@/components/AdUnit";
-import Directory from "@/app/universities/page";
-import Regions from "@/app/regions/page";
 
-export default async function Explore({
-  searchParams,
-}: {
-  searchParams: Promise<{ view?: string }>;
-}) {
-  const { view } = await searchParams;
-  const active =
-    view === "universities" || view === "regions" ? view : "overview";
+// One overview page. The old ?view=universities / ?view=regions links still land
+// here, and /universities and /regions keep working as standalone pages.
+export default function Explore() {
   return (
-    <>
-      <div className="nd-page explore-top">
-        <h1>Explore</h1>
-        <p className="nd-lede">
-          Find your campus, degree and units across Australia and New Zealand.
-        </p>
-        <nav aria-label="Explore sections">
-          {[
-            ["overview", "Overview"],
-            ["universities", "University directory"],
-            ["regions", "Regions"],
-          ].map(([id, label]) => (
-            <Link
-              key={id}
-              aria-current={active === id ? "page" : undefined}
-              href={id === "overview" ? "/explore" : "/explore?view=" + id}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-      </div>
-      {active === "universities" ? (
-        <Directory />
-      ) : active === "regions" ? (
-        <Regions />
-      ) : (
-        <main className="nd-page explore-body">
-          <h2>Choose a university</h2>
-          <CampusCards />
-          <section>
-            <h2>Search the catalogue</h2>
-            <CatalogueSearch />
-          </section>
-          <section>
-            <div className="nd-heading">
-              <h2>Campus map</h2>
-              <Link href="/explore?view=regions">Explore by region</Link>
-            </div>
-            <Map />
-          </section>
-          <AdUnit slot="9606330226" />
-        </main>
-      )}
-    </>
+    <main className="nd-page explore-body">
+      <h1>Explore</h1>
+      <p className="nd-lede">
+        Find your campus, degree and units across Australia and New Zealand.
+      </p>
+      <h2>Find your university</h2>
+      <CampusCards />
+      <section className="nd-panel explore-request" aria-labelledby="request-title">
+        <div>
+          <h2 id="request-title">Don’t see your university or unit?</h2>
+          <p>
+            RateMyUnits grows with student requests. Tell us which university, degree or unit
+            to add next, and we’ll prioritise the ones students ask for most.
+          </p>
+        </div>
+        <div className="explore-request-actions">
+          <Link className="nd-primary" href="/contact?topic=suggest-uni">
+            <School aria-hidden="true" size={17} /> Request a university
+          </Link>
+          <Link href="/contact?topic=suggest-unit">
+            <BookPlus aria-hidden="true" size={17} /> Request a unit
+          </Link>
+        </div>
+      </section>
+      <section>
+        <h2>Search the catalogue</h2>
+        <CatalogueSearch />
+      </section>
+      <section>
+        <h2>Campus map</h2>
+        <Map />
+      </section>
+      <AdUnit slot="9606330226" />
+    </main>
   );
 }

@@ -3,17 +3,19 @@ import { NextRequest, NextResponse } from 'next/server';
 const TOPICS: Record<string, string> = {
   bug: 'Bug report',
   feature: 'Feature suggestion',
-  'suggest-unit': 'Missing unit or university',
+  'suggest-unit': 'Add a unit',
+  'suggest-uni': 'Add a university',
   general: 'General feedback',
   other: 'Other',
 };
-const LIMITS = { name: 100, email: 200, subject: 150, message: 5000 } as const;
+const LIMITS = { name: 100, email: 200, subject: 150, message: 5000, university: 120, unitCode: 120 } as const;
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const field = (key: keyof typeof LIMITS) =>
     typeof body?.[key] === 'string' ? body[key].trim() : '';
   const name = field('name'), email = field('email'), subject = field('subject'), message = field('message');
+  const university = field('university'), unitCode = field('unitCode');
   const topic = TOPICS[body?.feedbackType] ?? 'Other';
 
   // Validate before anything else so bad requests never reach the mail provider.
@@ -42,7 +44,7 @@ export async function POST(req: NextRequest) {
         from: 'RateMyUnits <onboarding@resend.dev>',
         to: ['michaeldengyt1@gmail.com'],
         subject: `RateMyUnits ${topic}: ${subject}`.slice(0, 200),
-        text: `New contact form message from RateMyUnits\n\nType: ${topic}\nName: ${name}\nEmail: ${email}\nSubject: ${subject}\n\nMessage:\n${message}\n\n---\nReply to: ${email}`,
+        text: `New contact form message from RateMyUnits\n\nType: ${topic}\nName: ${name}\nEmail: ${email}\nSubject: ${subject}${university ? `\nUniversity: ${university}` : ''}${unitCode ? `\nUnit(s): ${unitCode}` : ''}\n\nMessage:\n${message}\n\n---\nReply to: ${email}`,
         reply_to: email,
       }),
     });

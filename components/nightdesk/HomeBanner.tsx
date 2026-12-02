@@ -84,20 +84,20 @@ export default function HomeBanner() {
             <img src="/rmu-mark-180.png" alt="" />
             RateMyUnits
           </div>
-          <h1 id="home-title" aria-label="Find your next unit.">
-            Find your
+          <h1 id="home-title" aria-label="Discover your next unit.">
+            Discover your
             <br />
             <em key={ending} className="headline-ending" aria-hidden="true">
               {HEADLINE_ENDINGS[ending]}
             </em>
           </h1>
           <p>
-            Honest student reviews and free study-note sharing for universities
-            across Australia and New Zealand.
+            Browse student reviews and free cheatsheets, notes and study guides
+            for universities across Australia and New Zealand.
           </p>
           <div className="landing-actions">
             <Link href="/explore">
-              Discover your university
+              Find your university
             </Link>
             <a href="#study-resources">
               Share notes free

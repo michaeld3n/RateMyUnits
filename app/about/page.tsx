@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { FolderOpen, MessageSquareText } from "lucide-react";
 
 const features = [
   {
@@ -79,6 +80,50 @@ export default function AboutPage() {
               centralized platform, RateMyUnits is here to transform your
               university journey through real past student insights.
             </p>
+          </div>
+        </section>
+        <section className="about-pillars" aria-labelledby="pillars-title">
+          <h2 id="pillars-title">Why RateMyUnits exists</h2>
+          <p>
+            RateMyUnits does two things: honest reviews of university units, and
+            free sharing of study resources.
+          </p>
+          <div>
+            <article>
+              <MessageSquareText aria-hidden="true" />
+              <h3>Rate the unit, not the person</h3>
+              <p>
+                In the US, sites like RateMyProfessors ask students to rate
+                individual teaching staff by name. Rating named people raises real
+                privacy, defamation and legal concerns, especially under Australian
+                law, and reviews easily turn personal instead of useful.
+              </p>
+              <p>
+                RateMyUnits reviews the <strong>unit</strong>: its workload,
+                assessments, content, support and how it felt by week ten. That is
+                what you actually choose when you enrol, it stays useful when staff
+                change, and every review is checked against our guidelines before it
+                goes live.
+              </p>
+              <Link href="/explore">Find a unit</Link>
+            </article>
+            <article>
+              <FolderOpen aria-hidden="true" />
+              <h3>Study resources, completely free</h3>
+              <p>
+                You probably know note-sharing sites like Studocu or Course Hero.
+                RateMyUnits works the same way, with one difference: it’s{" "}
+                <strong>completely free</strong>. No subscription, no paywall and no
+                “upload to unlock” to download what other students shared.
+              </p>
+              <p>
+                Upload cheatsheets, revision notes, practice questions and guides as
+                PDF, Word, PowerPoint or Excel files up to 20 MB, or share a Google
+                Drive link. No account is needed, and each resource is organised by
+                unit so the next cohort can find it.
+              </p>
+              <Link href="/explore">Share your notes</Link>
+            </article>
           </div>
         </section>
         <section className="about-features">

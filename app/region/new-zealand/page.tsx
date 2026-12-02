@@ -71,7 +71,7 @@ export default function NewZealandPage() {
           <div className="mb-3 md:mb-12">
             <div className="flex items-center gap-1 md:gap-2 mb-1 md:mb-4 justify-center text-center">
               <Link 
-                href="/explore?view=universities"
+                href="/explore"
                 className={`text-xs md:text-base hover:text-blue-400 transition-colors ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
               >
                 ← Back to All Universities

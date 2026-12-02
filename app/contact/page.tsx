@@ -1,23 +1,37 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { BookPlus, Bug, CircleHelp, Instagram, Lightbulb, Mail, Send } from 'lucide-react';
+import { BookPlus, Bug, CircleHelp, Instagram, Lightbulb, Mail, School, Send } from 'lucide-react';
 
 const TOPICS = [
   { value: 'bug', label: 'Report a bug' },
   { value: 'feature', label: 'Suggest a feature' },
-  { value: 'suggest-unit', label: 'Missing unit or university' },
+  { value: 'suggest-unit', label: 'Add a unit' },
+  { value: 'suggest-uni', label: 'Add a university' },
   { value: 'general', label: 'General feedback' },
   { value: 'other', label: 'Something else' },
 ];
 
-const EMPTY = { name: '', email: '', subject: '', message: '', feedbackType: 'bug' };
+const EMPTY = { name: '', email: '', subject: '', message: '', feedbackType: 'bug', university: '', unitCode: '' };
 
 export default function ContactPage() {
   const [form, setForm] = useState(EMPTY);
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [error, setError] = useState('');
+  const isRequest = form.feedbackType === 'suggest-unit' || form.feedbackType === 'suggest-uni';
+
+  // Links like /contact?topic=suggest-uni preselect the topic.
+  useEffect(() => {
+    const topic = new URLSearchParams(location.search).get('topic');
+    if (topic && TOPICS.some((t) => t.value === topic))
+      setForm((f) => ({ ...f, feedbackType: topic }));
+  }, []);
+  const pick = (topic: string) => {
+    setForm((f) => ({ ...f, feedbackType: topic }));
+    setState('idle');
+    document.getElementById('contact-form-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const update = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -53,16 +67,26 @@ export default function ContactPage() {
           Found a bug, missing a unit, or have an idea? Every message goes straight to the
           RateMyUnits team.
         </p>
-        <ul className="contact-reasons">
-          <li><Bug aria-hidden="true" /><span><strong>Something broken?</strong> Tell us the page and what happened.</span></li>
-          <li><BookPlus aria-hidden="true" /><span><strong>Missing a unit or university?</strong> Send the unit code and we’ll add it.</span></li>
-          <li><Lightbulb aria-hidden="true" /><span><strong>Ideas welcome.</strong> Most new features started as a student’s suggestion.</span></li>
-        </ul>
+        <div className="contact-quick" role="group" aria-label="Choose a topic">
+          <button type="button" onClick={() => pick('suggest-uni')} aria-pressed={form.feedbackType === 'suggest-uni'}>
+            <School aria-hidden="true" /><strong>Add my university</strong><span>Tell us which university to cover next.</span>
+          </button>
+          <button type="button" onClick={() => pick('suggest-unit')} aria-pressed={form.feedbackType === 'suggest-unit'}>
+            <BookPlus aria-hidden="true" /><strong>Add a unit</strong><span>Missing a unit code? We’ll add it to the catalogue.</span>
+          </button>
+          <button type="button" onClick={() => pick('bug')} aria-pressed={form.feedbackType === 'bug'}>
+            <Bug aria-hidden="true" /><strong>Report a problem</strong><span>Tell us the page and what happened.</span>
+          </button>
+          <button type="button" onClick={() => pick('feature')} aria-pressed={form.feedbackType === 'feature'}>
+            <Lightbulb aria-hidden="true" /><strong>Suggest an idea</strong><span>Most new features started as a student’s idea.</span>
+          </button>
+        </div>
+        <h2 className="contact-subhead">Other ways to reach us</h2>
         <nav className="contact-links" aria-label="Other ways to get help">
           <Link href="/faq"><CircleHelp aria-hidden="true" size={17} /> FAQ</Link>
           <Link href="/guidelines"><Mail aria-hidden="true" size={17} /> Community guidelines</Link>
           <a href="https://www.instagram.com/ratemyunits" target="_blank" rel="noreferrer">
-            <Instagram aria-hidden="true" size={17} /> @ratemyunits
+            <Instagram aria-hidden="true" size={17} /> DM us on Instagram
           </a>
         </nav>
       </section>
@@ -98,6 +122,20 @@ export default function ContactPage() {
                 <input type="email" name="email" value={form.email} onChange={update} required maxLength={200} autoComplete="email" />
               </label>
             </div>
+            {isRequest && (
+              <div className="contact-pair">
+                <label>
+                  University
+                  <input name="university" value={form.university} onChange={update} maxLength={120}
+                    required={form.feedbackType === 'suggest-uni'} placeholder="e.g. Monash University" />
+                </label>
+                <label>
+                  {form.feedbackType === 'suggest-uni' ? 'Units to start with (optional)' : 'Unit code'}
+                  <input name="unitCode" value={form.unitCode} onChange={update} maxLength={120}
+                    required={form.feedbackType === 'suggest-unit'} placeholder="e.g. FIT1045" />
+                </label>
+              </div>
+            )}
             <label>
               Subject
               <input name="subject" value={form.subject} onChange={update} required maxLength={150} placeholder="A short summary" />
@@ -105,7 +143,7 @@ export default function ContactPage() {
             <label>
               Message
               <textarea name="message" value={form.message} onChange={update} required maxLength={5000} rows={6}
-                placeholder={form.feedbackType === 'suggest-unit' ? 'University, unit code and unit name' : 'Tell us what’s on your mind…'} />
+                placeholder={isRequest ? 'Unit name, degree, or anything that helps us add it' : 'Tell us what’s on your mind…'} />
             </label>
             <button type="submit" className="nd-primary" disabled={state === 'sending'}>
               <Send aria-hidden="true" size={16} /> {state === 'sending' ? 'Sending…' : 'Send message'}

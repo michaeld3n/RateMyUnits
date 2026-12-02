@@ -1,10 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, Bookmark, GraduationCap } from "lucide-react";
+import { Award, BookOpen, Bookmark, FilePlus2, GraduationCap, MessageSquarePlus } from "lucide-react";
 import GoogleAccountButton from "@/components/nightdesk/GoogleAccountButton";
 import { isAccountReturnPath } from "@/lib/account-navigation";
 
 export const metadata: Metadata = { title: "Create a student account" };
+
+const BENEFITS = [
+  {
+    Icon: GraduationCap,
+    title: "My Uni",
+    text: "Jump straight to your university’s units from anywhere on the site. Add extra universities if you’ve transferred or studied on exchange.",
+  },
+  {
+    Icon: BookOpen,
+    title: "My reviews",
+    text: "Every review you write while signed in is kept in one place, so you can find it again and share the link.",
+  },
+  {
+    Icon: Bookmark,
+    title: "My saves",
+    text: "Save units you’re considering and study resources you want to come back to, on any device you sign in on.",
+  },
+  {
+    Icon: Award,
+    title: "Credits",
+    text: "Build a public Credits score as other students find your reviews and resources helpful. It’s shown next to your reviews.",
+  },
+];
+
 export default async function CreateAccount({
   searchParams,
 }: {
@@ -19,13 +43,14 @@ export default async function CreateAccount({
         <div>
           <h1>Create your student account</h1>
           <p>
-            Choose your university, keep track of your reviews and save study
-            resources and units for later.
+            A free account lets you keep your reviews, saves and university in one
+            place, and earn Credits when other students find your contributions
+            helpful.
           </p>
           <GoogleAccountButton next={dest} />
           <small>
-            New and returning students use the same Google sign-in. Your email
-            stays private.
+            One click with Google, for new and returning students. Your email stays
+            private.
           </small>
         </div>
         <div
@@ -34,41 +59,49 @@ export default async function CreateAccount({
           aria-label="Sunlit arches in a university courtyard"
         />
       </section>
-      <section className="join-library" aria-label="Your account features">
-        <article>
-          <GraduationCap aria-hidden="true" />
-          <h2>My Uni</h2>
+
+      <aside className="join-optional" aria-labelledby="optional-title">
+        <div>
+          <h2 id="optional-title">An account is optional</h2>
           <p>
-            Go straight to your campus. You can change your university in
-            account settings.
+            You don’t need an account to write a review or share a study resource.
+            Anyone can contribute, and every submission is checked by our team
+            before it goes live.
           </p>
-        </article>
-        <article>
-          <BookOpen aria-hidden="true" />
-          <h2>My reviews</h2>
-          <p>
-            Revisit reviews you wrote while signed in, including the ones you
-            published as Anonymous Student.
-          </p>
-        </article>
-        <article>
-          <Bookmark aria-hidden="true" />
-          <h2>My saves</h2>
-          <p>
-            Save a unit or an individual study resource and find it again from any
-            device you sign in on.
-          </p>
-        </article>
+        </div>
+        <div className="join-optional-actions">
+          <Link href="/explore">
+            <MessageSquarePlus aria-hidden="true" size={17} /> Write a review
+          </Link>
+          <Link href="/explore">
+            <FilePlus2 aria-hidden="true" size={17} /> Share a resource
+          </Link>
+        </div>
+      </aside>
+
+      <section aria-labelledby="benefits-title">
+        <h2 id="benefits-title" className="join-heading">What you get with an account</h2>
+        <div className="join-library">
+          {BENEFITS.map(({ Icon, title, text }) => (
+            <article key={title}>
+              <Icon aria-hidden="true" />
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
       </section>
-      <section className="join-credits" id="credits">
-        <h2>How Credits work</h2>
+
+      <section className="join-credits" id="credits" aria-labelledby="credits-title">
+        <h2 id="credits-title">What are Credits?</h2>
         <p>
-          Credits reflect votes on the approved reviews and study resources you
-          contribute while signed in. Your Credits appear next to your reviews so
-          other students can see how helpful your contributions have been. On a
-          review you post as Anonymous Student we only show a rounded band, such
-          as 25+ Credits, so it can’t be matched to your username.
+          Credits show how helpful your contributions have been to other students.
+          When someone marks one of your approved reviews or study resources as
+          helpful, you earn Credits. Your total appears next to the reviews you
+          write, so students can tell at a glance which reviewers have a track
+          record of useful advice.
         </p>
+        <h3>How you earn them</h3>
         <dl>
           <div>
             <dt>Unit reviews</dt>
@@ -80,15 +113,17 @@ export default async function CreateAccount({
           </div>
         </dl>
         <p>
-          For example, a review with four helpful votes and one unhelpful vote
-          earns 3.5 Credits. A resource with two helpful votes earns 4 more,
-          bringing your total to 7.5. Your total can go below zero.
+          Resources count double because they take more work to make. For example,
+          a review with four helpful votes and one unhelpful vote earns 3.5
+          Credits. A resource with two helpful votes earns 4 more, for a total of
+          7.5. Only contributions made while signed in count, and your total can go
+          below zero.
+        </p>
+        <p>
+          On a review you post as Anonymous Student, we show only a rounded band,
+          such as 25+ Credits, so it can’t be matched to your username.
         </p>
       </section>
-      <p>
-        You can also <Link href="/explore">explore universities</Link> and write
-        a review or share a study resource as a guest.
-      </p>
     </main>
   );
 }
