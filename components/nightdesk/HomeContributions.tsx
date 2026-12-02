@@ -1,6 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
-import { BookOpenText, Check, Files, MapPin } from "lucide-react";
+import { Award, BookOpenText, Check, Files, Share2 } from "lucide-react";
+import type { ComponentType } from "react";
+import { CreditsArt, FilesArt, ReviewsArt, ShareArt } from "./StoryArt";
 
 type Story = {
   id: string;
@@ -9,8 +10,7 @@ type Story = {
   title: string;
   paragraphs: string[];
   points?: string[];
-  photo: string;
-  alt: string;
+  Art: ComponentType;
   links: string[][];
 };
 
@@ -30,8 +30,7 @@ const stories: Story[] = [
       "PDF, Word, PowerPoint and Excel up to 20 MB, or a Google Drive link",
       "Checked by our team before it goes live, and organised by unit",
     ],
-    photo: "/images/universities/img-17.jpg",
-    alt: "Outdoor study spaces on a green campus lawn",
+    Art: FilesArt,
     links: [
       ["Share your notes", "/explore"],
       ["Sharing guidelines", "/guidelines"],
@@ -47,27 +46,40 @@ const stories: Story[] = [
       "Read how students rated twelve parts of the experience, from workload to teaching clarity. Open a review for the details, or send a classmate a link to that exact review.",
       "Already taken the unit? Leave the advice you wish you’d had. Guest reviews are welcome, and you choose whether to use a display name or publish as Anonymous Student.",
     ],
-    photo: "/images/universities/img-1.jpg",
-    alt: "Sunlight on the stone arches of a university courtyard",
+    Art: ReviewsArt,
     links: [
       ["Find a unit to review", "/explore"],
       ["How ratings work", "/how-we-score"],
     ],
   },
   {
-    id: "campus-discovery",
-    label: "Campus discovery",
-    Icon: MapPin,
-    title: "Start at your university. Follow your interests.",
+    id: "credits",
+    label: "Credits",
+    Icon: Award,
+    title: "Get credit for the advice you give.",
     paragraphs: [
-      "Explore campuses in Australia and New Zealand, then move from a degree to its majors and units. If you already have a unit code or subject in mind, use catalogue search to go straight there.",
-      "Planning electives with a friend? Open the unit page together to compare student experiences and see which study resources are already available.",
+      "Sign in with Google before you post, and your reviews and study files start earning Credits. Every time another student marks one as helpful, your total goes up.",
+      "Your Credits show next to your name on every review you write, so the next person reading can tell you've helped people before. A helpful vote on a review is worth 1 Credit. On a study resource it's worth 2, because notes take longer to make.",
     ],
-    photo: "/images/universities/img-11.jpg",
-    alt: "An aerial view across Sydney Harbour",
+    Art: CreditsArt,
     links: [
-      ["Find your university", "/explore"],
-      ["Request your university", "/contact?topic=suggest-uni"],
+      ["Create a free account", "/account/create"],
+      ["How Credits work", "/account/create#credits"],
+    ],
+  },
+  {
+    id: "share-reviews",
+    label: "Share a review",
+    Icon: Share2,
+    title: "Friend asking about a unit? Send them the review.",
+    paragraphs: [
+      "Every review has its own link. Press Share review and your friend opens that exact review, scores and tips included, without scrolling through the whole unit page.",
+      "Study files work the same way. When a classmate asks where you found those practice questions, send them the resource page.",
+    ],
+    Art: ShareArt,
+    links: [
+      ["Find a unit", "/explore"],
+      ["Read the latest reviews", "/#student-activity"],
     ],
   },
 ];
@@ -76,15 +88,10 @@ export default function HomeContributions() {
   return (
     <div className="home-stories">
       {stories.map(
-        ({ id, label, Icon, title, paragraphs, points, photo, alt, links }) => (
+        ({ id, label, Icon, title, paragraphs, points, Art, links }) => (
           <section className="home-story" aria-labelledby={id} key={id}>
-            <div className="story-image">
-              <Image
-                src={photo}
-                alt={alt}
-                fill
-                sizes="(max-width: 850px) 100vw, 46vw"
-              />
+            <div className="story-image has-art">
+              <Art />
             </div>
             <div className="story-text">
               <p className="story-topic">
