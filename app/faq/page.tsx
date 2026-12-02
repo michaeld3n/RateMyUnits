@@ -131,7 +131,7 @@ export default function FAQPage() {
 				<div className="max-w-4xl mx-auto">
 					{/* Hero Section */}
 					<motion.div
-						className="text-center mb-4 md:mb-16"
+						className="guide-head legacy-head"
 						initial={{ opacity: 0, y: 20 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.6 }}

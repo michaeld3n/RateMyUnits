@@ -2,6 +2,7 @@
 
 import ScoreStars from "./nightdesk/ScoreStars";
 import Link from "next/link";
+import { ArrowRight, FileText, MessageSquare } from "lucide-react";
 
 interface UnitCardProps {
   unit: {
@@ -34,9 +35,12 @@ export default function UnitCard({
     ["Academics", academicsRating],
     ["Student experience", studentExperienceRating],
   ] as const;
+  // Same hue scale as ScoreStars (red → green over the ten-point score).
+  const hue = Math.min(10, Math.max(0, averageRating * 2)) * 12;
   return (
     <Link
-      className="nd-unit-card"
+      className={"nd-unit-card" + (reviewCount ? " is-rated" : "")}
+      style={reviewCount ? ({ "--unit-hue": `hsl(${hue} 75% 53%)` } as React.CSSProperties) : undefined}
       href={`/university/${universitySlug}/unit/${unit.id}`}
     >
       <div className="nd-unit-title">
@@ -60,8 +64,15 @@ export default function UnitCard({
         ))}
       </dl>
       <div className="nd-unit-counts">
-        {reviewCount} {reviewCount === 1 ? "review" : "reviews"} ·{" "}
-        {resourceCount} {resourceCount === 1 ? "resource" : "resources"}
+        <span>
+          <MessageSquare aria-hidden="true" size={13} />
+          {reviewCount} {reviewCount === 1 ? "review" : "reviews"}
+        </span>
+        <span>
+          <FileText aria-hidden="true" size={13} />
+          {resourceCount} {resourceCount === 1 ? "resource" : "resources"}
+        </span>
+        <ArrowRight className="nd-unit-go" aria-hidden="true" size={15} />
       </div>
     </Link>
   );

@@ -68,8 +68,8 @@ export default function NewZealandPage() {
         
         <div className="max-w-7xl mx-auto px-2 md:px-8 pb-6 md:pb-20 relative z-10">
           {/* Breadcrumb */}
-          <div className="mb-3 md:mb-12">
-            <div className="flex items-center gap-1 md:gap-2 mb-1 md:mb-4 justify-center text-center">
+          <div className="legacy-head mb-3 md:mb-12">
+            <div className="flex items-center gap-1 md:gap-2 mb-1 md:mb-4">
               <Link 
                 href="/explore"
                 className={`text-xs md:text-base hover:text-blue-400 transition-colors ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
@@ -77,7 +77,7 @@ export default function NewZealandPage() {
                 ← Back to All Universities
               </Link>
             </div>
-            <h1 className={`text-2xl md:text-5xl font-bold mb-1 md:mb-4 text-center ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <h1 className={`text-2xl md:text-5xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               🇳🇿 New Zealand
             </h1>
           </div>

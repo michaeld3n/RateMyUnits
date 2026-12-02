@@ -3,13 +3,14 @@ import { ListChecks } from "lucide-react";
 import HomeBanner from "@/components/nightdesk/HomeBanner";
 import HomeContributions from "@/components/nightdesk/HomeContributions";
 import HomeFeed from "@/components/nightdesk/HomeFeed";
+import TopReviews from "@/components/nightdesk/TopReviews";
 
 export const revalidate = 60;
 
 export default function Home() {
   return (
     <main className="home-page">
-      <HomeBanner />
+      <HomeBanner aside={<TopReviews />} />
       <section className="moderation-note" aria-labelledby="moderation-title">
         <div>
           <ListChecks aria-hidden="true" />

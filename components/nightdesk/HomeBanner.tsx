@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowDown,
   ChevronLeft,
@@ -26,7 +26,7 @@ const firstSlide = backgroundImages.indexOf(campusPhotos.usyd);
 const slideIndex = (index: number) =>
   (index + backgroundImages.length) % backgroundImages.length;
 
-export default function HomeBanner() {
+export default function HomeBanner({ aside }: { aside?: ReactNode }) {
   const [index, setIndex] = useState(firstSlide);
   const [playing, setPlaying] = useState(false);
   const [previous, setPrevious] = useState(firstSlide);
@@ -79,6 +79,7 @@ export default function HomeBanner() {
         )}
       </div>
       <div className="landing-content">
+        <div className="landing-main">
         <div className="landing-intro">
           <div className="landing-brand">
             <img src="/rmu-mark-180.png" alt="" />
@@ -106,6 +107,8 @@ export default function HomeBanner() {
               Latest reviews <ArrowDown size={16} />
             </a>
           </div>
+        </div>
+        {aside && <div className="landing-aside">{aside}</div>}
         </div>
         <div className="landing-bottom">
           <LiveTotals />

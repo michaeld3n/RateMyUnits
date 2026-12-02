@@ -154,7 +154,7 @@ export default function StatisticsPage() {
       <main data-format="statistics" className="flex-1 pt-16 md:pt-28 pb-6 md:pb-16 px-2 md:px-6 relative z-10">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="text-center mb-4 md:mb-12">
+          <div className="guide-head legacy-head">
             <h1 className={`text-lg md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               📊 Platform <span className="text-blue-600">Statistics</span>
             </h1>

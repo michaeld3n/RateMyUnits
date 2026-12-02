@@ -762,10 +762,17 @@ export default function ReviewPage() {
               </Link>
             </div>
 
-            <nav className="nd-form-nav" aria-label="Review sections">{Object.entries({verification:'Verification',byline:'Byline',ratings:'Ratings',experience:'Experience',copy:'Email copy'}).map(([id,label])=><a href={'#'+id} key={id}>{label}</a>)}</nav>
+            <nav className="nd-form-nav" aria-label="Review sections">{([
+              ['verification','Verification',isVerificationSectionComplete()],
+              ['byline','Byline',isNameSectionComplete()],
+              ['ratings','Ratings',isDimensionRatingsComplete()],
+              ['experience','Experience',isSemesterYearComplete()],
+              ['copy','Email copy',isEmailCopyComplete()],
+              ['agreement','Agreement',isGuidelinesComplete()],
+            ] as const).map(([id,label,done])=><a href={'#'+id} key={id} data-complete={done || undefined}>{done && <span aria-hidden="true">✓ </span>}{label}{done && <span className="sr-only"> (complete)</span>}</a>)}</nav>
             <form className="nd-review-form" onSubmit={handleSubmit}>
               {/* Student Verification Section */}
-              <div id="verification" className={`p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
+              <div id="verification" data-section data-complete={isVerificationSectionComplete() || undefined} className={`p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
                 isVerificationSectionComplete()
                   ? theme === 'dark' 
                     ? 'bg-green-900/20 border-green-500 shadow-lg shadow-green-500/50' 
@@ -942,7 +949,7 @@ export default function ReviewPage() {
               </div>
 
               {/* Name Preference Section */}
-              <div id="byline" className={`p-4 md:p-8 rounded-xl mb-4 md:mb-8 border-2 transition-all ${
+              <div id="byline" data-section data-complete={isNameSectionComplete() || undefined} className={`p-4 md:p-8 rounded-xl mb-4 md:mb-8 border-2 transition-all ${
                 isNameSectionComplete()
                   ? theme === 'dark' 
                     ? 'bg-green-900/20 border-green-500 shadow-lg shadow-green-500/50' 
@@ -1014,7 +1021,7 @@ export default function ReviewPage() {
               </div>
 
               {/* Unit Ratings Section - Academic */}
-              <div id="ratings" className={`p-2 md:p-4 rounded-md md:rounded-xl mb-2 md:mb-6 border-2 transition-all ${
+              <div id="ratings" data-section data-complete={isDimensionRatingsComplete() || undefined} className={`p-2 md:p-4 rounded-md md:rounded-xl mb-2 md:mb-6 border-2 transition-all ${
                 isDimensionRatingsComplete()
                   ? theme === 'dark' 
                     ? 'bg-green-900/20 border-green-500 shadow-lg shadow-green-500/50' 
@@ -1229,7 +1236,7 @@ export default function ReviewPage() {
               })()}
 
               {/* Review Details */}
-              <div id="experience" className={`p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
+              <div id="experience" data-section data-complete={isSemesterYearComplete() || undefined} className={`p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
                 isSemesterYearComplete()
                   ? theme === 'dark' 
                     ? 'bg-green-900/20 border-green-500 shadow-lg shadow-green-500/50' 
@@ -1366,7 +1373,7 @@ export default function ReviewPage() {
               </div>
 
               {/* Email Copy Section */}
-              <div id="copy" className={`p-4 md:p-6 rounded-xl mb-4 md:mb-6 border-2 transition-all ${
+              <div id="copy" data-section data-complete={isEmailCopyComplete() || undefined} className={`p-4 md:p-6 rounded-xl mb-4 md:mb-6 border-2 transition-all ${
                 isEmailCopyComplete()
                   ? theme === 'dark' ? 'bg-green-900/20 border-green-500' : 'bg-green-50 border-green-500'
                   : theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-gray-50 border-gray-300'
@@ -1433,7 +1440,7 @@ export default function ReviewPage() {
               </div>
 
               {/* Community Guidelines Acceptance */}
-              <div className={`p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
+              <div id="agreement" data-section data-complete={isGuidelinesComplete() || undefined} className={`p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
                 isGuidelinesComplete()
                   ? theme === 'dark' 
                     ? 'bg-green-900/20 border-green-500 shadow-lg shadow-green-500/50' 

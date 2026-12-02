@@ -133,7 +133,7 @@ export default function UniversitiesPage() {
         
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           {/* Header Section */}
-          <div className="text-center mb-5 md:mb-8">
+          <div className="guide-head legacy-head">
             <h1 className={`text-2xl md:text-4xl lg:text-5xl font-bold mb-2 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               Universities <span className="text-blue-600">Directory</span>
             </h1>

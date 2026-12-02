@@ -4,9 +4,26 @@
     {
       "name": "ratemyunits-staging",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--hostname", "localhost", "--port", "4318"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--hostname",
+        "localhost",
+        "--port",
+        "4318"
+      ],
       "port": 4318,
       "url": "http://localhost:4318"
+    },
+    {
+      "name": "ratemyunits-live-data",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/dev-live.mjs"
+      ],
+      "port": 4319,
+      "url": "http://localhost:4319"
     }
   ]
 }

@@ -1,33 +1,29 @@
-'use client';
-
-import { useTheme } from '@/contexts/ThemeContext';
 
 
 
 export default function PrivacyPolicyPage() {
-  const { theme } = useTheme();
 
   return (
     <>
-      <main data-format="policy" className={`min-h-screen pt-16 md:pt-28 pb-6 md:pb-20 ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+      <main data-format="policy" className="nd-page guide-page policy-page">
         <div className="max-w-4xl mx-auto px-2 md:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-3 md:mb-12">
-            <h1 className={`text-lg md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-1 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <h1>
               Privacy Policy
             </h1>
-            <p className={`text-xs md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p>
               Last Updated: 2 December 2026
             </p>
           </div>
 
           <details className="reading-nav"><summary>On this page</summary><nav aria-label="On this page"><a href="#the-simple-version">The Simple Version</a><a href="#what-we-collect">What We Collect</a><a href="#how-we-use-it">How We Use It</a><a href="#who-sees-your-data">Who Sees Your Data</a><a href="#cookies-the-important-part">🍪 Cookies (The Important Part!)</a><a href="#security">Security</a><a href="#how-long-we-keep-data">How Long We Keep Data</a><a href="#your-rights-gdpr-ccpa">Your Rights (GDPR/CCPA)</a><a href="#ad-blocker-policy-future">🚫 Ad Blocker Policy (Future)</a><a href="#policy-updates">Policy Updates</a><a href="#questions">Questions?</a></nav></details>
           {/* Content */}
-          <div className={`space-y-3 md:space-y-8 text-sm lg:text-base leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <div>
             
             {/* Introduction */}
             <section>
-              <h2 id="the-simple-version" className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="the-simple-version">
                 The Simple Version
               </h2>
               <p className="mb-1.5 md:mb-4">
@@ -45,11 +41,11 @@ export default function PrivacyPolicyPage() {
 
             {/* What We Collect */}
             <section>
-              <h2 id="what-we-collect" className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-1.5 md:mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="what-we-collect">
                 What We Collect
               </h2>
               
-              <h3 className={`text-sm md:text-base lg:text-lg xl:text-xl font-semibold mb-2 md:mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h3>
                 When You Submit a Review
               </h3>
               <ul className="list-disc list-inside space-y-1 md:space-y-2 mb-2 md:mb-4">
@@ -58,7 +54,7 @@ export default function PrivacyPolicyPage() {
                 <li><strong>Verification (Sometimes):</strong> Student ID or transcript to verify you took the unit (deleted within 30 days)</li>
               </ul>
 
-              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h3>
                 Automatically Collected
               </h3>
               <ul className="list-disc list-inside space-y-2 mb-4">
@@ -68,7 +64,7 @@ export default function PrivacyPolicyPage() {
                 <li><strong>Cookies:</strong> Small files to remember your preferences (see Cookie section below)</li>
               </ul>
 
-              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h3>
                 When You Contact Us
               </h3>
               <p className="mb-4">
@@ -78,7 +74,7 @@ export default function PrivacyPolicyPage() {
 
             {/* How We Use It */}
             <section>
-              <h2 id="how-we-use-it" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="how-we-use-it">
                 How We Use It
               </h2>
               <ul className="list-disc list-inside space-y-2">
@@ -94,11 +90,11 @@ export default function PrivacyPolicyPage() {
 
             {/* Who Sees Your Data */}
             <section>
-              <h2 id="who-sees-your-data" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="who-sees-your-data">
                 Who Sees Your Data
               </h2>
               
-              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h3>
                 Public (Everyone)
               </h3>
               <ul className="list-disc list-inside space-y-2 mb-4">
@@ -106,7 +102,7 @@ export default function PrivacyPolicyPage() {
                 <li>The date you posted the review</li>
               </ul>
 
-              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h3>
                 Our Service Providers
               </h3>
               <p className="mb-4">We use these services to run the site:</p>
@@ -120,28 +116,28 @@ export default function PrivacyPolicyPage() {
                 <li><strong>Google AdSense:</strong> Provides advertising on the site</li>
               </ul>
 
-              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h3>
                 When Required by Law
               </h3>
               <p className="mb-4">
                 We'll share data if legally required (court order, government request) or to protect the site from abuse.
               </p>
 
-              <p className={`font-semibold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+              <p>
                 We do NOT sell your data to anyone. Ever.
               </p>
             </section>
 
             {/* Cookies */}
-            <section className={`p-6 rounded-xl border-2 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-blue-50 border-blue-200'}`}>
-              <h2 id="cookies-the-important-part" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <section className="guide-callout tone-blue">
+              <h2 id="cookies-the-important-part">
                 🍪 Cookies (The Important Part!)
               </h2>
               <p className="mb-4">
                 Cookies are tiny files stored on your device. We use them for:
               </p>
               
-              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h3>
                 Essential Cookies (Required)
               </h3>
               <ul className="list-disc list-inside space-y-2 mb-4">
@@ -149,7 +145,7 @@ export default function PrivacyPolicyPage() {
                 <li><strong>Account session:</strong> Supabase uses browser storage to keep you signed in.</li>
               </ul>
 
-              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h3>
                 Analytics Cookies (Optional)
               </h3>
               <ul className="list-disc list-inside space-y-2 mb-4">
@@ -157,7 +153,7 @@ export default function PrivacyPolicyPage() {
                 <li>Analytics services can use browser identifiers to measure visits.</li>
               </ul>
 
-              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h3>
                 Advertising cookies
               </h3>
               <ul className="list-disc list-inside space-y-2 mb-4">
@@ -166,14 +162,14 @@ export default function PrivacyPolicyPage() {
                 <li>Read how Google uses information from partner sites in its <a href="https://policies.google.com/technologies/partner-sites">privacy explanation</a>.</li>
               </ul>
 
-              <p className={`mt-4 p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-900' : 'bg-white'}`}>
+              <p className="policy-note">
                 <strong>Control Your Cookies:</strong> Your browser settings let you block third-party cookies and clear site data. Clearing site data can sign you out and reset your theme.
               </p>
             </section>
 
             {/* Data Security */}
             <section>
-              <h2 id="security" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="security">
                 Security
               </h2>
               <p className="mb-4">
@@ -191,7 +187,7 @@ export default function PrivacyPolicyPage() {
 
             {/* Data Retention */}
             <section>
-              <h2 id="how-long-we-keep-data" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="how-long-we-keep-data">
                 How Long We Keep Data
               </h2>
               <ul className="list-disc list-inside space-y-2">
@@ -204,7 +200,7 @@ export default function PrivacyPolicyPage() {
 
             {/* Your Rights */}
             <section>
-              <h2 id="your-rights-gdpr-ccpa" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="your-rights-gdpr-ccpa">
                 Your Rights (GDPR/CCPA)
               </h2>
               <p className="mb-4">
@@ -216,16 +212,16 @@ export default function PrivacyPolicyPage() {
                 <li><strong>Opt Out of Cookies:</strong> Manage third-party cookies in your browser settings</li>
               </ul>
               <p className="mb-4">
-                Email us at <a href="mailto:contact@ratemyunits.com" className="text-blue-600 hover:text-blue-700 underline">contact@ratemyunits.com</a> to exercise these rights. We'll respond within 48 hours.
+                Email us at <a href="mailto:contact@ratemyunits.com">contact@ratemyunits.com</a> to exercise these rights. We'll respond within 48 hours.
               </p>
-              <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p>
                 Note: We don't sell your data. We're a free student resource, not a data broker.
               </p>
             </section>
 
             {/* Ad Blocker Policy (Future) */}
-            <section className={`p-6 rounded-xl border-2 ${theme === 'dark' ? 'bg-amber-950/30 border-amber-800' : 'bg-amber-50 border-amber-200'}`}>
-              <h2 id="ad-blocker-policy-future" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <section className="guide-callout tone-amber">
+              <h2 id="ad-blocker-policy-future">
                 🚫 Ad Blocker Policy (Future)
               </h2>
               <p className="mb-4">
@@ -236,14 +232,14 @@ export default function PrivacyPolicyPage() {
                 <li>Browsing and guest reviews are free. Accounts support voting, Credits and private review history.</li>
                 <li>Your browser settings can limit third-party cookies.</li>
               </ul>
-              <p className={`font-semibold ${theme === 'dark' ? 'text-amber-300' : 'text-amber-700'}`}>
+              <p>
                 We'll keep ads minimal and relevant (study materials, textbooks, student deals). No sketchy stuff.
               </p>
             </section>
 
             {/* Changes to Policy */}
             <section>
-              <h2 id="policy-updates" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="policy-updates">
                 Policy Updates
               </h2>
               <p>
@@ -253,24 +249,24 @@ export default function PrivacyPolicyPage() {
 
             {/* Contact */}
             <section>
-              <h2 id="questions" className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h2 id="questions">
                 Questions?
               </h2>
               <p className="mb-4">
                 Email us about privacy stuff:
               </p>
-              <div className={`p-6 rounded-xl ${theme === 'dark' ? 'bg-slate-900 border border-slate-800' : 'bg-white border border-gray-200'}`}>
-                <p className="mb-2"><strong>Email:</strong> <a href="mailto:contact@ratemyunits.com" className="text-blue-600 hover:text-blue-700 underline">contact@ratemyunits.com</a></p>
+              <div className="guide-card">
+                <p className="mb-2"><strong>Email:</strong> <a href="mailto:contact@ratemyunits.com">contact@ratemyunits.com</a></p>
                 <p><strong>Response Time:</strong> Usually within 48 hours</p>
               </div>
             </section>
 
             {/* Bottom Line */}
-            <section className={`p-6 rounded-xl border-2 ${theme === 'dark' ? 'bg-blue-950 border-blue-800' : 'bg-blue-50 border-blue-200'}`}>
-              <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <section className="guide-callout tone-blue">
+              <h3>
                 TL;DR
               </h3>
-              <p className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+              <p>
                 We collect minimal data (reviews, cookies, analytics). Your account links you privately to the reviews you submit. We use cookies to remember preferences and use Google AdSense to keep the site free. We don't sell your data. Questions? Email us! 🎓
               </p>
             </section>

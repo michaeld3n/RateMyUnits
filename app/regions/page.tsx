@@ -119,7 +119,7 @@ export default function RegionsPage() {
       <main data-format="directory" className={`pt-20 md:pt-28 relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
         
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 pb-12 md:pb-20 relative z-10">
-          <div className="text-center mb-6 md:mb-10">
+          <div className="guide-head legacy-head">
             <h1 className={`text-2xl md:text-4xl lg:text-6xl font-bold mb-3 md:mb-6 tracking-tight ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               Explore by Region
             </h1>
