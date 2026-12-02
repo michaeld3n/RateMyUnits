@@ -19,7 +19,7 @@ export async function GET() {
 
     const { count, error } = await supabase
       .from('resources')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .eq('is_approved', true)
       .in('university_slug', allUniversities.map(c=>c.slug));
 

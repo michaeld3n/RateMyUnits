@@ -22,10 +22,10 @@ export async function GET() {
       .select('id, code')
       .limit(1);
 
-    // Test 3: Check if reviews table exists and has review_code column
+    // Test 3: Check if reviews table is readable (review_code stays private)
     const { data: reviews, error: reviewsError } = await supabase
       .from('reviews')
-      .select('id, review_code')
+      .select('id')
       .limit(1);
 
     return NextResponse.json({

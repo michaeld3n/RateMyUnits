@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabase, PUBLIC_REVIEW_FIELDS } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +21,7 @@ export async function GET(
     // Fetch only approved reviews for this unit
     const { data: reviews, error } = await supabase
       .from('reviews')
-      .select('*')
+      .select(PUBLIC_REVIEW_FIELDS + ',unit_id,status,updated_at')
       .eq('unit_id', unitId)
       .eq('status', 'approved')
       .order('created_at', { ascending: false });

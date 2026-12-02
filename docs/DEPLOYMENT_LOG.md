@@ -36,3 +36,13 @@ Google’s hosted PageSpeed Insights baseline scored 84 on mobile and 92 on desk
 Updated the hero to “Choose your next unit”, the browse action to “Choose your university” and the home feed category labels to start with a capital letter. Updated the footer privacy page for account data, public files, advertising and contact delivery. Resource pages request only display fields. A production HEAD request with the public client key and zero requested rows returned 200 for resources.submitter_email and reviews.verification_file_url. No field values were retrieved. Changing the client projection alone does not restrict the Data API. Follow up with database column grants and an audit of existing wildcard queries, legacy views and storage policies before claiming these fields are private.
 
 AdSense has a publisher script, an ads.txt entry and explicit unit placements in the source. Publisher account approval and impressions remain unverified. The verified login test covered Google consent, redirect, profile setup screen and sign-out. Completing a new profile on mobile is still untested in production. The interrupted submission check remains unverified.
+
+## Privacy and sign-in fixes · 2 December (Claude, uncommitted)
+
+The public endpoint `/api/reviews/[unitId]` used `select('*')`. A live check that read field names only showed that it returned `review_code`, `verification_file_url`, `verification_type`, `moderation_notes`, `moderated_by` and `moderated_at` for approved reviews. `review_code` was set on every review checked. The `verification-files` bucket is not public, so the photos themselves were not exposed. The endpoint and `getReviewStats` now request explicit columns via `PUBLIC_REVIEW_FIELDS` in `lib/supabase.ts`. `/api/test` no longer reads `review_code`, and the resource total uses `select('id')`.
+
+The new migration `20261202000100_public_column_grants.sql` limits anon and authenticated reads to displayed columns. It hides `resources.submitter_email` and the review fields above from the Data API. Deploy the app change first, then apply the migration in staging and check pages, then apply it in production. The file contains its own checks and a rollback statement.
+
+`GoogleAccountButton` now detects in-app browsers (Instagram, TikTok, Facebook and similar) and asks the student to open the page in Safari or Chrome. Google rejects OAuth in those webviews with error 403 disallowed_useragent.
+
+Typecheck passed. The full build and browser checks were not run, to keep load low on the Mac.

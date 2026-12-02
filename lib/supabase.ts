@@ -8,6 +8,11 @@ export const supabase = supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"ratemyunits-public"}})
   : null;
 
+// Columns that are safe to show publicly. Never use select('*') on reviews:
+// it would also return review_code, verification_file_url and moderation notes.
+export const PUBLIC_REVIEW_FIELDS = 'id,overall_rating,instructional_clarity,workload,difficulty,assessment_fairness,content_clarity,support_access,value_for_effort,enjoyment,stress,career_relevance,learning_value,satisfaction,review_text,study_tips,semester,year,display_name,is_anonymous,created_at,like_count,dislike_count,grade_received,is_verified';
+const REVIEW_STAT_FIELDS = 'overall_rating,instructional_clarity,workload,difficulty,assessment_fairness,content_clarity,support_access,value_for_effort,enjoyment,stress,career_relevance,learning_value,satisfaction';
+
 // ============================================================================
 // REVIEW STATISTICS
 // ============================================================================
@@ -83,7 +88,7 @@ export async function getReviewStats(unitCode: string, universitySlug: string = 
     // Get all approved reviews for this unit
     const { data: reviews, error: reviewsError } = await supabase
       .from('reviews')
-      .select('*')
+      .select(REVIEW_STAT_FIELDS)
       .eq('unit_id', unit.id)
       .eq('status', 'approved');
 
@@ -149,7 +154,7 @@ export async function getReviewStats(unitCode: string, universitySlug: string = 
     const dimensionAverages: any = {};
     dimensions.forEach(dim => {
       const values = reviews
-        .map(r => r[dim])
+        .map(r => (r as Record<string, number>)[dim])
         .filter(v => v && v > 0);
       dimensionAverages[dim] = values.length > 0
         ? values.reduce((sum: number, v: number) => sum + v, 0) / values.length
@@ -236,8 +241,7 @@ export async function getRecentReviews(unitCode: string, universitySlug: string 
       return [];
     }
 
-    const fields = 'id,overall_rating,instructional_clarity,workload,difficulty,assessment_fairness,content_clarity,support_access,value_for_effort,enjoyment,stress,career_relevance,learning_value,satisfaction,review_text,study_tips,semester,year,display_name,is_anonymous,created_at,like_count,dislike_count,grade_received,is_verified';
-    const approved = () => supabase!.from('reviews').select(fields).eq('unit_id', unit.id).eq('status', 'approved');
+    const approved = () => supabase!.from('reviews').select(PUBLIC_REVIEW_FIELDS).eq('unit_id', unit.id).eq('status', 'approved');
     const {data: recent, error} = await approved().order('created_at', {ascending:false}).limit(limit);
     if (error) throw error;
     const reviews = recent || [];
