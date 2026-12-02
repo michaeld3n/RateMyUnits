@@ -366,7 +366,7 @@ export default function UnitPage() {
         {/* Background for not found page - REMOVED */}
         
         <div className="relative z-10">
-          <main className="pt-28 pb-16">
+          <main className="unit-scope pt-28 pb-16">
             <div className="max-w-7xl mx-auto px-6 text-center">
               <h1 className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Unit Not Found</h1>
               <Link href={`/university/${universitySlug}`} className="text-blue-600 hover:text-blue-700 mt-4 inline-block">
@@ -384,7 +384,7 @@ export default function UnitPage() {
       {/* Full Page Cycling Background - REMOVED */}
       
 
-      <main className="pt-16 md:pt-24 pb-6 md:pb-16 relative z-10">
+      <main className="unit-scope pt-16 md:pt-24 pb-6 md:pb-16 relative z-10">
         <div className="max-w-5xl mx-auto px-2 md:px-6">
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="unit-crumbs">

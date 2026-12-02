@@ -177,7 +177,7 @@ export default function SubmitResource() {
   if (!unit || !university) {
     return (
       <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
-        <main data-format="resources" className="pt-28 pb-16">
+        <main data-format="resources" className="unit-scope pt-28 pb-16">
           <div className="max-w-6xl mx-auto px-8 text-center">
             <h1 className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Unit Not Found</h1>
           </div>
@@ -202,7 +202,7 @@ export default function SubmitResource() {
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
 
-      <main data-format="resources" className="pt-16 md:pt-24 pb-6 md:pb-16">
+      <main data-format="resources" className="unit-scope pt-16 md:pt-24 pb-6 md:pb-16">
         <div className="max-w-6xl mx-auto px-2 md:px-8">
 
           {/* Breadcrumb */}

@@ -98,7 +98,7 @@ export default function ReviewPage() {
   if (!unit) {
     return (
       <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
-        <main className="pt-28 pb-16">
+        <main className="unit-scope pt-28 pb-16">
           <div className="max-w-7xl mx-auto px-6 text-center">
             <h1 className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Unit Not Found</h1>
             <Link href={`/university/${slug}`} className="text-blue-600 hover:text-blue-700 mt-4 inline-block">
@@ -710,7 +710,7 @@ export default function ReviewPage() {
 
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
-      <main className="pt-16 md:pt-24 pb-6 md:pb-16">
+      <main className="unit-scope pt-16 md:pt-24 pb-6 md:pb-16">
         <div className="max-w-6xl mx-auto px-2 md:px-8">
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="unit-crumbs">

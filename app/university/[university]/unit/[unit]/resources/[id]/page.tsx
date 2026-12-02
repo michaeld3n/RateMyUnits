@@ -106,7 +106,7 @@ export default function ResourceDetailPage() {
   if (loading) {
     return (
       <div className={`min-h-screen ${bg}`}>
-        <main data-format="resources" className="pt-28 pb-16">
+        <main data-format="resources" className="unit-scope pt-28 pb-16">
           <div className="max-w-3xl mx-auto px-4 md:px-6 space-y-4">
             {[1, 2, 3].map(i => (
               <div key={i} className={`rounded-xl p-6 animate-pulse ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
@@ -124,7 +124,7 @@ export default function ResourceDetailPage() {
   if (notFound || !resource) {
     return (
       <div className={`min-h-screen ${bg}`}>
-        <main data-format="resources" className="pt-28 pb-16">
+        <main data-format="resources" className="unit-scope pt-28 pb-16">
           <div className="max-w-3xl mx-auto px-4 md:px-6 text-center">
             <div className="text-5xl mb-4">🔍</div>
             <h1 className={`text-2xl font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Resource not found</h1>
@@ -153,7 +153,7 @@ export default function ResourceDetailPage() {
 
   return (
     <div className={`min-h-screen ${bg}`}>
-      <main data-format="resources" className="pt-16 md:pt-24 pb-6 md:pb-16">
+      <main data-format="resources" className="unit-scope pt-16 md:pt-24 pb-6 md:pb-16">
         <div className="max-w-6xl mx-auto px-2 md:px-6">
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="unit-crumbs">

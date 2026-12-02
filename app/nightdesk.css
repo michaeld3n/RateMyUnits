@@ -634,11 +634,11 @@ a.uni-hero-eyebrow:hover {text-decoration:underline}
   .landing-brand img{width:34px}
   .home-totals dd{font-size:22px}
   .home-totals dt{font-size:12px}
-  .nd-page h1,.nd-shell [data-format] h1{font-size:30px!important}
-  .nd-page h2,.nd-shell [data-format] h2{font-size:20px!important}
-  .nd-page :is(p,li),.nd-shell [data-format] :is(p,li){font-size:14px}
+  .nd-page h1,.nd-shell [data-format] h1{font-size:26px!important}
+  .nd-page h2,.nd-shell [data-format] h2{font-size:18px!important}
+  .nd-page :is(p,li),.nd-shell [data-format] :is(p,li){font-size:13.5px}
   .nd-page section{margin-top:20px}
-  .story-text h2{font-size:24px!important}
+  .story-text h2{font-size:20px!important}
   .home-story{padding-block:22px}
   .story-image{min-height:180px;height:200px}
 }
@@ -673,13 +673,45 @@ a.uni-hero-eyebrow:hover {text-decoration:underline}
 @media(max-width:600px){.nd-form-nav{gap:5px;padding:6px;top:4px}.nd-form-nav a{padding:4px 9px;font-size:12px}.nd-review-form [data-section]{border-radius:12px!important;border-left-width:3px!important}}
 @media(max-width:600px){.uni-controls{gap:6px}.uni-search input{padding:7px 0;font-size:14px}.uni-controls select{padding:7px 9px;font-size:14px}.uni-degree-grid a{padding:10px 12px}.uni-hero-stats div{padding:9px 11px}.uni-hero-stats dd{font-size:19px}}
 
-/* One content width for every page on desktop (matches the unit page).
-   The space either side of it is reserved for future ad rails. */
-.nd-shell {--page-max:1024px}
-.nd-page,.guide-page,.join-page,.home-stories,.about-body,.top-reviews {width:min(var(--page-max),100%)!important;max-width:none!important}
-.nd-page.nd-narrow {width:min(var(--page-max),100%)!important}
-.nd-page.nd-narrow>*:not(h1):not(.nd-lede) {max-width:800px}
-.home-page>:is(.moderation-note,.home-feed),.nd-footer {width:min(var(--page-max),100%);margin-inline:auto}
-/* Older Tailwind pages: their outermost centred container uses the same width */
-.nd-shell main :is(.max-w-7xl,.max-w-6xl,.max-w-5xl,.max-w-4xl).mx-auto:not(.mx-auto .mx-auto) {max-width:var(--page-max)!important;width:100%}
-.nd-shell [data-format=policy]>div {max-width:none}
+/* Unit pages share one content width; the space either side is reserved for ad rails. */
+.unit-scope :is(.max-w-7xl,.max-w-6xl,.max-w-5xl,.max-w-4xl).mx-auto:not(.mx-auto .mx-auto) {max-width:1024px!important;width:100%}
+/* Home page: every section spans the full page width (no ad gutters here). */
+.home-page>*,.home-page .home-stories {width:100%;max-width:none}
+.home-page .home-stories {padding-inline:clamp(20px,5vw,80px)}
+
+/* Phones: smaller reading text everywhere (the hero keeps its own sizes). */
+@media(max-width:600px){
+  html{font-size:14px}
+  .nd-shell{font-size:14px;line-height:1.5}
+  .moderation-note{padding:18px 16px}
+  .moderation-note h2{font-size:17px!important}
+  .moderation-note p{font-size:13.5px}
+  .home-feed{padding:20px 14px;gap:14px}
+  .home-feed h2{font-size:18px!important}
+  .feed-list a{padding:11px 14px}
+  .feed-list h3{font-size:14.5px}
+  .feed-list p{font-size:13px;line-height:1.5}
+  .feed-campus{font-size:12px}
+  .feed-code{font-size:12px}
+  .story-text .story-topic{font-size:12.5px;margin-bottom:8px}
+  .story-text>p,.story-points li{font-size:13.5px;line-height:1.55}
+  .story-points{gap:6px}
+  .story-links{margin-top:12px;gap:8px 14px}
+  .story-links a{font-size:13px}
+  .nd-footer{font-size:13px;padding:22px 16px}
+  .nd-footer p{font-size:13px}
+  .nd-footer nav{font-size:12.5px;gap:12px}
+  .nd-footer nav h2{font-size:12.5px!important}
+  .nd-shell [data-format] .legacy-head h1{font-size:26px!important}
+  .guide-card,.guide-callout{padding:14px}
+  .guide-card h2,.guide-callout h2{font-size:17px!important}
+  .guide-item .guide-emoji{font-size:22px}
+  .guide-item h3,.guide-item h4{font-size:14.5px}
+  .guide-item p{font-size:12.5px}
+  .about-body h2{font-size:22px!important}
+  .about-body p{font-size:13.5px}
+  .join-intro h1{font-size:28px}
+  .join-intro p,.join-library p,.join-credits p{font-size:13.5px}
+  .contact-page h1{font-size:28px!important}
+  .uni-hero .uni-hero-description{font-size:13.5px}
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
+import AdSenseScript from "@/components/AdSenseScript";
 import "./globals.css";
 import "./nightdesk.css";
 import Header from "@/components/Header";
@@ -26,6 +27,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // AdSense site ownership (the ad script itself no longer loads on the home page).
+  other: { "google-adsense-account": "ca-pub-5441503750649492" },
   title: {
     default: "RateMyUnits - Student Reviews for University Units & Courses",
     template: "%s | RateMyUnits"
@@ -134,12 +137,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5441503750649492"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
+        <AdSenseScript />
         <Script
           defer
           src="https://cloud.umami.is/script.js"
