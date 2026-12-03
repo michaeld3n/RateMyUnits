@@ -96,17 +96,17 @@ export default function VoteButtons({
         <button
           type="button"
           key={choice}
-          aria-label={choice === "like" ? "Helpful" : "Not helpful"}
           aria-pressed={vote.choice === choice}
           disabled={busy || needsSignIn}
           onClick={() => submit(choice)}
         >
           {choice === "like" ? (
-            <ThumbsUp size={15} />
+            <ThumbsUp size={15} aria-hidden="true" />
           ) : (
-            <ThumbsDown size={15} />
-          )}{" "}
-          {choice === "like" ? vote.likeCount : vote.dislikeCount}
+            <ThumbsDown size={15} aria-hidden="true" />
+          )}
+          <span className="vote-label">{choice === "like" ? "Helpful" : "Not helpful"}</span>{" "}
+          <span className="vote-count">{choice === "like" ? vote.likeCount : vote.dislikeCount}</span>
         </button>
       ))}
       {needsSignIn && (

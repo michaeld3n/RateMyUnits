@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useState, FormEvent } from "react";
+import { useEffect, useRef, useState, FormEvent } from "react";
 import { isAccountReturnPath, createAccountHref } from "@/lib/account-navigation";
 import AccountCredits from "@/components/nightdesk/AccountCredits";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Bookmark, Check, LogOut, UserRound } from "lucide-react";
+import { ArrowRight, BookOpen, Bookmark, Check, Lock, LogOut, UserRound } from "lucide-react";
 import { useAccount, type Profile } from "@/contexts/AccountContext";
 import { allUniversities } from "@/lib/universities";
 import { studentAuth as supabase } from "@/lib/student-auth";
@@ -79,7 +79,137 @@ function UniversityPicker({
   );
 }
 
-function friendlyError(code?: string, message?: string) {
+const USERNAME_DAYS = 14;
+const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,24}$/;
+const longDate = (d: Date) => d.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
+/** When this profile's username can next change, or null if it already can. */
+function usernameUnlocks(profile: Profile) {
+  if (!profile.username_changed_at) return null;
+  const at = new Date(new Date(profile.username_changed_at).getTime() + USERNAME_DAYS * 86_400_000);
+  return at.getTime() > Date.now() ? at : null;
+}
+
+type Availability = "idle" | "checking" | "available" | "taken" | "invalid";
+/** Username input with a live, debounced availability check (green or red text under it). */
+function UsernameField({
+  value,
+  onChange,
+  current,
+  onAvailability,
+  label,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  current?: string;
+  onAvailability: (a: Availability) => void;
+  label: string;
+}) {
+  const [state, setState] = useState<Availability>("idle");
+  const turn = useRef(0);
+  useEffect(() => {
+    const name = value.trim();
+    const mine = ++turn.current;
+    const set = (a: Availability) => {
+      if (mine !== turn.current) return;
+      setState(a);
+      onAvailability(a);
+    };
+    if (!name || (current && name.toLowerCase() === current.toLowerCase())) return set("idle");
+    if (!USERNAME_PATTERN.test(name) || /^anonymous_?student$/i.test(name)) return set("invalid");
+    set("checking");
+    const timer = setTimeout(async () => {
+      const { data, error } = (await supabase?.rpc("username_available", { candidate: name })) ?? { data: null, error: true };
+      // Before the username migration is applied the check does not exist: say nothing.
+      if (error) return set("idle");
+      set(data ? "available" : "taken");
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [value, current, onAvailability]);
+
+  const note: Record<Availability, string> = {
+    idle: "",
+    checking: "Checking…",
+    available: `${value.trim()} is available`,
+    taken: `${value.trim()} is already taken`,
+    invalid: "Use 3–24 letters, numbers or underscores",
+  };
+  return (
+    <label className="account-username">
+      {label}
+      <input
+        name="username"
+        required
+        pattern="[A-Za-z0-9_]{3,24}"
+        placeholder="3–24 letters, numbers or underscores"
+        autoComplete="username"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-describedby="username-check"
+        aria-invalid={state === "taken" || state === "invalid"}
+      />
+      <small id="username-check" role="status" className={`username-check is-${state}`}>{note[state]}</small>
+    </label>
+  );
+}
+
+/** Change username, at most once every 14 days (enforced by the database). */
+function UsernameSettings({ profile, userId }: { profile: Profile; userId: string }) {
+  const { refresh, updateProfile } = useAccount();
+  const [name, setName] = useState(profile.username);
+  const [availability, setAvailability] = useState<Availability>("idle");
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const locked = usernameUnlocks(profile);
+  const supported = !!profile.username_changed_at;
+  const changed = name.trim() !== profile.username;
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    if (!supabase || !changed || availability === "taken" || availability === "invalid") return;
+    setBusy(true);
+    setStatus(null);
+    const username = name.trim();
+    const { error } = await supabase.from("student_profiles").update({ username }).eq("user_id", userId).select("username").single();
+    setBusy(false);
+    if (error) {
+      setStatus({ ok: false, text: friendlyError(error.code, error.message, error.details) });
+      return;
+    }
+    updateProfile({ username, username_changed_at: new Date().toISOString() });
+    setStatus({ ok: true, text: `Saved. You’re now ${username}. You can change it again in ${USERNAME_DAYS} days.` });
+    refresh();
+  }
+
+  return (
+    <form onSubmit={save} className="nd-panel account-settings account-username-settings">
+      <h2>Username</h2>
+      {!supported ? (
+        <p className="account-note"><Lock size={15} aria-hidden="true" /> Your username is <strong>{profile.username}</strong>. Username changes aren’t switched on yet.</p>
+      ) : locked ? (
+        <p className="account-note">
+          <Lock size={15} aria-hidden="true" /> You’re <strong>{profile.username}</strong>. Usernames can change once every {USERNAME_DAYS} days, so you can pick a new one from{" "}
+          <strong>{longDate(locked)}</strong>.
+        </p>
+      ) : (
+        <>
+          <UsernameField label="Your username" value={name} onChange={setName} current={profile.username} onAvailability={setAvailability} />
+          <p className="account-note">Shown on reviews you post under your name, including past ones. After a change it stays fixed for {USERNAME_DAYS} days.</p>
+          <div className="account-save-row">
+            <button className="nd-primary" disabled={busy || !changed || availability !== "available"}>
+              {busy ? "Saving…" : "Change username"}
+            </button>
+            <p role="status" className={status ? (status.ok ? "account-ok" : "account-bad") : undefined}>{status?.text}</p>
+          </div>
+        </>
+      )}
+      {(locked || !supported) && status && <p role="status" className={status.ok ? "account-ok" : "account-bad"}>{status.text}</p>}
+    </form>
+  );
+}
+
+function friendlyError(code?: string, message?: string, details?: string) {
+  if (message === "username_locked")
+    return `Usernames can change once every ${USERNAME_DAYS} days.${details ? ` You can change yours from ${longDate(new Date(details))}.` : ""}`;
   if (code === "23505") return "That username is already taken. Try another.";
   if (code === "23514") return "That username isn’t available. Use 3–24 letters, numbers or underscores.";
   return message || "Something went wrong. Please try again.";
@@ -154,12 +284,14 @@ function ProfileSetup({ userId }: { userId: string }) {
   const [extras, setExtras] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [name, setName] = useState("");
+  const [availability, setAvailability] = useState<Availability>("idle");
   const { refresh } = useAccount();
 
   async function create(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!supabase || !main) return;
-    const username = String(new FormData(e.currentTarget).get("username")).trim();
+    if (!supabase || !main || availability === "taken" || availability === "invalid") return;
+    const username = name.trim();
     setBusy(true);
     const insert = (withExtras: boolean) =>
       supabase!.from("student_profiles").insert({
@@ -189,14 +321,14 @@ function ProfileSetup({ userId }: { userId: string }) {
     <form onSubmit={create} className="nd-panel account-settings">
       <h2>Set up your profile</h2>
       <p>Almost done. Pick a username and your university, and we’ll take you straight to its units.</p>
-      <label className="account-username">
-        Choose a username
-        <input name="username" required pattern="[A-Za-z0-9_]{3,24}" placeholder="3–24 letters, numbers or underscores" autoComplete="username" />
-        <small>Shown on reviews you post under your name. You can still post as Anonymous Student.</small>
-      </label>
+      <UsernameField label="Choose a username" value={name} onChange={setName} onAvailability={setAvailability} />
+      <p className="account-note">
+        Shown on reviews you post under your name. You can still post as Anonymous Student. Choose carefully: once set,
+        it stays fixed for {USERNAME_DAYS} days.
+      </p>
       <UniversityPicker main={main} extras={extras} onMain={setMain} onExtras={setExtras} />
       <div className="account-save-row">
-        <button className="nd-primary" disabled={busy || !main}>
+        <button className="nd-primary" disabled={busy || !main || availability === "taken" || availability === "invalid" || availability === "checking"}>
           {busy ? "Creating…" : "Finish and go to my university"}
         </button>
         <p role="status" className={message.startsWith("Welcome") ? "account-ok" : "account-bad"}>{message}</p>
@@ -278,7 +410,7 @@ export default function Account() {
             <time dateTime={session.user.created_at}>
               {new Date(session.user.created_at).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}
             </time>
-            {profile && <> · Username can’t be changed</>}
+
           </p>
         </div>
       </section>
@@ -299,6 +431,7 @@ export default function Account() {
       ) : profile ? (
         <>
           <AccountCredits key={session.user.id} />
+          <UsernameSettings key={"u" + session.user.id} profile={profile} userId={session.user.id} />
           <UniversitySettings key={session.user.id} profile={profile} userId={session.user.id} />
         </>
       ) : (

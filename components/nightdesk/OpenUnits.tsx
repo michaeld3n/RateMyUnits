@@ -7,15 +7,17 @@ export default function OpenUnits() {
     <section className="open-units" aria-labelledby="open-units-title">
       <div className="open-units-intro">
         <p className="open-units-kicker">Open by default</p>
-        <h2 id="open-units-title">You pay for every unit. You should know how it went for the last cohort.</h2>
+        <h2 id="open-units-title">Your university already asks how every unit went. Then it keeps the answers.</h2>
         <p>
-          Universities survey students about their units every semester, but the results mostly stay inside
-          the university. The next cohort enrols without seeing them, even though they pay the same fees.
+          At the end of each semester you fill in a unit of study survey: how the teaching was, whether the
+          workload was fair, whether you would recommend it. Those results go to the faculty and the unit
+          coordinator. The students choosing that unit next semester almost never see them.
         </p>
         <p>
-          RateMyUnits publishes what students say about each unit, out in the open. And when a unit is
-          compulsory, reviews still help: past students can tell you when the workload peaks, which
-          assessment matters most and what they would do differently.
+          You pay for every unit and spend twelve weeks in it, so you deserve to know what it will be like
+          before you enrol. RateMyUnits puts what past students say out in the open. Even when a unit is
+          compulsory, it helps to know when the workload peaks, which assessment matters most and what the
+          last cohort would do differently.
         </p>
       </div>
       <ul className="open-units-points">

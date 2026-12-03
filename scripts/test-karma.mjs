@@ -22,7 +22,7 @@ const ratings="overall_rating instructional_clarity workload difficulty assessme
 try {
   await db.exec(`
     create role anon; create role authenticated; create role service_role; create schema auth;
-    create table auth.users(id uuid primary key);
+    create table auth.users(id uuid primary key, created_at timestamptz default now());
     create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
     create function auth.jwt() returns jsonb language sql stable as $$select '{}'::jsonb$$;
     create table universities(id uuid primary key,slug text); create table units(id uuid primary key,code text,university_id uuid);
@@ -136,6 +136,36 @@ try {
   await assert.rejects(db.query("update student_profiles set other_universities='{harvard}' where user_id=$1",[author]));
   await as("authenticated",voter);
   assert.equal((await db.query("select * from student_profiles")).rows.length,0);
+  // Username changes: 14-day lock, availability check, owned named bylines follow.
+  {
+    await db.exec("reset role");
+    await db.exec(await readFile(new URL("../supabase/migrations/20261203000400_username_changes.sql",import.meta.url),"utf8"));
+    await as("authenticated",voter);
+    assert.equal((await first("select username_available('Author_One') as ok")).ok,false,"taken, case-insensitive");
+    assert.equal((await first("select username_available('fresh_name') as ok")).ok,true);
+    assert.equal((await first("select username_available('no spaces') as ok")).ok,false);
+    await as("authenticated",author);
+    assert.equal((await first("select username_available('author_one') as ok")).ok,true,"own name is free to keep");
+    // Just chosen: locked for 14 days, even if the browser sends an old timestamp.
+    await assert.rejects(db.query("update student_profiles set username='renamed_one' where user_id=$1",[author]),/username_locked/);
+    await assert.rejects(db.query("update student_profiles set username_changed_at=now()-interval '30 days' where user_id=$1",[author]));
+    await db.query("update student_profiles set university_slug='uwa' where user_id=$1",[author]);
+    await db.exec("reset role");
+    await db.query("update student_profiles set username_changed_at=now()-interval '15 days' where user_id=$1",[author]);
+    await db.query("insert into reviews(display_name,is_anonymous,status) values('author_one',false,'approved')");
+    await as("authenticated",author);
+    await db.query("update student_profiles set username='renamed_one' where user_id=$1",[author]);
+    await assert.rejects(db.query("update student_profiles set username='renamed_two' where user_id=$1",[author]),/username_locked/);
+    await db.exec("reset role");
+    assert.equal((await first("select display_name from reviews where id=$1",[named])).display_name,"renamed_one","owned named byline follows");
+    assert.equal((await first("select count(*)::int n from reviews where display_name='author_one'")).n,1,"unowned matching byline untouched");
+    assert.equal((await first("select display_name from reviews where id=$1",[review])).display_name,"Anonymous Student");
+    await db.query("update student_profiles set username_changed_at=now()-interval '15 days' where user_id=$1",[author]);
+    await db.query("update student_profiles set username='author_one', university_slug='usyd' where user_id=$1",[author]);
+    await db.query("update reviews set display_name='author_one' where id=$1",[named]);
+    await db.query("delete from reviews where display_name='author_one' and id<>$1",[named]);
+    console.log("Username changes passed: 14-day lock, server-set timestamp, availability, owned bylines only.");
+  }
   console.log("Public Credits passed: named exact, anonymous tier, guest hidden, private helper. Column grants and extra universities passed.");
   // Guest votes: one current vote per IP hash per item, shared counts with account votes.
   await db.exec("reset role");
@@ -175,6 +205,25 @@ try {
   assert.equal(Number((await first("select overall_rating from reviews where id=$1",[legacy.id])).overall_rating), 3.833, "existing reviews are recalculated");
   assert.equal(Number((await insertReview()).overall_rating), 3.833, "new reviews keep 3 decimals");
   console.log("Exact overall score passed: overrides half-star rounding for new and existing reviews.");
+  // Votes with a legacy trigger that calls an unqualified helper (as the original site's may).
+  {
+    await db.exec("reset role");
+    await db.exec(`create function public.legacy_touch() returns int language sql as $f$select 1$f$;
+      create function public.legacy_vote_trigger() returns trigger language plpgsql as $f$
+        begin perform legacy_touch(); return new; end $f$;
+      create trigger legacy_vote_touch before update on public.reviews for each row execute function public.legacy_vote_trigger();`);
+    const target=(await first("select id from reviews where status='approved' and unit_id is null limit 1")).id;
+    await as("authenticated",voter);
+    await assert.rejects(vote("reviews",target,"like"), "empty search_path breaks unqualified trigger helpers");
+    await db.exec("reset role");
+    await db.exec(await readFile(new URL("../supabase/migrations/20261203000300_vote_search_path.sql",import.meta.url),"utf8"));
+    await as("authenticated",voter);
+    await vote("reviews",target,"like");
+    await vote("reviews",target,"remove_like");
+    await db.exec("reset role");
+    await db.exec("drop trigger legacy_vote_touch on public.reviews");
+    console.log("Vote search_path passed: votes work when a legacy trigger calls an unqualified helper.");
+  }
   // Stored statistics: totals follow inserts, approval, moves and deletes, not votes.
   {
     await db.exec("reset role");

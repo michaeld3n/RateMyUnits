@@ -52,7 +52,8 @@ export default function ResourceAppeal({ unitCode, submitHref }: { unitCode: str
         </p>
         <div className="appeal-actions">
           <Link className="nd-primary" href={submitHref} data-google-vignette="false" onClick={close}>
-            <Upload size={16} aria-hidden="true" /> Share a resource
+            <Upload size={16} aria-hidden="true" />
+            Share a resource
           </Link>
           <button type="button" className="appeal-skip" onClick={close} autoFocus>
             Not today, take me to the resource

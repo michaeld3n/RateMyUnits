@@ -1538,7 +1538,7 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
               )}
 
               {/* Submit Buttons */}
-              <div className="flex gap-2 md:gap-4">
+              <div className="form-actions flex gap-2 md:gap-4">
                 <button
                   type="button"
                   onClick={() => {

@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { ListChecks } from "lucide-react";
 import HomeBanner from "@/components/nightdesk/HomeBanner";
 import { allUnits } from "@/lib/units-data";
 import HomeContributions from "@/components/nightdesk/HomeContributions";
@@ -18,22 +16,6 @@ export default async function Home() {
   return (
     <main className="home-page">
       <HomeBanner aside={<TopReviews />} unitCount={allUnits.length} reviewCount={totals.reviews} resourceCount={totals.resources} />
-      <section className="moderation-note" aria-labelledby="moderation-title">
-        <div>
-          <ListChecks aria-hidden="true" />
-          <h2 id="moderation-title">Reviewed by the RateMyUnits team</h2>
-        </div>
-        <p>
-          You can write a review or share a study resource as a guest. Our team
-          checks every submission against the community guidelines before it
-          goes public. You can choose <strong>Skip Verification</strong> on
-          either form and we’ll still review your submission.
-        </p>
-        <p>
-          <Link href="/account/create">Create an account</Link> to save units
-          and resources, revisit your reviews and earn Credits.
-        </p>
-      </section>
       <OpenUnits />
       <HomeFeed />
       <HomeContributions />

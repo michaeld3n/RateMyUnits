@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, MapPin } from "lucide-react";
+import { ArrowRight, ExternalLink, MapPin, MessageSquare, Star } from "lucide-react";
 import { campusPhotos } from "@/lib/campus-photos";
 import type { UniversityProfile } from "@/lib/university-profiles";
 
@@ -27,6 +27,8 @@ export default function UniversityHero({
   backHref,
   backLabel,
   showLinks = true,
+  variant = "university",
+  highlights = [],
 }: {
   slug: string;
   name: string;
@@ -38,14 +40,20 @@ export default function UniversityHero({
   backHref?: string;
   backLabel?: string;
   showLinks?: boolean;
+  /** "degree" uses a shorter cover, so a degree with little content gets a compact card. */
+  variant?: "university" | "degree";
+  /** Quick links to standout units (degree pages). */
+  highlights?: { tone: "reviews" | "rating"; label: string; value: string; note: string; href: string }[];
 }) {
   const photo = campusPhotos[slug];
   const links = showLinks ? Object.entries(profile?.socialLinks ?? {}).filter(([, url]) => url) : [];
   return (
-    <section className="uni-hero" aria-labelledby="uni-hero-title">
+    <section className={`uni-hero is-${variant}`} aria-labelledby="uni-hero-title">
       <div className="uni-hero-cover">
         {photo && <Image src={photo} alt="" fill priority sizes="(max-width: 760px) 100vw, 1200px" />}
-        <img className="uni-hero-logo" src={`/images/universities/${slug}-logo.webp`} alt={`${name} logo`} />
+        <span className="uni-hero-logo">
+          <img src={`/images/universities/${slug}-logo.webp`} alt={`${name} logo`} />
+        </span>
         <div className="uni-hero-heading">
           {backHref ? (
             <Link href={backHref} className="uni-hero-eyebrow">{backLabel ?? name}</Link>
@@ -62,6 +70,21 @@ export default function UniversityHero({
       </div>
       <div className="uni-hero-body">
         {description && <p className="uni-hero-description">{description}</p>}
+        {highlights.length > 0 && (
+          <div className="uni-hero-highlights">
+            {highlights.map((h) => (
+              <Link key={h.label} href={h.href} className={`uni-hero-highlight is-${h.tone}`}>
+                {h.tone === "rating" ? <Star aria-hidden="true" size={18} /> : <MessageSquare aria-hidden="true" size={18} />}
+                <span>
+                  <small>{h.label}</small>
+                  <strong>{h.value}</strong>
+                  <em>{h.note}</em>
+                </span>
+                <ArrowRight aria-hidden="true" size={16} />
+              </Link>
+            ))}
+          </div>
+        )}
         <dl className="uni-hero-stats">
           {stats.map(([label, value]) => (
             <div key={label}>

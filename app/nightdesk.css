@@ -935,3 +935,138 @@ main.unit-scope h2.unit-name {font-size:clamp(17px,1.9vw,23px)!important;line-he
   .nd-unit-card dt,.nd-unit-card>p,.nd-unit-title small {font-size:13px}
   .nd-unit-card h3 {font-size:17px!important}
 }
+
+/* Vote buttons: visible Helpful / Not helpful labels next to the thumbs (3 Dec night). */
+.vote-buttons button .vote-count {padding-left:7px;margin-left:1px;border-left:1px solid color-mix(in srgb,currentColor 25%,transparent);font-variant-numeric:tabular-nums}
+@media(max-width:420px){.vote-buttons button{padding:6px 9px;font-size:.84rem}}
+
+/* Home feeds: taller, equal-height cards that scroll inside; an empty card keeps its space. */
+.home-feed {align-items:stretch}
+.home-feed section {display:flex;flex-direction:column}
+.home-feed .feed-list {flex:0 0 auto;min-height:0;height:clamp(380px,56vh,600px);max-height:none}
+.home-feed .feed-list>p {padding:18px 22px;color:var(--muted)}
+.home-feed .home-browse {padding:14px 22px;border-top:1px solid var(--edge);margin:0}
+@media(max-width:760px){.home-feed .feed-list{height:clamp(320px,52vh,440px)}}
+
+/* ---- University and degree heroes (3 Dec night) ---- */
+/* Big logo on a rainbow ring that floats a little. */
+.uni-hero-logo {position:absolute;top:clamp(14px,2vw,24px);right:clamp(14px,2vw,26px);width:clamp(96px,12vw,156px);height:clamp(96px,12vw,156px);padding:clamp(10px,1.2vw,16px);border-radius:28px;border:4px solid transparent;
+  background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from 210deg,#ff5f8f,#ffb84d,#ffe45c,#4fd38a,#47b5ff,#8a6bff,#ff5f8f) border-box;
+  box-shadow:0 10px 34px #0007,0 0 0 6px #ffffff1f;transform:rotate(-5deg);animation:uni-logo-float 6s ease-in-out infinite;object-fit:initial}
+.uni-hero-logo img {width:100%;height:100%;object-fit:contain;display:block}
+.uni-hero-logo:hover {animation-play-state:paused;transform:rotate(3deg) scale(1.05);transition:transform .25s}
+@keyframes uni-logo-float {0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(-2deg) translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.uni-hero-logo{animation:none}}
+.uni-hero-cover {min-height:clamp(200px,24vw,300px)}
+.uni-hero-heading {max-width:calc(100% - clamp(110px,14vw,190px))}
+/* Smaller description text on university and degree heroes. */
+.nd-page .uni-hero .uni-hero-description {font-size:14.5px;line-height:1.6;margin-bottom:14px;color:var(--muted)}
+/* Colourful stat tiles. */
+.uni-hero-stats div {position:relative;overflow:hidden}
+.uni-hero-stats div::before {content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--tile)}
+.uni-hero-stats div:nth-child(4n+1) {--tile:#8a6bff}
+.uni-hero-stats div:nth-child(4n+2) {--tile:#ff5f8f}
+.uni-hero-stats div:nth-child(4n+3) {--tile:#2fbf71}
+.uni-hero-stats div:nth-child(4n+4) {--tile:#f5a524}
+.uni-hero-stats dd {color:color-mix(in srgb,var(--tile) 70%,var(--ink))}
+
+/* Degree hero: shorter cover, highlight links to standout units. */
+.uni-hero.is-degree .uni-hero-cover {min-height:clamp(150px,16vw,210px)}
+.uni-hero.is-degree .uni-hero-logo {width:clamp(78px,9vw,118px);height:clamp(78px,9vw,118px);border-radius:22px}
+.uni-hero.is-degree .uni-hero-heading {max-width:calc(100% - clamp(92px,11vw,146px))}
+.uni-hero.is-degree h1 {font-size:clamp(26px,3.2vw,42px)}
+.uni-hero.is-degree .uni-hero-body {padding:clamp(14px,2vw,22px)}
+.uni-hero.is-degree .uni-hero-stats div {padding:10px 12px}
+.uni-hero.is-degree .uni-hero-stats dd {font-size:clamp(18px,1.7vw,24px)}
+.uni-hero-highlights {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.uni-hero-highlight {display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--edge);color:var(--ink);transition:transform .15s,border-color .15s}
+.uni-hero-highlight.is-reviews {background:linear-gradient(120deg,color-mix(in srgb,#8a6bff 16%,var(--surface)),var(--surface))}
+.uni-hero-highlight.is-rating {background:linear-gradient(120deg,color-mix(in srgb,#f5a524 18%,var(--surface)),var(--surface))}
+.uni-hero-highlight.is-reviews>svg:first-child {color:#8a6bff}
+.uni-hero-highlight.is-rating>svg:first-child {color:#f5a524;fill:#f5a524}
+.uni-hero-highlight span {display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.25}
+.uni-hero-highlight small {font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.uni-hero-highlight strong {font-size:17px;letter-spacing:-.01em}
+.uni-hero-highlight em {font-style:normal;font-size:13px;color:var(--muted)}
+.uni-hero-highlight>svg:last-child {color:var(--muted)}
+.uni-hero-highlight:hover {transform:translateY(-2px);border-color:var(--accent)}
+@media(max-width:640px){
+  .uni-hero-logo{width:76px;height:76px;border-radius:20px;padding:8px;border-width:3px}
+  .uni-hero.is-degree .uni-hero-logo{width:64px;height:64px;border-radius:16px}
+  .uni-hero-heading,.uni-hero.is-degree .uni-hero-heading{max-width:100%;padding-top:70px}
+  .uni-hero.is-degree .uni-hero-heading{padding-top:56px}
+  .nd-page .uni-hero .uni-hero-description{font-size:13px}
+}
+
+/* Tighter spacing between page sections; empty ad slots collapse. */
+.uni-page>section+section {margin-top:24px}
+.uni-page>.ad-slot {margin-block:16px 0}
+.uni-page>.ad-slot+section {margin-top:16px}
+.ad-slot:has(ins[data-ad-status="unfilled"]) {display:none}
+
+/* Show more bar */
+.more-bar {display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 16px;margin-top:20px;padding:14px 16px;border:1px solid var(--edge);border-radius:16px;background:var(--surface)}
+.more-bar-meter {grid-column:1/-1;height:6px;border-radius:99px;background:var(--raised);overflow:hidden}
+.more-bar-meter span {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#ff5f8f));transition:width .35s ease}
+.nd-page .more-bar-count {margin:0;font-size:14px;color:var(--muted)}
+.more-bar-count strong {color:var(--ink)}
+.more-bar-actions {display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.more-bar-btn {display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--edge);border-radius:10px;background:var(--canvas);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+.more-bar-btn:hover {border-color:var(--accent);background:var(--raised)}
+.more-bar-btn.is-main {background:var(--accent);border-color:var(--accent);color:var(--canvas)}
+.more-bar-btn.is-main:hover {filter:brightness(1.08)}
+@media(max-width:600px){.more-bar{grid-template-columns:1fr}.more-bar-actions{justify-content:stretch}.more-bar-btn{flex:1;justify-content:center;padding:8px 10px;font-size:13.5px}}
+
+/* Majors card: scrolls inside, no show more/less. */
+.degree-majors-card {padding:clamp(16px,2.2vw,22px)}
+.degree-majors-head {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;margin-bottom:12px}
+.nd-page .degree-majors-head h2 {display:flex;align-items:center;gap:10px;margin:0;font-size:clamp(18px,1.8vw,22px)}
+.nd-page .degree-majors-head p {margin:0;font-size:14px;color:var(--muted)}
+.degree-majors-head button {color:var(--accent);font-weight:650;cursor:pointer;text-decoration:underline}
+.degree-majors-card .degree-majors {max-height:168px;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:4px 6px 14px 2px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;
+  -webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
+.degree-majors-card .degree-majors button {background:var(--raised);border-color:transparent;font-weight:550}
+.degree-majors-card .degree-majors button:hover {border-color:var(--accent)}
+.degree-majors-card .degree-majors button[aria-pressed=true] {background:var(--accent);color:var(--canvas)}
+@media(max-width:600px){.degree-majors-card .degree-majors{max-height:150px}.degree-majors-card .degree-majors button{font-size:13px;padding:6px 11px}}
+
+/* Username: live availability and the 14-day lock note. */
+.account-username .username-check {min-height:1.2em;font-size:12.5px;font-weight:600}
+.account-username .username-check.is-available {color:#16a34a}
+.account-username .username-check.is-taken,.account-username .username-check.is-invalid {color:#dc2626}
+[data-theme=dark] .account-username .username-check.is-available,.dark .account-username .username-check.is-available {color:#4ade80}
+[data-theme=dark] .account-username .username-check.is-taken,[data-theme=dark] .account-username .username-check.is-invalid,.dark .account-username .username-check.is-taken,.dark .account-username .username-check.is-invalid {color:#f87171}
+.account-username input[aria-invalid=true] {border-color:#dc2626}
+.nd-page .account-note {display:flex;gap:7px;align-items:baseline;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.account-note svg {align-self:center;flex-shrink:0}
+
+/* Share-a-resource form uses the review form's look (numbered section cards, progress nav). */
+.resource-form-page .nd-review-form [data-section] h2 {font-size:clamp(17px,1.9vw,24px)}
+.resource-form-page .nd-review-form [data-section] h3 {font-size:clamp(16px,1.6vw,20px)}
+.resource-form-page .nd-review-form [data-section] :is(button[type=button]):is([class*="border-2"]) {background:var(--canvas)!important;border:1px solid var(--edge)!important;border-radius:12px!important;color:var(--ink)!important;box-shadow:none!important}
+.resource-form-page .nd-review-form [data-section] :is(button[type=button])[class*="border-2"][class*="border-blue"],
+.resource-form-page .nd-review-form [data-section] :is(button[type=button])[class*="border-2"][class*="border-orange"],
+.resource-form-page .nd-review-form [data-section] :is(button[type=button])[class*="border-2"][class*="border-purple"] {border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 12%,var(--canvas))!important}
+.resource-form-page [class*="border-dashed"] {border-color:var(--edge)!important;background:var(--canvas)!important;border-radius:12px!important}
+.resource-form-page .nd-review-form>div[class*="bg-blue-"] {background:var(--raised)!important;border:1px solid var(--edge)!important;border-radius:14px}
+.resource-form-page .nd-review-form>div[class*="bg-blue-"] :is(p,li) {color:var(--muted)!important}
+/* Submit row on both forms. */
+.nd-review-form .form-actions button {border-radius:12px!important}
+.nd-review-form .form-actions button[type=submit]:not(:disabled) {background:var(--accent)!important;background-image:none!important;color:var(--canvas)!important}
+.nd-review-form .form-actions button[type=submit]:disabled {background:var(--raised)!important;color:var(--muted)!important}
+.nd-review-form .form-actions button[type=button] {background:var(--surface)!important;border:1px solid var(--edge)!important;color:var(--ink)!important}
+
+/* Buttons that hold an icon line it up with the text. */
+.nd-primary:has(svg) {align-items:center;gap:8px}
+
+/* Short pages: the sticky sidebar was 100dvh tall, which stretched the content row to the full
+   window height and pushed the footer a whole screen below short pages (contact, 404, account).
+   The sidebar no longer sizes the row; it fills whatever height the page has and scrolls inside. */
+.nd-frame>.rail-area {contain:size}
+.nd-frame>.rail-area .nd-rail {max-height:100%}
+/* One bottom gap for every page (28–44px) instead of stacked padding and margins (39–149px). */
+.nd-route .min-h-screen {min-height:0}
+.nd-route>main:not(.home-page,.about-page),.nd-route>div>main {padding-bottom:clamp(28px,3.5vw,44px)!important}
+.nd-route main :is(.max-w-7xl,.max-w-6xl,.max-w-5xl,.max-w-4xl).mx-auto>:last-child {margin-bottom:0!important}
+.nd-route>main:not(.home-page,.about-page)>:last-child,.nd-route>main>:last-child>:last-child {margin-bottom:0!important}
+.about-body {padding-bottom:clamp(28px,3.5vw,44px)!important}

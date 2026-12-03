@@ -2,6 +2,7 @@
 
 import { Search } from 'lucide-react';
 import AdUnit from '@/components/AdUnit';
+import ShowMoreBar from '@/components/nightdesk/ShowMoreBar';
 import { AD_SLOTS } from '@/lib/ads';
 import UniversityHero from '@/components/nightdesk/UniversityHero';
 import { universityProfiles } from '@/lib/university-profiles';
@@ -116,29 +117,9 @@ export default function DegreePageClient({
   }, [degreeSlug]);
   const [sortField, setSortField] = useState<'reviews' | 'rating' | 'resources' | ''>('reviews');
   const [sortDir, setSortDir] = useState<'desc' | 'asc' | ''>('desc');
-  const [majorsExpanded, setMajorsExpanded] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
-  const [showMajorsButton, setShowMajorsButton] = useState(false);
-  const majorsContainerRef = useRef<HTMLDivElement>(null);
   const unitsGridRef = useRef<HTMLDivElement>(null);
   
-  // Check if majors container exceeds 2 rows
-  useEffect(() => {
-    const checkMajorsHeight = () => {
-      if (majorsContainerRef.current) {
-        const containerHeight = majorsContainerRef.current.scrollHeight;
-        // Assuming each row is roughly 52px (40px button + 8px gap + 4px padding)
-        // 2 rows = ~104px
-        setShowMajorsButton(containerHeight > 104);
-      }
-    };
-    
-    // Check on mount and when majors change
-    checkMajorsHeight();
-    window.addEventListener('resize', checkMajorsHeight);
-    
-    return () => window.removeEventListener('resize', checkMajorsHeight);
-  }, [majors]);
   
   // Review and resource numbers come from the server (stored totals, refreshed each minute).
   const stat = (code: string) => unitStats[code];
@@ -178,6 +159,24 @@ export default function DegreePageClient({
   const displayedUnits = filteredUnits.slice(0, displayLimit);
 
   const topicWord = degreeSlug === 'law' ? 'Topics' : 'Majors';
+  const activeMajor = majors.find((m) => m.toLowerCase() === searchQuery.toLowerCase());
+
+  // Hero highlights: this degree's most reviewed and best rated units, and its totals.
+  const reviewTotal = units.reduce((n, u) => n + (unitReviewCounts[u.code] || 0), 0);
+  const resourceTotal = units.reduce((n, u) => n + (unitResourceCounts[u.code] || 0), 0);
+  const unitHref = (u: (typeof units)[number]) => `/university/${slug}/unit/${u.id}`;
+  const mostReviewed = [...units].sort((a, b) => (unitReviewCounts[b.code] || 0) - (unitReviewCounts[a.code] || 0))[0];
+  const bestRated = [...units]
+    .filter((u) => (unitReviewCounts[u.code] || 0) > 0)
+    .sort((a, b) => (unitRatings[b.code] || 0) - (unitRatings[a.code] || 0))[0];
+  const highlights = [
+    mostReviewed && unitReviewCounts[mostReviewed.code]
+      ? { tone: 'reviews' as const, label: 'Most reviewed', value: mostReviewed.displayCode || mostReviewed.code, note: `${unitReviewCounts[mostReviewed.code]} reviews`, href: unitHref(mostReviewed) }
+      : null,
+    bestRated
+      ? { tone: 'rating' as const, label: 'Best rated', value: bestRated.displayCode || bestRated.code, note: `${(unitRatings[bestRated.code] * 2).toFixed(1)} / 10`, href: unitHref(bestRated) }
+      : null,
+  ].filter((h): h is NonNullable<typeof h> => !!h);
 
   if (!university || !degreeName) {
     return (
@@ -209,39 +208,46 @@ export default function DegreePageClient({
         backHref={`/university/${slug}`}
         backLabel={university.name}
         title={degreeName}
-        description={description}
+        description={description === 'Information coming soon.' ? undefined : description}
+        variant="degree"
+        highlights={highlights}
         stats={[
-          ['Level', 'Undergraduate'],
           ['Units', unitCount],
           [topicWord, majors.length],
+          ['Reviews', reviewTotal],
+          ['Resources', resourceTotal],
         ]}
       />
 
       {majors.length > 0 && (
-        <section className="nd-panel" aria-labelledby="majors-title">
-          <h2 id="majors-title" style={{ marginTop: 0 }}>{topicWord} in this degree</h2>
-          <p>Select a {degreeSlug === 'law' ? 'topic' : 'major'} to filter units</p>
-          <div
-            ref={majorsContainerRef}
-            className="degree-majors"
-            style={{ maxHeight: majorsExpanded ? 'none' : '104px', overflow: 'hidden', transition: 'max-height 0.3s ease-in-out' }}
-          >
+        <section className="nd-panel degree-majors-card" aria-labelledby="majors-title">
+          <div className="degree-majors-head">
+            <h2 id="majors-title">
+              {topicWord} in this degree <span className="saves-count">{majors.length}</span>
+            </h2>
+            <p>
+              {activeMajor ? (
+                <>
+                  Showing units for <strong>{activeMajor}</strong> ·{' '}
+                  <button type="button" onClick={() => setSearchQuery('')}>Clear</button>
+                </>
+              ) : (
+                <>Pick a {degreeSlug === 'law' ? 'topic' : 'major'} to see its units</>
+              )}
+            </p>
+          </div>
+          <div className="degree-majors" role="group" aria-labelledby="majors-title" tabIndex={-1}>
             {majors.map((major) => (
               <button
-                key={major}
                 type="button"
-                aria-pressed={searchQuery.toLowerCase() === major.toLowerCase()}
-                onClick={() => setSearchQuery(searchQuery.toLowerCase() === major.toLowerCase() ? '' : major)}
+                key={major}
+                aria-pressed={activeMajor === major}
+                onClick={() => setSearchQuery(activeMajor === major ? '' : major)}
               >
                 {major}
               </button>
             ))}
           </div>
-          {showMajorsButton && (
-            <button type="button" className="degree-majors-toggle" onClick={() => setMajorsExpanded(!majorsExpanded)}>
-              {majorsExpanded ? 'Show less' : 'Show more'}
-            </button>
-          )}
         </section>
       )}
 
@@ -311,21 +317,8 @@ export default function DegreePageClient({
                 />
               ))}
             </div>
-            {!searchQuery && filteredUnits.length > 6 && (
-              <div className="uni-more">
-                {visibleCount < filteredUnits.length && visibleCount >= 6 && (
-                  <button type="button" className="nd-primary" onClick={() => setVisibleCount((n) => n + 6)}>
-                    Show more units
-                  </button>
-                )}
-                {visibleCount === 6 && filteredUnits.length > 6 && (
-                  <button type="button" onClick={() => setVisibleCount(filteredUnits.length)}>Show all units</button>
-                )}
-                {visibleCount > 6 && (
-                  <button type="button" onClick={() => setVisibleCount((n) => Math.max(6, n - 6))}>Show less</button>
-                )}
-                <small>Showing {displayedUnits.length} of {filteredUnits.length} units</small>
-              </div>
+            {!searchQuery && (
+              <ShowMoreBar shown={displayedUnits.length} total={filteredUnits.length} onChange={setVisibleCount} />
             )}
           </>
         )}

@@ -4,7 +4,8 @@ import {studentAuth as supabase} from '@/lib/student-auth';
 import type {Session} from '@supabase/supabase-js';
 
 // other_universities exists once the 20261202000200 migration is applied.
-export type Profile={username:string;university_slug:string;other_universities?:string[]};
+// username_changed_at exists once 20261203000400 is applied (14-day username lock).
+export type Profile={username:string;university_slug:string;other_universities?:string[];username_changed_at?:string};
 type AccountState={session:Session|null;profile:Profile|null;loading:boolean;error:string;
   /** Re-read the profile without signing in again or showing the loading state. */
   refresh:()=>Promise<void>;

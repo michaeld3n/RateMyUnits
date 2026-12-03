@@ -21,6 +21,8 @@ In the staging project's SQL Editor, run each pending file in its own query and 
 | 9 | [20261202000300_guest_votes.sql](../supabase/migrations/20261202000300_guest_votes.sql) | Guest helpful votes, one per hashed IP |
 | 10 | [20261203000100_exact_overall_rating.sql](../supabase/migrations/20261203000100_exact_overall_rating.sql) | Stores the exact overall score instead of rounding to the half star |
 | 11 | [20261203000200_stored_statistics.sql](../supabase/migrations/20261203000200_stored_statistics.sql) | Stored review and resource totals per unit and per university, kept current by triggers. Check: `select * from university_stats;` |
+| 12 | [20261203000300_vote_search_path.sql](../supabase/migrations/20261203000300_vote_search_path.sql) | Vote functions use `search_path = public, pg_temp` so legacy triggers on reviews/resources no longer break votes. Check: `select proname, proconfig from pg_proc where proname in ('account_vote','guest_vote');` |
+| 13 | [20261203000400_username_changes.sql](../supabase/migrations/20261203000400_username_changes.sql) | Username changes at most once every 14 days (trigger), `username_available()` for the live check, owned named bylines follow. Check: `select username, username_changed_at from student_profiles limit 5;` |
 
 If the first four are applied, run steps 5 and 6. If the first five are applied, run step 6. Step 5 recalculates balances from vote counts on the next read. To check an unfamiliar staging database, this read-only query shows a representative object from each step. A null value means that object is absent. The Credits function returns `bigint` columns after step 3 and `numeric` columns after step 5.
 

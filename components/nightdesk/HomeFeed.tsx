@@ -28,7 +28,7 @@ export default async function HomeFeed() {
       .eq("status", "approved")
       .in("units.universities.slug", visible)
       .order("created_at", { ascending: false })
-      .limit(8)
+      .limit(14)
       .returns<Review[]>(),
     supabase
       ?.from("resources")
@@ -36,7 +36,7 @@ export default async function HomeFeed() {
       .eq("is_approved", true)
       .in("university_slug", visible)
       .order("created_at", { ascending: false })
-      .limit(6),
+      .limit(14),
   ]);
   return (
     <div id="student-activity" className="home-feed">

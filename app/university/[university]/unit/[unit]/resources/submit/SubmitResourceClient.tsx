@@ -179,7 +179,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
   if (!unit || !university) {
     return (
       <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
-        <main data-format="resources" className="unit-scope pt-28 pb-16">
+        <main className="unit-scope resource-form-page pt-28 pb-16">
           <div className="max-w-6xl mx-auto px-8 text-center">
             <h1 className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Unit Not Found</h1>
           </div>
@@ -204,7 +204,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'}`}>
 
-      <main data-format="resources" className="unit-scope pt-16 md:pt-24 pb-6 md:pb-16">
+      <main className="unit-scope resource-form-page pt-16 md:pt-24 pb-6 md:pb-16">
         <div className="max-w-6xl mx-auto px-2 md:px-8">
 
           {/* Breadcrumb */}
@@ -246,10 +246,17 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
               </Link>
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <nav className="nd-form-nav" aria-label="Resource sections">{([
+              ['verification', 'Verification', isVerificationComplete()],
+              ['byline', 'Byline', isNameComplete()],
+              ['details', 'Details', isTitleValid && isResourceCategoryValid],
+              ['file', resourceType === 'google_drive' ? 'Drive link' : 'File', isContentValid],
+              ['agreement', 'Agreement', guidelinesAccepted],
+            ] as const).map(([id, label, done]) => <a href={'#' + id} key={id} data-complete={done || undefined}>{done && <span aria-hidden="true">✓ </span>}{label}{done && <span className="sr-only"> (complete)</span>}</a>)}</nav>
+            <form className="nd-review-form" onSubmit={handleSubmit}>
 
               {/* Verification */}
-              <div className={sectionClass(isVerificationComplete())}>
+              <div id="verification" data-section data-complete={isVerificationComplete() || undefined} className={sectionClass(isVerificationComplete())}>
                 <h2 className={`text-sm md:text-2xl font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   Verify you took this unit{' '}
                   <span className={isVerificationComplete() ? 'text-green-500' : 'text-red-500'}>*</span>
@@ -372,7 +379,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
               </div>
 
               {/* Name */}
-              <div className={sectionClass(isNameComplete())}>
+              <div id="byline" data-section data-complete={isNameComplete() || undefined} className={sectionClass(isNameComplete())}>
                 <h2 className={`text-sm md:text-2xl font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   How would you like to be referred to?{' '}
                   <span className={isNameComplete() ? 'text-green-500' : 'text-red-500'}>*</span>
@@ -415,7 +422,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
               </div>
 
               {/* Resource Details */}
-              <div className={sectionClass(isTitleValid && isResourceCategoryValid)}>
+              <div id="details" data-section data-complete={(isTitleValid && isResourceCategoryValid) || undefined} className={sectionClass(isTitleValid && isResourceCategoryValid)}>
                 <h2 className={`text-sm md:text-2xl font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   Resource Details{' '}
                   <span className={(isTitleValid && isResourceCategoryValid) ? 'text-green-500' : 'text-red-500'}>*</span>
@@ -495,7 +502,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
               </div>
 
               {/* Resource Content */}
-              <div className={sectionClass(isContentValid)}>
+              <div id="file" data-section data-complete={isContentValid || undefined} className={sectionClass(isContentValid)}>
                 <h2 className={`text-sm md:text-2xl font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   Resource{' '}
                   <span className={isContentValid ? 'text-green-500' : 'text-red-500'}>*</span>
@@ -639,7 +646,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
               </div>
 
               {/* Resource Agreement */}
-              <div className={`p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
+              <div id="agreement" data-section data-complete={guidelinesAccepted || undefined} className={`p-2 md:p-8 rounded-md md:rounded-xl mb-2 md:mb-8 border-2 transition-all ${
                 guidelinesAccepted
                   ? theme === 'dark'
                     ? 'bg-green-900/20 border-green-500 shadow-lg shadow-green-500/50'
@@ -750,7 +757,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
               )}
 
               {/* Submit Buttons */}
-              <div className="flex gap-2 md:gap-4">
+              <div className="flex gap-2 md:gap-4 form-actions">
                 <button
                   type="button"
                   onClick={handleCancel}

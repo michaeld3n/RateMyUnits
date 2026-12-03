@@ -58,6 +58,8 @@ export async function accountVote(request: Request, kind: Kind, preset?: Action)
   const { data, error: dbError } = result;
   if (dbError) {
     if (dbError.code === "P0002") return error("Item unavailable.", 404);
+    // Log the database reason (no user data) so a failing trigger or grant shows in the Netlify function log.
+    console.error("vote failed", kind, dbError.code, dbError.message);
     return error("Voting is temporarily unavailable.", 503);
   }
   return NextResponse.json(

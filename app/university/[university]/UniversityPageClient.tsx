@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 
 
 import AdUnit from '@/components/AdUnit';
+import ShowMoreBar from '@/components/nightdesk/ShowMoreBar';
 import { AD_SLOTS } from '@/lib/ads';
 import UnitCard from '@/components/UnitCard';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -228,20 +229,8 @@ export default function UniversityPageClient({
                 <Link href="/contact?topic=suggest-unit">Request this unit</Link>
               </p>
             )}
-            {!searchTerm && (visibleCount < sortedUnits.length || visibleCount > 6) && (
-              <div className="uni-more">
-                {visibleCount < sortedUnits.length && (
-                  <button type="button" className="nd-primary" onClick={() => setVisibleCount((n) => n + 6)}>
-                    Show more units
-                  </button>
-                )}
-                {visibleCount > 6 && (
-                  <button type="button" onClick={() => setVisibleCount((n) => Math.max(6, n - 6))}>
-                    Show less
-                  </button>
-                )}
-                <small>Showing {displayedUnits.length} of {sortedUnits.length} units</small>
-              </div>
+            {!searchTerm && (
+              <ShowMoreBar shown={displayedUnits.length} total={sortedUnits.length} onChange={setVisibleCount} />
             )}
           </>
         )}

@@ -233,3 +233,57 @@ Ads → By site → ratemyunits.com → Edit: Auto ads **on**; Overlay formats *
 - **Hero search:** the full catalogue search now sits in the home hero under the intro (suggestions tested). The header search is on every page (checked on 8 page types at both widths); it slides away with the header when scrolling down. Placeholder shortened to "Unit code, degree or university".
 - **Unit cards:** stars 13→16px, scores 16px, labels/majors 14px, title up to 24px (smaller steps on mobile).
 - `npm run build` passed.
+
+## Votes, usernames and page polish · 3 December late night (Claude, local, NOT pushed)
+
+**Current step:** changes built and checked on localhost (production build, read-only). Waiting for Michael's OK to push, and for migrations 12 and 13 to be applied.
+
+### Why signed-in votes said "Your vote could not be saved"
+- `account_vote()` and `guest_vote()` run with `search_path = ''`. Updating a review or resource also runs that table's triggers, and they inherit the empty path. A trigger from the original site that calls a helper without `public.` then fails, so the whole vote rolls back and the API returns 503. The PGlite test reproduces this with a legacy-style trigger.
+- Fix: **migration 12** `20261203000300_vote_search_path.sql` sets both functions to `search_path = public, pg_temp`. Everything inside them is already schema-qualified, so nothing else changes.
+- `lib/account-vote.ts` now logs the database code and message (no user data) when a vote fails, so the cause shows in the Netlify function log next time.
+- A direct test vote against production was not run (writing to live data was blocked). Optional read-only check in the SQL editor: `select tgname, pg_get_triggerdef(oid) from pg_trigger where tgrelid in ('public.reviews'::regclass,'public.resources'::regclass) and not tgisinternal;`
+- Vote buttons now show the words **Helpful** and **Not helpful** next to the thumbs, with the count after a divider.
+
+### Usernames (migration 13 `20261203000400_username_changes.sql`)
+- A username can change at most once every 14 days. The lock is a database trigger, so it holds whatever the browser sends; `username_changed_at` is set only by the trigger (students have no grant on it). Existing profiles count from their account creation date.
+- When a username changes, the student's own **named** reviews switch to the new byline (ownership from `review_owners` only). Anonymous, guest and legacy reviews, including ones with a matching name, are never touched.
+- `username_available(candidate)` (signed-in only) powers live green "available" / red "already taken" text while typing, on first setup and in the new **Username** panel on My account. Until migration 13 is applied the check stays silent and the panel says changes aren't switched on yet.
+- `npm run test:karma` covers the lock, the server-set timestamp, availability (case-insensitive, own name free) and owned-bylines-only.
+
+### Home
+- Removed the "Reviewed by the RateMyUnits team" moderation note.
+- "Open by default" now explains unit of study surveys: universities collect them every semester, keep the results internal, and the next cohort enrols without seeing them.
+- Latest reviews and Shared study resources are taller fixed-height cards (380–600px) that scroll inside; an empty card keeps its space. Each now loads up to 14 items.
+
+### University and degree pages
+- Logo is much bigger (96–156px) on a rainbow ring with a gentle float (off for reduced motion). Stat tiles have coloured accents. Hero description text is smaller (14.5px, 13px on phones).
+- Gap between Supported degrees and Units & reviews cut from ~140px to ~17px; empty (unfilled) ad slots now collapse.
+- New themed show-more bar (`components/nightdesk/ShowMoreBar.tsx`): progress meter, "Showing 6 of 218 units", Show 6 more / Show all / Show less. Used on university and degree pages.
+- Degree hero is compact (shorter cover, smaller logo, no placeholder description) and livelier: Most reviewed and Best rated unit cards, plus Units, Majors, Reviews and Resources tiles.
+- Majors card scrolls inside (no show more/less), shows the count and the selected major with a Clear link.
+
+### Forms and popup
+- Share-a-resource form now uses the review form's look: progress nav (Verification, Byline, Details, Drive link/File, Agreement), numbered section cards that turn green when complete, themed inputs. Both forms' submit buttons use the accent colour.
+- Resource appeal popup: the upload icon in "Share a resource" is now aligned with its text (any `.nd-primary` with an icon gets `align-items:center; gap:8px`).
+
+### Checks
+- `npm run test:karma` passed (all suites, including the two new ones). `npm run build` passed.
+- Localhost production build: home feeds 599px tall with inner scroll; USYD logo 148px; description 14.5px; degrees→units gap 17px; Science degree majors list 168px visible of 280px; highlights MATH1061 (4 reviews) and MATH2921 (8.8/10); resource form has five numbered sections; vote buttons read "Helpful 10 · Not helpful 2".
+- Not checked: the signed-in vote and username flows against a real database (need migrations 12 and 13 applied first).
+
+### Next actions (Michael)
+1. In the Supabase SQL editor, staging then production: apply migration 11 (if not yet), **12** and **13**, in order.
+2. Sign in on the live site and vote on a review; it should save. Try changing your username (it will say when you can, based on your account date).
+3. OK the push of the local commits.
+
+## Bottom spacing on every page · 3 December late night (Claude, local, NOT pushed)
+- **Cause (contact page and every short page):** the sticky sidebar was `100dvh` tall, so the content row was always at least a full window high and the footer landed a whole screen below short pages. Contact was 1578px tall with ~500px of blank space; account, saves, My reviews and the 404 page had the same problem.
+- **Fix:** the sidebar no longer sizes the row (`contain:size`) and fills whatever height the page has (`max-height:100%`). Short pages now end with the footer at the bottom of the screen; contact fits in one screen (1175px window). Long pages keep the sticky sidebar exactly as before.
+- **Stacked bottom padding** (page padding + card padding + card margin) varied from 39px to 149px. Every page now ends 28–44px below its last content; old `min-h-screen` wrappers no longer force full-screen heights.
+- Scan of 26 page types on the local production build before and after. The only larger gaps left are ad slots (live ads; empty slots collapse) and very short pages (signed-out account, 404), where the footer sits at the bottom of the screen.
+
+## Pushed 4dc8680 · 3 December late night
+- Michael approved the push. `codex/night-desk-v2` and `main` moved b199578 → 4dc8680 (commits 3b7adc0, e47b18d, 903641e, 4dc8680). Netlify served the new home copy about 60s later.
+- Read-only live checks: home, contact, USYD/UWA/UoA, Science degree, BUSS1030 unit and share form, account all 200; unknown page 404. Catalogue API still per university (218/153/120). Live CSS contains the sidebar fix, show-more bar, username check and vote labels. Second requests to university, degree and unit pages 0.35–0.57s (cached).
+- **Still needed (Michael, Supabase SQL editor, staging then production):** migrations 11 (if not yet), 12 (vote fix) and 13 (usernames). Until 12 is applied signed-in votes can still fail; until 13 is applied the Username panel says changes aren't switched on yet.
