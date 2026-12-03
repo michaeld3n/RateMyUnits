@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { getAllUnitsSync } from '@/lib/units-data'
+import { allUniversities } from '@/lib/universities'
 import { usydDegrees } from '@/lib/data/usyd-units'
 import { uoaDegrees } from '@/lib/data/uoa-units'
 import { unswDegrees } from '@/lib/data/unsw-units'
@@ -8,8 +9,9 @@ import { uwaDegrees } from '@/lib/data/uwa-units'
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://ratemyunits.com'
   
-  // Get all units for dynamic pages
-  const units = getAllUnitsSync()
+  // Units at the universities shown on the site (UNSW stays hidden for now).
+  const visible = new Set(allUniversities.map((u) => u.slug))
+  const units = getAllUnitsSync().filter((u) => visible.has(u.universitySlug))
   
   // Static pages
   const staticPages = [
@@ -83,7 +85,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ]
 
   // University pages
-  const universities = ['usyd', 'uoa', 'uwa']
+  const universities = allUniversities.map((u) => u.slug)
   const universityPages = universities.map((uni) => ({
     url: `${baseUrl}/university/${uni}`,
     lastModified: new Date(),
@@ -107,13 +109,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }))
   )
 
-  // Unit pages
-  const unitPages = units.map((unit) => ({
-    url: `${baseUrl}/university/${unit.universitySlug}/unit/${unit.code}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.8,
-  }))
+  // Unit pages, at the same lowercase URL each page declares as canonical. (Using the
+  // unit code here produced 404s for UWA units like ECON1101-UWA, whose URL is econ1101.)
+  const unitPages = units.flatMap((unit) => {
+    const path = `${baseUrl}/university/${unit.universitySlug}/unit/${unit.id.toLowerCase()}`
+    return [
+      { url: path, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.8 },
+      { url: `${path}/resources`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.7 },
+    ]
+  })
 
-  return [...staticPages, ...universityPages, ...degreePages, ...unitPages]
+  const extraPages = [
+    { url: `${baseUrl}/how-we-score`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.5 },
+  ]
+
+  return [...staticPages, ...extraPages, ...universityPages, ...degreePages, ...unitPages]
 }

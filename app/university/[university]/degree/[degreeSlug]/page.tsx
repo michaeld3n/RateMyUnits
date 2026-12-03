@@ -4,7 +4,14 @@ import { usydDegrees } from "@/lib/data/usyd-units";
 import { uoaDegrees } from "@/lib/data/uoa-units";
 import { unswDegrees } from "@/lib/data/unsw-units";
 import { uwaDegrees } from "@/lib/data/uwa-units";
+import { getUnitStats } from "@/lib/site-stats";
 import DegreePageClient from "./DegreePageClient";
+
+// Cached after the first visit; review numbers refresh at most once a minute.
+export const revalidate = 60;
+export function generateStaticParams() {
+  return [];
+}
 
 const degreeMapsByUni: Record<string, Record<string, string>> = {
   usyd: usydDegrees,
@@ -17,25 +24,26 @@ const degreeMapsByUni: Record<string, Record<string, string>> = {
 // Its units are fetched separately (see useCatalogueUnits).
 export default async function DegreePage({
   params,
-  searchParams,
 }: {
   params: Promise<{ university: string; degreeSlug: string }>;
-  searchParams: Promise<{ major?: string | string[] }>;
 }) {
   const { university, degreeSlug } = await params;
-  const { major } = await searchParams;
   const degreeName = degreeMapsByUni[university]?.[degreeSlug];
   if (!degreeName) notFound();
   const majors = allMajorsByDegree[university]?.[degreeSlug] ?? [];
-  const unitCount = allUnits.filter(
+  const degreeUnits = allUnits.filter(
     (u) => u.universitySlug === university && u.majors?.some((m) => majors.includes(m)),
-  ).length;
+  );
+  const allStats = await getUnitStats(university);
+  const unitStats = Object.fromEntries(
+    degreeUnits.filter((u) => allStats[u.code]).map((u) => [u.code, allStats[u.code]]),
+  );
   return (
     <DegreePageClient
       degreeName={degreeName}
       majors={majors}
-      unitCount={unitCount}
-      initialMajor={typeof major === "string" ? major : ""}
+      unitCount={degreeUnits.length}
+      unitStats={unitStats}
     />
   );
 }

@@ -10,10 +10,11 @@ import { useState, useEffect, useRef } from 'react';
 
 import UnitCard from '@/components/UnitCard';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useBackground } from '@/contexts/BackgroundContext';
 import { useCatalogueUnits } from '@/lib/use-catalogue-units';
+import type { UnitStat } from '@/lib/site-stats';
 
 interface University {
   name: string;
@@ -86,15 +87,14 @@ export default function DegreePageClient({
   degreeName,
   majors,
   unitCount,
-  initialMajor,
+  unitStats,
 }: {
   degreeName: string;
   majors: string[];
   unitCount: number;
-  initialMajor: string;
+  unitStats: Record<string, UnitStat>;
 }) {
   const params = useParams();
-  const router = useRouter();
   const { theme } = useTheme();
   const { currentImageIndex, backgroundImages } = useBackground();
   const slug = params.university as string;
@@ -105,23 +105,19 @@ export default function DegreePageClient({
   
   const description = degreeDescriptions[slug]?.[degreeSlug] || 'Information coming soon.';
   
-  const { units } = useCatalogueUnits({ university: slug, degree: degreeSlug });
+  const { units, loaded } = useCatalogueUnits({ university: slug, degree: degreeSlug });
   
   // State
-  const majorQuery = initialMajor;
-  const [searchQuery, setSearchQuery] = useState(majorQuery);
-  useEffect(() => setSearchQuery(majorQuery), [majorQuery, degreeSlug]);
+  const [searchQuery, setSearchQuery] = useState('');
+  // Links like ?major=Finance preselect a major. Read after load so the page itself
+  // can be cached once for every major.
+  useEffect(() => {
+    setSearchQuery(new URLSearchParams(window.location.search).get('major') ?? '');
+  }, [degreeSlug]);
   const [sortField, setSortField] = useState<'reviews' | 'rating' | 'resources' | ''>('reviews');
   const [sortDir, setSortDir] = useState<'desc' | 'asc' | ''>('desc');
   const [majorsExpanded, setMajorsExpanded] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
-  const [unitReviewCounts, setUnitReviewCounts] = useState<Record<string, number>>({});
-  const [unitRatings, setUnitRatings] = useState<Record<string, number>>({});
-  const [unitAcademicsRatings, setUnitAcademicsRatings] = useState<Record<string, number>>({});
-  const [unitExperienceRatings, setUnitExperienceRatings] = useState<Record<string, number>>({});
-  const [unitResourceCounts, setUnitResourceCounts] = useState<Record<string, number>>({});
-  const [isLoadingStats, setIsLoadingStats] = useState(true);
-  const [statsLoadedCount, setStatsLoadedCount] = useState(0);
   const [showMajorsButton, setShowMajorsButton] = useState(false);
   const majorsContainerRef = useRef<HTMLDivElement>(null);
   const unitsGridRef = useRef<HTMLDivElement>(null);
@@ -144,76 +140,12 @@ export default function DegreePageClient({
     return () => window.removeEventListener('resize', checkMajorsHeight);
   }, [majors]);
   
-  // Load review counts and ratings with smart batching (optimized)
-  useEffect(() => {
-    const loadReviewStats = async () => {
-      if (units.length === 0) {
-        return;
-      }
+  // Review and resource numbers come from the server (stored totals, refreshed each minute).
+  const stat = (code: string) => unitStats[code];
+  const unitReviewCounts = Object.fromEntries(Object.entries(unitStats).map(([c, v]) => [c, v.count]));
+  const unitRatings = Object.fromEntries(Object.entries(unitStats).map(([c, v]) => [c, v.avgRating]));
+  const unitResourceCounts = Object.fromEntries(Object.entries(unitStats).map(([c, v]) => [c, v.resources]));
 
-      setIsLoadingStats(true);
-      try {
-        // Load all units to ensure proper sorting by review count
-        // Degree pages typically have fewer units (<100), so this is fast
-        const unitCodes = units.map(u => u.code);
-        
-        const response = await fetch('/api/reviews/stats/bulk', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ unitCodes })
-        });
-
-        if (response.ok) {
-          const stats = await response.json();
-          const counts: Record<string, number> = {};
-          const ratings: Record<string, number> = {};
-          const academicsRatings: Record<string, number> = {};
-          const experienceRatings: Record<string, number> = {};
-          
-          units.forEach(unit => {
-            const unitStats = stats[unit.code];
-            counts[unit.code] = unitStats?.totalReviews || 0;
-            ratings[unit.code] = unitStats?.averageRating || 0;
-            academicsRatings[unit.code] = unitStats?.academicsRating || 0;
-            experienceRatings[unit.code] = unitStats?.studentExperienceRating || 0;
-          });
-          
-          setUnitReviewCounts(counts);
-          setUnitRatings(ratings);
-          setUnitAcademicsRatings(academicsRatings);
-          setUnitExperienceRatings(experienceRatings);
-          setStatsLoadedCount(Object.keys(counts).length);
-
-          // Fetch resource counts
-          try {
-            const resResponse = await fetch('/api/resources/stats/bulk', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ universitySlug: slug, unitCodes })
-            });
-            if (resResponse.ok) {
-              const resCounts = await resResponse.json();
-              setUnitResourceCounts(resCounts);
-            }
-          } catch (resErr) {
-            console.error('Error fetching bulk resource counts:', resErr);
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching bulk review stats:', error);
-      } finally {
-        setIsLoadingStats(false);
-      }
-    };
-    
-    // Debounce search to avoid too many requests
-    const timeoutId = setTimeout(() => {
-      loadReviewStats();
-    }, searchQuery ? 300 : 0);
-    
-    return () => clearTimeout(timeoutId);
-  }, [units.length]);
-  
   // Sort units based on selected sort field and direction
   const sortedUnits = [...units].sort((a, b) => {
     if (!sortField) {
@@ -223,6 +155,9 @@ export default function DegreePageClient({
     if (sortField === 'reviews') {
       diff = (unitReviewCounts[b.code] || 0) - (unitReviewCounts[a.code] || 0);
     } else if (sortField === 'rating') {
+      // Units without reviews have no rating: keep them after rated units either way.
+      const ra = unitReviewCounts[a.code] ? 1 : 0, rb = unitReviewCounts[b.code] ? 1 : 0;
+      if (ra !== rb) return rb - ra;
       diff = (unitRatings[b.code] || 0) - (unitRatings[a.code] || 0);
     } else if (sortField === 'resources') {
       diff = (unitResourceCounts[b.code] || 0) - (unitResourceCounts[a.code] || 0);
@@ -353,7 +288,7 @@ export default function DegreePageClient({
             <p>No units match your search for “{searchQuery}”.</p>
             <button type="button" className="nd-primary" onClick={() => setSearchQuery('')}>Clear search</button>
           </div>
-        ) : isLoadingStats && Object.keys(unitReviewCounts).length === 0 ? (
+        ) : !loaded ? (
           <div className="uni-unit-grid" aria-busy="true">
             {[1, 2, 3, 4, 5, 6].map((i) => <div key={i} className="uni-skeleton" />)}
           </div>
@@ -367,8 +302,8 @@ export default function DegreePageClient({
                   universitySlug={slug}
                   reviewCount={unitReviewCounts[unit.code] || 0}
                   averageRating={unitRatings[unit.code] || 0}
-                  academicsRating={unitAcademicsRatings[unit.code] || 0}
-                  studentExperienceRating={unitExperienceRatings[unit.code] || 0}
+                  academicsRating={stat(unit.code)?.academicsRating || 0}
+                  studentExperienceRating={stat(unit.code)?.studentExperienceRating || 0}
                   resourceCount={unitResourceCounts[unit.code] || 0}
                 />
               ))}

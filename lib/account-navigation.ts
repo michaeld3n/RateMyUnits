@@ -7,6 +7,8 @@ export function isAccountReturnPath(path: string | null): path is string {
       "/account/reviews",
       "/account/saved-resources",
       "/account/saves",
+      "/account/saves/units",
+      "/account/saves/resources",
     ].includes(path) ||
       /^\/university\/[\w-]+\/unit\/[\w-]+(?:\/review|\/resources(?:\/[\w-]+)?)?(?:#review-[a-f0-9-]{36})?$/i.test(
         path,

@@ -439,15 +439,18 @@ export default function UnitPageClient({
                   </span>
                   <Link
                     href={`/university/${universitySlug}/unit/${unitSlug}/resources`}
-                    className="inline-block px-4 py-2 rounded-xl text-sm md:text-base font-semibold transition-all bg-blue-600 hover:bg-blue-700 text-white"
+                    className="unit-cta"
                   >
-                    Access {unit.displayCode ?? unit.code} Resources
+                    {unit.displayCode ?? unit.code} study resources
                   </Link>
                   <SaveButton target={{kind:"unit",campus:universitySlug,code:unit.code}} path={`/university/${universitySlug}/unit/${unitSlug}`} />
                 </div>
                 <h2 className={`text-xs md:text-xl font-semibold mb-1.5 md:mb-3 leading-tight ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
                   {unit.name}
                 </h2>
+                <p className="unit-seo-line">
+                  Student reviews and free study notes for {unit.displayCode ?? unit.code} at the {university.name}.
+                </p>
               </div>
               <Link href={`/university/${universitySlug}`}>
                 <img 
@@ -768,9 +771,9 @@ export default function UnitPageClient({
               </h2>
               <Link
                 href={`/university/${universitySlug}/unit/${unitSlug}/review`}
-                className="w-full md:w-auto text-center px-2 md:px-6 py-1 md:py-3 bg-blue-600 hover:bg-blue-700 text-white rounded md:rounded-xl text-[9px] md:text-base font-bold transition-all shadow-lg hover:shadow-xl flex items-center justify-center"
+                className="unit-cta"
               >
-                Write a Review
+                Write a review
               </Link>
             </div>
 

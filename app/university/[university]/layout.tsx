@@ -25,8 +25,8 @@ export async function generateMetadata(
     return { title: 'University Reviews | RateMyUnits' };
   }
 
-  const title = `${uni.shortName} Unit Reviews | ${uni.name} Course Ratings`;
-  const description = `Browse honest student reviews for ${uni.name} (${uni.shortName}) units and courses. Ratings on teaching quality, workload, difficulty, and assessment fairness — written by real ${uni.location} students.`;
+  const title = `${uni.shortName} Unit Reviews & Free Study Notes · ${uni.name}`;
+  const description = `Honest student reviews of ${uni.name} (${uni.shortName}) units, rated out of 10 on workload, difficulty, teaching and assessments, plus free study notes and past resources shared by ${uni.location} students.`;
 
   return {
     title,

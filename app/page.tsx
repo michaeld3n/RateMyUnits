@@ -7,13 +7,17 @@ import HomeFeed from "@/components/nightdesk/HomeFeed";
 import AdUnit from "@/components/AdUnit";
 import { AD_SLOTS } from "@/lib/ads";
 import TopReviews from "@/components/nightdesk/TopReviews";
+import { getSiteTotals } from "@/lib/site-stats";
+import OpenUnits from "@/components/nightdesk/OpenUnits";
 
 export const revalidate = 60;
 
-export default function Home() {
+export default async function Home() {
+  // Stored totals (one-row reads), refreshed at most once a minute with the page.
+  const totals = (await getSiteTotals()).all;
   return (
     <main className="home-page">
-      <HomeBanner aside={<TopReviews />} unitCount={allUnits.length} />
+      <HomeBanner aside={<TopReviews />} unitCount={allUnits.length} reviewCount={totals.reviews} resourceCount={totals.resources} />
       <section className="moderation-note" aria-labelledby="moderation-title">
         <div>
           <ListChecks aria-hidden="true" />
@@ -30,6 +34,7 @@ export default function Home() {
           and resources, revisit your reviews and earn Credits.
         </p>
       </section>
+      <OpenUnits />
       <HomeFeed />
       <HomeContributions />
       <section className="home-ad" aria-label="Advertisement">

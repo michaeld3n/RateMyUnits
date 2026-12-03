@@ -18,6 +18,9 @@ In the staging project's SQL Editor, run each pending file in its own query and 
 | 6 | [20261201000400_saved_units.sql](../supabase/migrations/20261201000400_saved_units.sql) | Private unit bookmarks, alongside existing resource bookmarks in My saves |
 | 7 | [20261202000100_public_column_grants.sql](../supabase/migrations/20261202000100_public_column_grants.sql) | Hides review_code, verification and moderation fields and submitter_email from the public Data API |
 | 8 | [20261202000200_public_credits_and_extra_universities.sql](../supabase/migrations/20261202000200_public_credits_and_extra_universities.sql) | Public author Credits on reviews (anonymous reviews show a rounded tier) and optional extra universities on profiles |
+| 9 | [20261202000300_guest_votes.sql](../supabase/migrations/20261202000300_guest_votes.sql) | Guest helpful votes, one per hashed IP |
+| 10 | [20261203000100_exact_overall_rating.sql](../supabase/migrations/20261203000100_exact_overall_rating.sql) | Stores the exact overall score instead of rounding to the half star |
+| 11 | [20261203000200_stored_statistics.sql](../supabase/migrations/20261203000200_stored_statistics.sql) | Stored review and resource totals per unit and per university, kept current by triggers. Check: `select * from university_stats;` |
 
 If the first four are applied, run steps 5 and 6. If the first five are applied, run step 6. Step 5 recalculates balances from vote counts on the next read. To check an unfamiliar staging database, this read-only query shows a representative object from each step. A null value means that object is absent. The Credits function returns `bigint` columns after step 3 and `numeric` columns after step 5.
 

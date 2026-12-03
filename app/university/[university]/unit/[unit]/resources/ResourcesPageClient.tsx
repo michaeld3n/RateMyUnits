@@ -3,6 +3,7 @@
 import VoteButtons from '@/components/nightdesk/VoteButtons';
 import AdUnit from '@/components/AdUnit';
 import AdRails from '@/components/AdRails';
+import ResourceAppeal from '@/components/nightdesk/ResourceAppeal';
 import { AD_SLOTS } from '@/lib/ads';
 import { useEffect, useState } from 'react';
 
@@ -184,13 +185,9 @@ function ResourceCard({
         {(resource.resource_type === 'text' || resource.resource_type === 'file') && (
           <Link
             href={`/university/${universitySlug}/unit/${unitSlug}/resources/${resource.id}`}
-            className={`shrink-0 px-8 py-3.5 rounded-xl text-lg font-semibold transition-colors cursor-pointer ${
-              theme === 'dark'
-                ? 'bg-slate-700 text-gray-200 hover:bg-slate-600'
-                : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-100'
-            }`}
+            className="unit-cta-ghost shrink-0"
           >
-            View Resource →
+            View resource →
           </Link>
         )}
       </div>
@@ -349,6 +346,7 @@ export default function ResourcesPageClient({ unit: unit_ }: { unit: Unit }) {
     <div className={`min-h-screen relative ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
 
       <main data-format="resources" className="unit-scope pt-16 md:pt-24 pb-6 md:pb-16 relative z-10">
+        <ResourceAppeal unitCode={unitCode} submitHref={`/university/${universitySlug}/unit/${unitSlug}/resources/submit`} />
         <AdRails />
         <div className="max-w-7xl mx-auto px-2 md:px-6">
 
@@ -388,7 +386,7 @@ export default function ResourcesPageClient({ unit: unit_ }: { unit: Unit }) {
           >
             <div className="flex items-start justify-between">
               <div className="flex-1">
-                <div className="flex items-center gap-1.5 md:gap-3 mb-1 md:mb-2">
+                <div className="flex items-center gap-1.5 md:gap-3 mb-1 md:mb-2 flex-wrap">
                   <h1
                     className={`text-lg md:text-3xl font-bold ${
                       theme === 'dark' ? 'text-white' : 'text-gray-900'
@@ -405,6 +403,13 @@ export default function ResourcesPageClient({ unit: unit_ }: { unit: Unit }) {
                   >
                     {unit.faculty}
                   </span>
+                  <Link
+                    href={`/university/${universitySlug}/unit/${unitSlug}/resources/submit`}
+                    className="unit-cta"
+                    data-google-vignette="false"
+                  >
+                    Share a resource
+                  </Link>
                 </div>
                 <h2
                   className={`text-xs md:text-xl font-semibold leading-tight ${
@@ -607,9 +612,10 @@ export default function ResourcesPageClient({ unit: unit_ }: { unit: Unit }) {
             }`}>Help your fellow students by contributing to {unitCode}</p>
             <Link
               href={`/university/${universitySlug}/unit/${unitSlug}/resources/submit`}
-              className="inline-flex items-center gap-2 px-5 md:px-8 py-2.5 md:py-3 rounded-xl text-sm md:text-base font-semibold bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-lg text-white transition-all"
+              className="unit-cta"
+              data-google-vignette="false"
             >
-              Submit a Resource
+              Share a resource
             </Link>
           </div>
           {/* Ad — after the resource list and its call to action */}

@@ -4,7 +4,11 @@ import { usydDegrees } from "@/lib/data/usyd-units";
 import { uoaDegrees } from "@/lib/data/uoa-units";
 import { unswDegrees } from "@/lib/data/unsw-units";
 import { uwaDegrees } from "@/lib/data/uwa-units";
+import { getUnitStats } from "@/lib/site-stats";
 import UniversityPageClient from "./UniversityPageClient";
+
+// Review numbers are refreshed at most once a minute.
+export const revalidate = 60;
 
 // No pages are prebuilt at deploy time, but each one is cached after its first visit
 // (without this, Next.js renders the route again for every request).
@@ -30,6 +34,7 @@ export default async function UniversityPage({
   const degreeMap = degreeMapsByUni[university];
   if (!degreeMap) notFound();
 
+  const unitStats = await getUnitStats(university);
   const units = allUnits.filter((u) => u.universitySlug === university);
   const majorMap = allMajorsByDegree[university] ?? {};
   const degrees = Object.entries(degreeMap).map(([slug, name]) => ({ slug, name }));
@@ -50,6 +55,7 @@ export default async function UniversityPage({
       majorMap={majorMap}
       unitCount={units.length}
       degreeUnitCounts={degreeUnitCounts}
+      unitStats={unitStats}
     />
   );
 }

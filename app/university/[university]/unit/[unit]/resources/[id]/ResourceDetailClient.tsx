@@ -6,6 +6,7 @@ import { Flag } from 'lucide-react';
 import { reportHref } from '@/lib/report-link';
 import AdUnit from '@/components/AdUnit';
 import AdRails from '@/components/AdRails';
+import ResourceAppeal from '@/components/nightdesk/ResourceAppeal';
 import { AD_SLOTS } from '@/lib/ads';
 import { useEffect, useState } from 'react';
 
@@ -161,6 +162,7 @@ export default function ResourceDetailClient({ unit: unit_ }: { unit: Unit }) {
   return (
     <div className={`min-h-screen ${bg}`}>
       <main data-format="resources" className="unit-scope pt-16 md:pt-24 pb-6 md:pb-16">
+        <ResourceAppeal unitCode={unitCode} submitHref={`/university/${universitySlug}/unit/${unitSlug}/resources/submit`} />
         <AdRails />
         <div className="max-w-6xl mx-auto px-2 md:px-6">
           {/* Breadcrumb */}

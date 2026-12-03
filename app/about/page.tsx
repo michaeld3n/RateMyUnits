@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FolderOpen, MessageSquareText } from "lucide-react";
+import { Eye, FolderOpen, HeartHandshake, MessageSquareText } from "lucide-react";
 import AdUnit from "@/components/AdUnit";
 import { AD_SLOTS } from "@/lib/ads";
 
@@ -125,6 +125,36 @@ export default function AboutPage() {
                 unit so the next cohort can find it.
               </p>
               <Link href="/explore">Share your notes</Link>
+            </article>
+            <article>
+              <Eye aria-hidden="true" />
+              <h3>Unit results should be public</h3>
+              <p>
+                Universities survey students about every unit, but the results
+                mostly stay inside the university. Students pay for each unit
+                and still enrol knowing very little about how it is run or how
+                the last cohort found it.
+              </p>
+              <p>
+                RateMyUnits does that part in the open. Every approved review is
+                public, shows all twelve scores, and the scoring method is{" "}
+                <Link href="/how-we-score">published</Link>. Even for a compulsory
+                unit, knowing what is coming helps you prepare.
+              </p>
+            </article>
+            <article>
+              <HeartHandshake aria-hidden="true" />
+              <h3>Free, and run by volunteers</h3>
+              <p>
+                There are no paid tiers. Reviews and study files come from
+                students who give their time, and nobody has to upload anything
+                to use the site.
+              </p>
+              <p>
+                If a review or a set of notes helped you, the best way to say
+                thanks is to add one of your own for the next cohort.
+              </p>
+              <Link href="/contact?topic=feature">Suggest an improvement</Link>
             </article>
           </div>
         </section>

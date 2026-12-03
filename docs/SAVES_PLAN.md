@@ -1,5 +1,7 @@
 # My saves: current state and next steps
 
+**3 December update.** Step 3 is built: `/account/saves` previews four of each list with links to `/account/saves/units` and `/account/saves/resources`. Each row has remove with Undo, unit rows show the unit name and university, resource rows show category, helpful votes and "Saved N days ago", and the full pages filter by university. Unit names come from the cached per-university catalogue API, so the page no longer imports the whole catalogue. Guests see an example list. Steps 1 and 2 (one saved-state lookup per page, save icons on unit cards and resource rows) are still to do.
+
 **2 December 2026.** Saved units and saved resources already exist and are live. Migrations 4 and 6 were applied to production on 2 December. This plan covers what's missing and the order to build it.
 
 ## What exists today

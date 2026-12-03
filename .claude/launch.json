@@ -24,6 +24,18 @@
       ],
       "port": 4319,
       "url": "http://localhost:4319"
+    },
+    {
+      "name": "ratemyunits-prod-build",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "start",
+        "-p",
+        "4327"
+      ],
+      "port": 4327,
+      "url": "http://localhost:4327"
     }
   ]
 }

@@ -175,6 +175,42 @@ try {
   assert.equal(Number((await first("select overall_rating from reviews where id=$1",[legacy.id])).overall_rating), 3.833, "existing reviews are recalculated");
   assert.equal(Number((await insertReview()).overall_rating), 3.833, "new reviews keep 3 decimals");
   console.log("Exact overall score passed: overrides half-star rounding for new and existing reviews.");
+  // Stored statistics: totals follow inserts, approval, moves and deletes, not votes.
+  {
+    await db.exec("reset role");
+    const uniA="10000000-0000-0000-0000-00000000000a", uniB="10000000-0000-0000-0000-00000000000b";
+    const unitA="20000000-0000-0000-0000-00000000000a", unitB="20000000-0000-0000-0000-00000000000b";
+    await db.query("insert into universities values ($1,'usyd'),($2,'uwa')",[uniA,uniB]);
+    await db.query("insert into units values ($1,'PHYS1001',$2),($3,'PHYS1001-UWA',$4)",[unitA,uniA,unitB,uniB]);
+    const before=await first("select count(*)::int as n from reviews where unit_id=$1 and status='approved'",[unitA]);
+    const approved=await first(`insert into reviews(unit_id,${dimCols.join(",")},status) values($1,${dimCols.map((_,i)=>"$"+(i+2)).join(",")},'approved') returning id`,[unitA,...twelve]);
+    await db.exec(await readFile(new URL("../supabase/migrations/20261203000200_stored_statistics.sql",import.meta.url),"utf8"));
+    const uni=async slug=>first("select review_count::int r, resource_count::int s, test_resource_count::int t, study_resource_count::int g from university_stats where university_slug=$1",[slug]);
+    assert.equal((await uni("usyd")).r, before.n+1, "backfill counts existing approved reviews");
+    const pending=await first(`insert into reviews(unit_id,${dimCols.join(",")},status) values($1,${dimCols.map((_,i)=>"$"+(i+2)).join(",")},'pending') returning id`,[unitA,...twelve]);
+    assert.equal((await uni("usyd")).r, before.n+1, "pending reviews are not counted");
+    await db.query("update reviews set status='approved' where id=$1",[pending.id]);
+    assert.equal((await uni("usyd")).r, before.n+2, "approval updates the total");
+    const unitRow=await first("select review_count::int n, round(avg_overall,3)::float o from unit_review_stats where unit_id=$1",[unitA]);
+    assert.deepEqual(unitRow,{n:before.n+2,o:3.833});
+    const stamp=(await first("select updated_at from unit_review_stats where unit_id=$1",[unitA])).updated_at;
+    await db.query("update reviews set like_count=like_count+1 where id=$1",[pending.id]);
+    assert.equal(String((await first("select updated_at from unit_review_stats where unit_id=$1",[unitA])).updated_at), String(stamp), "votes don't recount");
+    await db.query("update reviews set unit_id=$1 where id=$2",[unitB,pending.id]);
+    assert.equal((await uni("usyd")).r, before.n+1); assert.equal((await uni("uwa")).r, 1, "moving a review moves its count");
+    await db.query("delete from reviews where id=$1",[approved.id]);
+    assert.equal((await uni("usyd")).r, before.n);
+    await db.query("insert into resources(unit_code,university_slug,resource_category,is_approved) values ('PHYS1001-UWA','uwa','exams',true),('PHYS1001-UWA','uwa','general_notes',true),('PHYS1001-UWA','uwa','exams',false)");
+    assert.deepEqual(await uni("uwa"),{r:1,s:2,t:1,g:1}, "resources counted by category, unapproved excluded");
+    await db.query("update resources set is_approved=true where is_approved=false and university_slug='uwa'");
+    assert.equal((await uni("uwa")).s, 3);
+    await as("anon");
+    assert.equal((await first("select count(*)::int n from university_stats")).n >= 2, true, "public can read totals");
+    await assert.rejects(db.query("update university_stats set review_count=999"), "public cannot change totals");
+    await assert.rejects(db.query("select refresh_university_stats('uwa')"), "refresh functions are private");
+    await db.exec("reset role");
+    console.log("Stored statistics passed: backfill, approval, moves, deletes, resources by category, votes ignored, read-only public access.");
+  }
   console.log("Saved units passed: campus identity, duplicate saves, account isolation, removal and guest access.");
   console.log("Saved resources passed: account isolation, safe retries, removal, approval and guest access.");
   console.log("Credits passed: private ownership, atomic insert, guest isolation, weighted votes, retries, switching, moderation and deletion.");

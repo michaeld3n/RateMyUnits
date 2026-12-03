@@ -123,6 +123,11 @@ export default async function CreateAccount({
           On a review you post as Anonymous Student, we show only a rounded band,
           such as 25+ Credits, so it can’t be matched to your username.
         </p>
+        <p>
+          <strong>Credits are mostly for fun.</strong> They don’t unlock anything,
+          and you never need them to read reviews or download resources. We might
+          add leaderboards or giveaways one day, but nothing is planned yet.
+        </p>
       </section>
     </main>
   );

@@ -180,3 +180,46 @@ Ads → By site → ratemyunits.com → Edit: Auto ads **on**; Overlay formats *
 - **PageSpeed mobile, unit page (`/university/usyd/unit/buss1030`):** Performance 66, FCP 0.8 s, **LCP 9.8 s**, TBT 120 ms, Speed Index 8.4 s. The LCP element is the unit name, and the filmstrip is blank until the whole page arrives.
 - **Cause:** server response time. `curl` measured 2.9–3.2 s TTFB on every request with `Cache-Control: private, no-store`. Dynamic routes without `generateStaticParams` are rendered on every request, so `revalidate = 60` was ignored, and each render makes several sequential Supabase lookups.
 - **Fix (local, NOT pushed):** an empty `generateStaticParams()` on the university page, unit page, review form, resources list, resource detail and resource upload pages. The build now marks them ● (cached after the first visit) instead of ƒ. Local `next start`: first unit-page request 1.47 s, repeat 0.004 s (`x-nextjs-cache: HIT`). Unit data refreshes at most once a minute; unknown units and universities still return 404. The degree page stays dynamic because it reads `?major=` (no database calls, ~0.6 s TTFB live).
+
+## Fixes and features batch · 3 December evening (Claude, local, NOT pushed)
+
+**Bug: every university page showed UWA's units.** `/api/catalogue/units?university=usyd` returned UWA's 153 units (confirmed with curl on the live site: `cache-status: Netlify Edge; hit` for all three universities). Netlify's CDN cached the first response and ignored the query string, so the wrong units, names, review counts and links (for example a USYD PHYS1001 card showing UWA's unit) appeared everywhere, including degree pages. PHYS1001 is a real USYD unit (Physics 1 Regular); only its displayed data was wrong.
+- Fix: the API is now `/api/catalogue/units/<university>[/<degree>]` (path, not query). Locally: usyd 218, uoa 120, uwa 153 units, each with only its own campus.
+- Review stats used to be looked up by unit code alone. Codes are unique across the visible campuses (only 4 overlap with hidden UNSW), but stats are now looked up by university as well.
+- Unrated units now sort after rated ones in both directions of "Highest rating".
+
+**Stored statistics (migration 11, pending: apply in staging, then production).** `20261203000200_stored_statistics.sql` adds `unit_review_stats`, `unit_resource_stats` and `university_stats`, kept current by triggers on reviews (status/score/unit changes only, not votes) and resources. Public read-only, refresh functions private. Tested in `npm run test:karma` (backfill, approval, moving a review, deletion, resource categories, votes ignored, public can't write).
+- `lib/site-stats.ts` reads them (one-row lookups) and falls back to live counting until the migration is applied, so the push is safe before the SQL.
+- Home counters, Statistics, Universities directory, university pages and degree pages now get their numbers in the page HTML (cached, refreshed at most once a minute) instead of separate browser requests. The bulk stats endpoints were removed; the total/university endpoints remain and read the same data.
+- Degree pages read `?major=` in the browser, so they're cached too.
+
+**Saves:** overview with previews plus full `/account/saves/units` and `/account/saves/resources` pages, remove with Undo, university filter, category and "Saved N days ago". Guests see an example list and a sign-in button. Not yet exercised with a real signed-in account.
+
+**Account page:** redesigned (logo cards for the main university, chips for up to three extra universities, Save only when something changed, Undo changes, inline confirmation, separate sign-out panel). Saving no longer re-subscribes to Auth, which used to flash the whole page to "Loading…" and rebuild the form. Header and My Uni update immediately.
+
+**Resource appeal:** `ResourceAppeal` pop-up on a unit's resources page and single resource pages, at most once a day per browser: asks students to share a file, with "Not today, take me to the resource". Share links keep `data-google-vignette="false"`.
+
+**Copy:** "Open by default" home section and two new About pillars (unit results should be public; free and volunteer-run). Credits described as mostly for fun, with leaderboards or giveaways possible later (account page, create-account page, home).
+
+**Buttons:** the rounded gradient "Submit a Resource", "Access … Resources", "Write a Review" and "View Resource" buttons now use the site's 8px button style (`.unit-cta`, `.unit-cta-ghost`). A "Share a resource" button sits next to the unit code on resources pages.
+
+**Header:** the search box is centred between the logo and the account buttons (max 640px).
+
+**SEO:**
+- Unit titles lead with the code: "BUSS1030 Student Reviews & Free Study Notes · Accounting for Decision Making (USYD)". Resources: "BUSS1030 Free Study Notes, Past Exams & Resources · …". Descriptions name the university in full.
+- Review and share forms are `noindex`; single resources get their own title and canonical.
+- The sitemap listed unit URLs by code, which 404'd for 9 UWA units (e.g. `ECON1101-UWA`) and didn't match the lowercase canonical for every USYD unit. It now uses the canonical lowercase id, skips hidden UNSW, and adds each unit's resources page (982 unit URLs).
+- The unit layout's "ReviewNewsArticle" structured data was removed (the page isn't a news article); breadcrumbs remain and the Course rating block stays in page.tsx.
+- University titles mention free study notes. Account pages are `noindex`.
+
+**Checks:** `npm run build` passed (university, degree and unit routes cached ●; home, statistics and universities refresh every minute). `npm run test:karma` passed. Local production build on live data: correct units per campus, search, sort and `?major=` preselect work; Statistics shows 71/7/4 reviews and 2 resources; pop-up opens centred and "Not today" closes it; no console errors.
+
+**Next:** Michael to apply migration 11 (staging, then production) and run `select * from university_stats;`. After the push, re-run PageSpeed on a unit page (it was 66 on mobile from a 3 s server response).
+
+## Pushed b199578 · 3 December evening
+
+- Pushed `27dab91` and `b199578` to `codex/night-desk-v2` and `main` with Michael's approval. Netlify was live within about 50 s.
+- Live checks: `/api/catalogue/units/usyd|uoa|uwa` return 218/120/153 units, each only its own campus. Key pages return 200, unknown unit 404. Sitemap has 1,021 URLs including `unit/econ1101` (previously the 404 `ECON1101-UWA`). `/api/reviews/stats/total` = 82.
+- Unit page served from Netlify's cache: TTFB 0.3 s on a hit (was 2.9–3.2 s every request). The first visit after each minute still renders on the server (~3 s while migration 11 is unapplied).
+- **PageSpeed mobile, unit page (BUSS1030): 94** (was 66). FCP 0.9 s, LCP 0.9 s (was 9.8 s), TBT 140 ms, CLS 0.045, Speed Index 5.5 s.
+- Still to do: Michael applies migration 11 (staging, then production); signed-in check of saves and account pages with a real account.
