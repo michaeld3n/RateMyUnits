@@ -61,6 +61,18 @@ export const allUnits: Unit[] = [
   })),
 ];
 
+/** One rule for "this unit belongs to this degree", used by the university page counts,
+ *  the degree page and /api/catalogue/units/<uni>/<degree>: the unit's faculty is the
+ *  degree, or one of its majors is one of the degree's majors. */
+export function unitsInDegree(universitySlug: string, degreeSlug: string): Unit[] {
+  const degreeName = getDegreeMapByUniversity(universitySlug)[degreeSlug];
+  if (!degreeName) return [];
+  const majors = allMajorsByDegree[universitySlug]?.[degreeSlug] ?? [];
+  return allUnits.filter(
+    (u) => u.universitySlug === universitySlug && (u.faculty === degreeName || !!u.majors?.some((m) => majors.includes(m))),
+  );
+}
+
 // Helper function to get units by degree (extracts degree from faculty field)
 export function getUnitsByDegree(degreeSlug: string, universitySlug: string): Unit[] {
   // Get degree map for the specific university

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { allMajorsByDegree, allUnits } from "@/lib/units-data";
+import { allUnits, unitsInDegree } from "@/lib/units-data";
 
 // One university's units (/api/catalogue/units/usyd) or one degree's
 // (/api/catalogue/units/usyd/bachelor-of-science), so pages download only what they show.
@@ -11,11 +11,7 @@ export async function GET(
 ) {
   const { university, degree: degreePath } = await params;
   const degree = degreePath?.[0];
-  let units = allUnits.filter((u) => u.universitySlug === university);
-  if (degree) {
-    const majors = allMajorsByDegree[university]?.[degree] ?? [];
-    units = units.filter((u) => u.majors?.some((m) => majors.includes(m)));
-  }
+  const units = degree ? unitsInDegree(university, degree) : allUnits.filter((u) => u.universitySlug === university);
   return NextResponse.json(
     units.map(({ id, code, displayCode, name, faculty, majors, universitySlug }) => ({
       id, code, displayCode, name, faculty, majors, universitySlug,

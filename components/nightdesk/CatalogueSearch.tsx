@@ -74,7 +74,7 @@ export function CatalogueSearch({
           placeholder={
             compact
               ? "Search catalogue"
-              : "Unit code, major, degree or university"
+              : "Unit code, degree or university"
           }
           value={value}
           onFocus={() => {

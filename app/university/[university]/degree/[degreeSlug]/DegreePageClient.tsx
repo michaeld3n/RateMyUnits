@@ -282,7 +282,10 @@ export default function DegreePageClient({
         </div>
 
         {unitCount === 0 ? (
-          <p className="uni-empty">No units available yet for this degree. Check back soon!</p>
+          <p className="uni-empty">
+            We haven’t added units for {degreeName} yet.{' '}
+            <Link href="/contact?topic=suggest-unit">Tell us which units to add first</Link> and we’ll prioritise them.
+          </p>
         ) : displayedUnits.length === 0 && searchQuery ? (
           <div className="nd-panel uni-empty">
             <p>No units match your search for “{searchQuery}”.</p>

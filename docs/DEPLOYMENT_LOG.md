@@ -223,3 +223,13 @@ Ads → By site → ratemyunits.com → Edit: Auto ads **on**; Overlay formats *
 - Unit page served from Netlify's cache: TTFB 0.3 s on a hit (was 2.9–3.2 s every request). The first visit after each minute still renders on the server (~3 s while migration 11 is unapplied).
 - **PageSpeed mobile, unit page (BUSS1030): 94** (was 66). FCP 0.9 s, LCP 0.9 s (was 9.8 s), TBT 140 ms, CLS 0.045, Speed Index 5.5 s.
 - Still to do: Michael applies migration 11 (staging, then production); signed-in check of saves and account pages with a real account.
+
+## Page audit and polish · 3 December night (Claude, local, NOT pushed)
+
+- **Full page check** (local production build on live data, read-only): all 1,021 sitemap URLs return 200 with a title and exactly one `<h1>`, and every unit/resources title contains its unit code. The sitemap is 491 unit pages + 491 resources pages + 23 degrees + 3 universities + 13 fixed pages. All 491 unit pages show their own catalogue name. No degree list contains another university's units.
+- **Degree membership unified:** the university page counted a unit for a degree if its faculty *or* a major matched; the degree page and API used majors only (UoA Arts & Education showed 16 vs 14, Engineering 43 vs 42). One helper, `unitsInDegree()` in `lib/units-data.ts`, now drives the counts, the degree page and `/api/catalogue/units/<uni>/<degree>`. 0 mismatches after the change.
+- **Data gap (not a code bug):** UoA *Creative Arts & Industries* and *Medical & Health Sciences* have no units in the catalogue. Their pages now say so and link to "Tell us which units to add first".
+- **Title sizes:** measured every page type at 1280px and 375px. Unit pages were inconsistent (unit page 30px desktop / 15.75px mobile, resources 54px, review form 36px / 17.5px). All unit-family pages now use 44px desktop / 26px mobile, with the unit name at 23px / 17px. Create-account matches the standard (58px max, 26px mobile). Other pages were already 56px / 26px.
+- **Hero search:** the full catalogue search now sits in the home hero under the intro (suggestions tested). The header search is on every page (checked on 8 page types at both widths); it slides away with the header when scrolling down. Placeholder shortened to "Unit code, degree or university".
+- **Unit cards:** stars 13→16px, scores 16px, labels/majors 14px, title up to 24px (smaller steps on mobile).
+- `npm run build` passed.

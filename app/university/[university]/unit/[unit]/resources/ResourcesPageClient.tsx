@@ -412,7 +412,7 @@ export default function ResourcesPageClient({ unit: unit_ }: { unit: Unit }) {
                   </Link>
                 </div>
                 <h2
-                  className={`text-xs md:text-xl font-semibold leading-tight ${
+                  className={`unit-name text-xs md:text-xl font-semibold leading-tight ${
                     theme === 'dark' ? 'text-gray-200' : 'text-gray-700'
                   }`}
                 >

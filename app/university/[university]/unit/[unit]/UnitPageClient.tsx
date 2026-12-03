@@ -445,7 +445,7 @@ export default function UnitPageClient({
                   </Link>
                   <SaveButton target={{kind:"unit",campus:universitySlug,code:unit.code}} path={`/university/${universitySlug}/unit/${unitSlug}`} />
                 </div>
-                <h2 className={`text-xs md:text-xl font-semibold mb-1.5 md:mb-3 leading-tight ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
+                <h2 className={`unit-name text-xs md:text-xl font-semibold mb-1.5 md:mb-3 leading-tight ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
                   {unit.name}
                 </h2>
                 <p className="unit-seo-line">

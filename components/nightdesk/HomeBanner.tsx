@@ -12,6 +12,7 @@ import {
 import { backgroundImages } from "@/contexts/BackgroundContext";
 import { campusPhotos } from "@/lib/campus-photos";
 import LiveTotals from "./LiveTotals";
+import { CatalogueSearch } from "./CatalogueSearch";
 
 // Rotating end of the headline. The first entry is what reduced-motion visitors see.
 const HEADLINE_ENDINGS = [
@@ -96,6 +97,9 @@ export default function HomeBanner({ aside, unitCount, reviewCount, resourceCoun
             Browse student reviews and free cheatsheets, notes and study guides
             for universities across Australia and New Zealand.
           </p>
+          <div className="landing-search">
+            <CatalogueSearch />
+          </div>
           <div className="landing-actions">
             <Link href="/explore">
               Find your university

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { allMajorsByDegree, allUnits } from "@/lib/units-data";
+import { allMajorsByDegree, allUnits, unitsInDegree } from "@/lib/units-data";
 import { usydDegrees } from "@/lib/data/usyd-units";
 import { uoaDegrees } from "@/lib/data/uoa-units";
 import { unswDegrees } from "@/lib/data/unsw-units";
@@ -38,15 +38,7 @@ export default async function UniversityPage({
   const units = allUnits.filter((u) => u.universitySlug === university);
   const majorMap = allMajorsByDegree[university] ?? {};
   const degrees = Object.entries(degreeMap).map(([slug, name]) => ({ slug, name }));
-  const degreeUnitCounts = Object.fromEntries(
-    degrees.map((d) => {
-      const majors = majorMap[d.slug] ?? [];
-      return [
-        d.slug,
-        units.filter((u) => u.faculty === d.name || u.majors?.some((m) => majors.includes(m))).length,
-      ];
-    }),
-  );
+  const degreeUnitCounts = Object.fromEntries(degrees.map((d) => [d.slug, unitsInDegree(university, d.slug).length]));
 
   return (
     <UniversityPageClient
