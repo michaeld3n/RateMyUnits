@@ -163,3 +163,20 @@ Ads → By site → ratemyunits.com → Edit: Auto ads **on**; Overlay formats *
 - **Score rounding (migration 10, not applied):** a database trigger outside this repo rounds `overall_rating` to the nearest 0.5 (76 of 85 reviews differ from the true average, e.g. 7.7 stored as 8.0). `20261203000100_exact_overall_rating.sql` adds a final `zz_exact_overall_rating` BEFORE trigger that stores the exact average to 3 decimals and recalculates existing rows. Tested in `npm run test:karma` against a simulated half-star trigger.
 - **Migration 10 applied** by Michael (3 Dec). Verified: all 85 reviews now equal the exact average of their 12 ratings (0 mismatches), and scores show one decimal (e.g. 6.1, 7.7).
 - **Home story sections:** themed SVG illustrations (`components/nightdesk/StoryArt.tsx`) replace the campus photos in the file-sharing and reviews sections. Campus discovery is removed, and two new sections are added: **Credits** (earn Credits from helpful votes, shown on your reviews) and **Share a review** (every review has its own link).
+
+## Speed batch · 3 December (Claude)
+
+- **University page:** `page.tsx` (server) sends only that university's degrees, majors and unit counts. `UniversityPageClient` fetches the unit list from `/api/catalogue/units?university=…` when the Units section comes within ~800px of the screen (`lib/use-catalogue-units.ts`). Bulk review and resource stats are fetched once after the units load (previously re-fetched on every search keystroke and every "Show more").
+- **Degree page:** server sends the degree name, majors, unit count and `?major=`; the client fetches only that degree's units (`&degree=…`). Unknown universities and degrees return 404.
+- **Review form, resources list, resource page, upload form:** server pages look up the single unit and return 404 if it's missing. The client components no longer import the 491-unit catalogue.
+- `/api/catalogue/units` is cached (`max-age=3600, s-maxage=86400, stale-while-revalidate=604800`).
+- **Removed:** `/test-analytics`, `/api/test`, `/api/verification/*` (unused email-code stubs), and unused v1 components Hero, FAQ, Carousel, GridDistortion, LogoAnimation, plus the old `degree/page_new.tsx`.
+- **Still importing the catalogue in the browser** (low traffic): Statistics, Universities directory, Australia/NZ region pages, My reviews and My saves.
+
+## Live speed check · 3 December, after push `9c873e2` (Claude)
+
+- **Contact delivery test:** `POST https://ratemyunits.com/api/contact` (General feedback, subject "Contact form delivery test") returned `{"success":true}`. Michael to confirm it reached the team inbox.
+- **PageSpeed mobile, home:** Performance 86 (was 84), FCP 1.1 s, LCP 3.0 s, TBT 190 ms (was 340 ms), CLS 0.002, Speed Index 6.0 s. Accessibility 100, Best Practices 81, SEO 100.
+- **PageSpeed mobile, unit page (`/university/usyd/unit/buss1030`):** Performance 66, FCP 0.8 s, **LCP 9.8 s**, TBT 120 ms, Speed Index 8.4 s. The LCP element is the unit name, and the filmstrip is blank until the whole page arrives.
+- **Cause:** server response time. `curl` measured 2.9–3.2 s TTFB on every request with `Cache-Control: private, no-store`. Dynamic routes without `generateStaticParams` are rendered on every request, so `revalidate = 60` was ignored, and each render makes several sequential Supabase lookups.
+- **Fix (local, NOT pushed):** an empty `generateStaticParams()` on the university page, unit page, review form, resources list, resource detail and resource upload pages. The build now marks them ● (cached after the first visit) instead of ƒ. Local `next start`: first unit-page request 1.47 s, repeat 0.004 s (`x-nextjs-cache: HIT`). Unit data refreshes at most once a minute; unknown units and universities still return 404. The degree page stays dynamic because it reads `?major=` (no database calls, ~0.6 s TTFB live).

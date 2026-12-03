@@ -3,6 +3,12 @@ import { getUnitBySlugSync, allUniversities } from "@/lib/units-data";
 import { getRecentReviews, getReviewStats } from "@/lib/supabase";
 import UnitPageClient from "./UnitPageClient";
 
+// No pages are prebuilt at deploy time, but each one is cached after its first visit
+// (without this, Next.js renders the route again for every request).
+export function generateStaticParams() {
+  return [];
+}
+
 // Server-rendered so search engines see the unit's ratings and reviews in the HTML.
 // Data is refreshed at most once a minute; unknown units return a real 404.
 export const revalidate = 60;
