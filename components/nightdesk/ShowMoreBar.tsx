@@ -1,4 +1,5 @@
 "use client";
+import { useRef } from "react";
 import { ChevronDown, ChevronUp, ListPlus } from "lucide-react";
 
 /** Themed "show more" control for unit grids: a progress meter plus more / all / less. */
@@ -17,10 +18,11 @@ export default function ShowMoreBar({
   onChange: (count: number) => void;
   noun?: string;
 }) {
+  const bar = useRef<HTMLDivElement>(null);
   if (total <= min) return null;
   const left = total - shown;
   return (
-    <div className="more-bar">
+    <div className="more-bar" ref={bar}>
       <div
         className="more-bar-meter"
         role="progressbar"
@@ -46,7 +48,13 @@ export default function ShowMoreBar({
           </button>
         )}
         {shown > min && (
-          <button type="button" className="more-bar-btn" onClick={() => onChange(Math.max(min, shown - step))}>
+          <button type="button" className="more-bar-btn" onClick={() => {
+              // Collapse back to the first few and return to the top of the list.
+              onChange(min);
+              const section = bar.current?.closest("section");
+              // Wait for the shorter list to render before scrolling to its heading.
+              setTimeout(() => section?.scrollIntoView({ block: "start" }), 60);
+            }}>
             <ChevronUp size={16} aria-hidden="true" /> Show less
           </button>
         )}

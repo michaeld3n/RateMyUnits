@@ -596,7 +596,7 @@ export default function UnitPageClient({
                         );
                       })}
                     </div>
-                    <span className={`text-xl md:text-4xl font-bold ${theme === 'dark' ? 'text-yellow-500' : 'text-yellow-600'}`}>
+                    <span className="text-xl md:text-4xl font-bold" style={{ color: 'var(--accent)' }}>
                       {(averageRating * 2).toFixed(1)} / 10.0
                     </span>
                   </div>
