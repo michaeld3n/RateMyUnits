@@ -1070,3 +1070,14 @@ main.unit-scope h2.unit-name {font-size:clamp(17px,1.9vw,23px)!important;line-he
 .nd-route main :is(.max-w-7xl,.max-w-6xl,.max-w-5xl,.max-w-4xl).mx-auto>:last-child {margin-bottom:0!important}
 .nd-route>main:not(.home-page,.about-page)>:last-child,.nd-route>main>:last-child>:last-child {margin-bottom:0!important}
 .about-body {padding-bottom:clamp(28px,3.5vw,44px)!important}
+
+/* Explanation text (how Credits work, what a page is for, account and university notes) is
+   smaller and muted so headings, numbers and student content stand out. */
+.nd-panel>p,.credits-panel p,.account-page .nd-panel p,.account-unis legend small,.saves-empty p {font-size:14px!important;line-height:1.6}
+.credits-panel>p:not([role=status]),.account-page .nd-panel>p:not([role=status],.account-ok,.account-bad) {color:var(--muted)}
+.account-page .credits-panel .credits-later,.credits-panel .credits-later {font-size:13px!important}
+.nd-page .nd-lede,.contact-intro .nd-lede {font-size:15px!important;line-height:1.6}
+.join-page p {font-size:14.5px!important;line-height:1.6}
+.nd-page .uni-hero .uni-hero-description {font-size:14px!important}
+.nd-shell [data-format=statistics] .text-center>p,.nd-shell main .text-center>p.text-gray-300 {font-size:14.5px!important}
+@media(max-width:640px){.nd-panel>p,.credits-panel p,.account-page .nd-panel p{font-size:13.5px!important}.nd-page .nd-lede{font-size:14.5px!important}.nd-page .uni-hero .uni-hero-description{font-size:13px!important}.join-page p{font-size:13.5px!important}}
