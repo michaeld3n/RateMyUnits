@@ -361,7 +361,7 @@ export default function Account() {
 
   if (loading)
     return (
-      <main className="nd-page nd-narrow account-page">
+      <main className="nd-page account-page">
         <h1>My account</h1>
         <p aria-busy="true">Loading your account…</p>
       </main>
@@ -369,7 +369,7 @@ export default function Account() {
 
   if (!session)
     return (
-      <main className="nd-page nd-narrow account-page">
+      <main className="nd-page account-page">
         <h1>My account</h1>
         <section className="nd-panel">
           <h2>Your student account</h2>
@@ -381,7 +381,7 @@ export default function Account() {
     );
 
   return (
-    <main className="nd-page nd-narrow account-page">
+    <main className="nd-page account-page">
       <h1>My account</h1>
       <section className="nd-panel account-overview" aria-label="Student profile">
         <div className="profile-initial" aria-hidden="true">

@@ -139,9 +139,10 @@ export function ShareArt({ className }: ArtProps) {
       {/* Phone */}
       <rect className="art-phone" x="190" y="24" width="220" height="340" rx="30" />
       <rect className="art-screen" x="202" y="44" width="196" height="304" rx="20" />
-      <g transform="translate(216 66)">
-        <rect className="art-bubble-in" width="132" height="34" rx="16" />
-        <text className="art-bubble-in-text" x="14" y="22">is ELEC2104 hard?</text>
+      <g transform="translate(216 56)">
+        <rect className="art-bubble-in" width="170" height="50" rx="18" />
+        <text className="art-bubble-in-text" x="14" y="21">how are you prepping for</text>
+        <text className="art-bubble-in-text" x="14" y="38">ELEC2104 this sem?</text>
       </g>
       <g transform="translate(236 116)">
         <rect className="art-bubble-out" width="148" height="34" rx="16" />

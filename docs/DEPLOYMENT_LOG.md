@@ -318,3 +318,5 @@ Ads → By site → ratemyunits.com → Edit: Auto ads **on**; Overlay formats *
 - `npm run build` passed; checked on the local production build (four paragraphs, 14px apart).
 - About headings ("The idea", Privacy & Legal, Get in Touch) now sit above their text, matching "Why RateMyUnits exists"; text uses the full width (951px at 1280px, was about two thirds).
 - About cover: "About RateMyUnits" 16 → 20.5px (17px phone); "The purpose of RateMyUnits" 77 → 61px (34px phone), still two lines.
+- Home "Share a review" phone illustration: the first message now reads "how are you prepping for ELEC2104 this sem?" (two lines) instead of "is ELEC2104 hard?".
+- My account (/account) uses the full content width like My reviews and Contact (was an 800px centred column). No ad is placed in code on account pages; Google Auto ads may still add overlays.
