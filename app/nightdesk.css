@@ -1125,3 +1125,37 @@ main.unit-scope h2.unit-name {font-size:clamp(17px,1.9vw,23px)!important;line-he
 /* About cover: larger "About RateMyUnits" kicker, smaller title. */
 .about-cover p {font-size:clamp(17px,1.6vw,21px)}
 .about-cover h1 {font-size:clamp(34px,4.8vw,68px)}
+/* Unit card save corner (signed-in students only) and the "saved" toast. */
+.nd-unit-slot {position:relative;display:flex;min-width:0}
+.nd-unit-slot>.nd-unit-card {flex:1;min-width:0}
+.nd-unit-slot:has(.unit-card-save) .nd-unit-title {padding-right:38px}
+.unit-card-save {position:absolute;top:10px;right:10px;z-index:2;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;border:1px solid var(--edge);background:var(--surface);color:var(--muted);cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.unit-card-save:hover,.unit-card-save:focus-visible {color:var(--accent);border-color:var(--accent)}
+.unit-card-save[aria-pressed="true"] {color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--edge));background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.unit-card-save:disabled {opacity:.6;cursor:wait}
+.save-toast {position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:11px 16px;border-radius:12px;border:1px solid var(--edge);background:var(--raised);color:var(--ink);font-size:14px;box-shadow:0 10px 30px #0000004d}
+.save-toast svg {color:var(--accent);flex:none}
+.save-toast a {color:var(--accent);font-weight:650;white-space:nowrap}
+@media(max-width:640px){.nd-shell div.grid:has(>.nd-unit-slot){grid-template-columns:minmax(0,1fr)}.save-toast{bottom:16px;font-size:13.5px}}
+.unit-card-save {transition:color .15s,border-color .15s,background .15s,transform .15s}.nd-unit-slot:has(.nd-unit-card:hover) .unit-card-save,.nd-unit-slot:has(.unit-card-save:hover) .nd-unit-card {transform:translateY(-2px)}
+/* Unit cards size to their own width (not the window), so a narrow window or an open
+   sidebar can't leave large text in a squeezed card. Two columns only while each card
+   gets at least 320px; otherwise one column. Overall gets its own line on narrower
+   cards, and Academics and Experience always share one line. */
+.uni-unit-grid {grid-template-columns:repeat(auto-fit,minmax(max(320px,calc(50% - 6px)),1fr))}
+@media(max-width:640px){.uni-unit-grid{grid-template-columns:minmax(0,1fr)}}
+.nd-unit-slot {container-type:inline-size}
+.nd-unit-slot .nd-unit-card {padding:clamp(12px,3.4cqi,18px) clamp(13px,3.6cqi,18px) clamp(11px,3cqi,14px)}
+.nd-unit-slot .nd-unit-card h3 {font-size:clamp(16px,4.3cqi,24px)!important;margin:clamp(4px,1.2cqi,7px) 0}
+.nd-unit-slot .nd-unit-title span,.nd-unit-slot .nd-unit-title small,.nd-unit-slot .nd-unit-card>p {font-size:clamp(12.5px,2.6cqi,14px)}
+.nd-unit-slot .nd-unit-card dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:clamp(8px,2cqi,12px) 0 clamp(6px,1.6cqi,8px)}
+.nd-unit-slot .nd-unit-card dl>div:first-child {grid-column:1/-1}
+.nd-unit-slot .nd-unit-card dt {font-size:clamp(12.5px,2.6cqi,14px);white-space:nowrap}
+.nd-unit-slot .nd-unit-card dd {font-size:clamp(14.5px,3cqi,16px)}
+.nd-unit-slot .nd-unit-card .rating-glyph {width:clamp(13px,2.9cqi,16px);height:clamp(13px,2.9cqi,16px)}
+.nd-unit-slot .nd-unit-counts {font-size:clamp(14.5px,3.1cqi,15.5px)}
+.nd-unit-slot .nd-unit-counts svg {width:15px;height:15px}
+@container (min-width:520px){
+  .nd-unit-slot .nd-unit-card dl {grid-template-columns:auto auto auto;justify-content:start;gap:8px 26px}
+  .nd-unit-slot .nd-unit-card dl>div:first-child {grid-column:auto}
+}

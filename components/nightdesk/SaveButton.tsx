@@ -5,6 +5,7 @@ import { Bookmark } from "lucide-react";
 import { studentAuth } from "@/lib/student-auth";
 import { createAccountHref } from "@/lib/account-navigation";
 import { useAccount } from "@/contexts/AccountContext";
+import { markUnitSaved } from "@/lib/saved-units";
 
 type SaveTarget =
   | { kind: "unit"; campus: string; code: string }
@@ -58,7 +59,11 @@ function StudentBookmark({ target }: { target: SaveTarget }) {
             should_save: !saved,
           });
     if (error) setMessage("Could not update My saves. Please try again.");
-    else setSaved(!saved);
+    else {
+      setSaved(!saved);
+      // Keep unit cards elsewhere on the site in step with this page.
+      if (target.kind === "unit") markUnitSaved(target.campus, target.code, !saved);
+    }
     setBusy(false);
   }
   return (
