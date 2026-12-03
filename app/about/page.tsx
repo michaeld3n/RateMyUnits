@@ -51,20 +51,25 @@ export default function AboutPage() {
       </header>
       <div className="about-body">
         <section className="about-chapter">
-          <h2>The Origin</h2>
-          <p>
-            Developed by an engineering student at the University of Sydney,
-            RateMyUnits aims to create a more connected and informed university
-            community. Our mission is to provide current and prospective
-            students with transparent, student-driven insights into academic
-            units, enabling them to make well-informed decisions about their
-            studies through honest reviews and feedback from past and present
-            students.
-          </p>
-        </section>
-        <section className="about-chapter">
-          <h2>The Vision</h2>
+          <h2>The idea</h2>
           <div>
+            <p>
+              Developed by an engineering student at the University of Sydney,
+              RateMyUnits aims to create a more connected and informed university
+              community. Our mission is to provide current and prospective
+              students with transparent, student-driven insights into academic
+              units, enabling them to make well-informed decisions about their
+              studies through honest reviews and feedback from past and present
+              students.
+            </p>
+            <p>
+              At the end of every unit, the university asks students to fill
+              out a survey about it. Those surveys go to the faculty and stay
+              private. The next cohort never sees them, so every semester new
+              students walk into a unit with no idea what to expect, how heavy
+              the workload is, or what actually helps them do well. The people
+              who could tell them have already moved on.
+            </p>
             <p>
               A university unit rating platform is not a new concept. However,
               as a student in Australia, the existing options are either too

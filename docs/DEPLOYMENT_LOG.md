@@ -311,3 +311,10 @@ Ads → By site → ratemyunits.com → Edit: Auto ads **on**; Overlay formats *
 - **Manual slots:** unit-page side rails fill (vertical, white). Multiplex fills on home (8 tiles, ~600px, white, low-quality clickbait advertisers) and at the end of unit pages. Display 1 (`2190904160`) mostly returns `unfill-optimized`: Google shows a white "Discover more" box of related searches (Tour Colleges, Enroll in Classes, education) rather than leaving it blank. Legacy `9606330226` fills on explore and university pages.
 - **Auto/overlay formats:** desktop bottom anchor (728×90) covers the hero counters on load. On phones the anchor sits at the **top** and expands to about 317px (≈40% of the screen) over the header. A floating "Tour Colleges" bar sits bottom-right/bottom on every page, and intent links ("Enroll in Classes", "Tour Colleges") are inserted into the hero text, unit descriptions and footer. A vignette was triggered (`#google_vignette`) on phone.
 - Not changed yet; options and settings are listed in the chat summary for Michael.
+
+## About page: "The idea" · 3 December night (Claude, local, NOT pushed)
+- Michael decided to leave all ads as Google places them (no ad changes).
+- About: "The Origin" and "The Vision" are one section, **The idea**, with their text unchanged. A new paragraph after the origin explains that end-of-unit surveys stay private with the faculty, so each new cohort starts a unit without knowing what to expect. The "Unit results should be public" card below is unchanged.
+- `npm run build` passed; checked on the local production build (four paragraphs, 14px apart).
+- About headings ("The idea", Privacy & Legal, Get in Touch) now sit above their text, matching "Why RateMyUnits exists"; text uses the full width (951px at 1280px, was about two thirds).
+- About cover: "About RateMyUnits" 16 → 20.5px (17px phone); "The purpose of RateMyUnits" 77 → 61px (34px phone), still two lines.
