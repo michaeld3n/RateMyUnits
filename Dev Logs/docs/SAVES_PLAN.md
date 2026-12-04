@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | Storage | `nightdesk_private.saved_units` and `nightdesk_private.saved_resources` | Private tables. Clients can't read them directly. |
 | Server functions | `set_unit_saved(campus, code, bool)`, `set_resource_saved(id, bool)`, `my_saved_units()`, `my_saved_resources()` | Signed-in only. Repeated saves are safe. A resource must be approved to be saved. |
-| Save button | [SaveButton.tsx](../components/nightdesk/SaveButton.tsx) | Shown **only** on the unit page and on an individual resource page. Guests are sent to sign in and returned to the same page. |
-| List | [/account/saves](../app/account/saves/page.tsx) | Two lists, Units and Study resources, shown as links. Removing an item means opening it and clicking the button again. |
+| Save button | [SaveButton.tsx](../../components/nightdesk/SaveButton.tsx) | Shown **only** on the unit page and on an individual resource page. Guests are sent to sign in and returned to the same page. |
+| List | [/account/saves](../../app/account/saves/page.tsx) | Two lists, Units and Study resources, shown as links. Removing an item means opening it and clicking the button again. |
 | Tests | `npm run test:karma` | Covers isolation between accounts, duplicate saves, removal, approval and guest denial. |
 
 ## Gaps students will notice
@@ -32,8 +32,8 @@
 
 ### Step 2: Save toggles everywhere a unit or resource is listed
 - Add a compact icon-only `SaveButton` variant (bookmark icon, `aria-pressed`, accessible label "Save COMP2017").
-- Place it on [UnitCard](../components/UnitCard.tsx), on university and degree unit rows, on header search results for units, and on each row of the unit's resources list.
-- Guests see the same icon, which links to `/account/create?next=<current page>`. Add the list pages to `isAccountReturnPath` in [account-navigation.ts](../lib/account-navigation.ts) first.
+- Place it on [UnitCard](../../components/UnitCard.tsx), on university and degree unit rows, on header search results for units, and on each row of the unit's resources list.
+- Guests see the same icon, which links to `/account/create?next=<current page>`. Add the list pages to `isAccountReturnPath` in [account-navigation.ts](../../lib/account-navigation.ts) first.
 
 ### Step 3: A better My saves page
 - Add a remove button on each row that uses the same RPC. The row fades out and an **Undo** option appears for about 5 seconds.

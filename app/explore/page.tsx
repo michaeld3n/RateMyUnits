@@ -7,6 +7,12 @@ import { AD_SLOTS } from "@/lib/ads";
 
 // One overview page. The old ?view=universities / ?view=regions links still land
 // here, and /universities and /regions keep working as standalone pages.
+export const metadata = {
+  title: 'Explore Universities',
+  description: 'Find your university, degree and units across Australia and New Zealand.',
+  alternates: { canonical: '/explore' },
+};
+
 export default function Explore() {
   return (
     <main className="nd-page explore-body">

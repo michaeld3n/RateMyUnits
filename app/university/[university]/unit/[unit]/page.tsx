@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getUnitBySlugSync, allUniversities } from "@/lib/units-data";
+import { getUnitBySlugSync, allUniversities, degreeSlugFor } from "@/lib/units-data";
 import { getRecentReviews, getReviewStats } from "@/lib/supabase";
 import UnitPageClient from "./UnitPageClient";
 
@@ -64,6 +64,7 @@ export default async function UnitPage({
       />
       <UnitPageClient
         unit={unit}
+        degreeSlug={degreeSlugFor(university, unit.faculty)}
         initialStats={stats}
         initialReviews={reviews as Parameters<typeof UnitPageClient>[0]["initialReviews"]}
       />

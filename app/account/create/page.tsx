@@ -105,18 +105,18 @@ export default async function CreateAccount({
         <dl>
           <div>
             <dt>Unit reviews</dt>
-            <dd>+1 per helpful vote · −0.5 per unhelpful vote</dd>
+            <dd>+5 when approved · +1 per helpful vote · −0.5 per unhelpful vote</dd>
           </div>
           <div>
             <dt>Study resources</dt>
-            <dd>+2 per helpful vote · −1 per unhelpful vote</dd>
+            <dd>+10 when approved · +2 per helpful vote · −1 per unhelpful vote</dd>
           </div>
         </dl>
         <p>
-          Resources count double because they take more work to make. For example,
-          a review with four helpful votes and one unhelpful vote earns 3.5
-          Credits. A resource with two helpful votes earns 4 more, for a total of
-          7.5. Only contributions made while signed in count, and your total can go
+          Resources count for more because they take more work to make. For
+          example, an approved review with four helpful votes and one unhelpful
+          vote earns 8.5 Credits. An approved resource with two helpful votes
+          earns 14 more, for a total of 22.5. Only contributions made while signed in count, and your total can go
           below zero.
         </p>
         <p>

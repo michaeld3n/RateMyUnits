@@ -1,10 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
+// The "email me a copy" message. Only /api/reviews/submit sends it, after the review is
+// saved, so nobody can use our mail account to send their own message to an address.
 import { Resend } from 'resend';
-
-// Only create Resend client if an API key is configured. Falls back to the contact
-// form key, which is the same Resend account.
-const resendKey = process.env.RESEND_API_KEY || process.env.RESEND_CONTACT_API_KEY;
-const resend = resendKey ? new Resend(resendKey) : null;
+import { allUnits, allUniversities } from './units-data';
 
 interface EmailReviewData {
   email: string;
@@ -35,23 +32,16 @@ interface EmailReviewData {
   };
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    if (!resend) {
-      console.error('RESEND_API_KEY / RESEND_CONTACT_API_KEY not configured');
-      return NextResponse.json(
-        { error: 'Email service not configured' },
-        { status: 500 }
-      );
-    }
+// Typed text is shown as text only: no markup, no links, limited length.
+export function safeText(value: unknown, max: number): string {
+  return String(value ?? '')
+    .slice(0, max)
+    .replace(/(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b(?:\/\S*)?/gi, '[link removed]')
+    .replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
 
-    const data = (await request.json().catch(() => null)) as EmailReviewData | null;
-    if (!data || typeof data.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || !data.reviewCode || !data.unitCode) {
-      return NextResponse.json({ error: 'A valid email, review code and unit are required.' }, { status: 400 });
-    }
-
-    // Generate email HTML
-    const emailHtml = `
+export function reviewCopyHtml(data: EmailReviewData): string {
+  return `
 <!DOCTYPE html>
 <html>
 <head>
@@ -229,7 +219,7 @@ export async function POST(request: NextRequest) {
               <table cellpadding="0" cellspacing="0" style="margin: 0 auto;">
                 <tr>
                   <td style="background: linear-gradient(135deg, #2563eb 0%, #9333ea 100%); border-radius: 8px; padding: 12px 24px;">
-                    <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3001'}" style="color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600;">Visit RateMyUnits</a>
+                    <a href="https://ratemyunits.com" style="color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600;">Visit RateMyUnits</a>
                   </td>
                 </tr>
               </table>
@@ -246,36 +236,58 @@ export async function POST(request: NextRequest) {
 </body>
 </html>
     `;
+}
 
-    // Send email using Resend
-    // For testing: using onboarding@resend.dev (works without domain verification)
-    // For production: verify your domain and use noreply@ratemyunits.com
-    const { data: emailData, error } = await resend.emails.send({
+export interface ReviewCopyRequest {
+  email: unknown;
+  reviewCode: unknown;
+  universitySlug: string;
+  unitCode: string;
+  overallRating: number;
+  ratings: EmailReviewData['ratings'];
+  reviewText: unknown;
+  studyTips: unknown;
+  semester: unknown;
+  year: unknown;
+  displayName: string;
+}
+
+/** Sends the copy if it was asked for. Never throws: the review is already saved. */
+export async function sendReviewCopy(request: ReviewCopyRequest): Promise<boolean> {
+  try {
+    const key = process.env.RESEND_API_KEY || process.env.RESEND_CONTACT_API_KEY;
+    const email = typeof request.email === 'string' ? request.email.trim() : '';
+    if (!key || email.length > 200 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) return false;
+    // Unit and university names come from our own catalogue, never from the request.
+    const unit = allUnits.find((u) => u.universitySlug === request.universitySlug && u.code === request.unitCode);
+    const university = allUniversities.find((u) => u.slug === request.universitySlug);
+    if (!unit || !university) return false;
+    const code = /^[A-Z0-9-]{6,20}$/i.test(String(request.reviewCode)) ? String(request.reviewCode) : 'none';
+    const unitCode = unit.displayCode || unit.code;
+    const { error } = await new Resend(key).emails.send({
       from: process.env.RESEND_FROM || 'RateMyUnits <onboarding@resend.dev>',
-      to: [data.email],
-      subject: `Your Review Copy - ${data.unitCode} | Review Code: ${data.reviewCode}`,
-      html: emailHtml,
+      to: [email],
+      subject: `Your Review Copy - ${unitCode} | Review Code: ${code}`,
+      html: reviewCopyHtml({
+        email,
+        reviewCode: code,
+        unitCode,
+        unitName: unit.name.replace(/&/g, '&amp;').replace(/</g, '&lt;'),
+        universityName: university.name,
+        overallRating: request.overallRating,
+        ratings: request.ratings,
+        reviewText: safeText(request.reviewText, 5000),
+        studyTips: safeText(request.studyTips, 2000),
+        semester: safeText(request.semester, 30),
+        year: Number(request.year) || 0,
+        displayName: safeText(request.displayName, 60),
+        timestamp: new Date().toLocaleString('en-AU', { timeZone: 'Australia/Sydney', dateStyle: 'full', timeStyle: 'short' }),
+      }),
     });
-
-    if (error) {
-      console.error('Resend error:', error);
-      return NextResponse.json(
-        { error: 'Failed to send email', details: error },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: 'Email sent successfully',
-      emailId: emailData?.id
-    });
-
+    if (error) console.error('Review copy: Resend returned', error.name, error.message);
+    return !error;
   } catch (error) {
-    console.error('Error sending email:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    console.error('Review copy failed:', error);
+    return false;
   }
 }

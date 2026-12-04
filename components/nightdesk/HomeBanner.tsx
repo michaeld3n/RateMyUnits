@@ -105,7 +105,7 @@ export default function HomeBanner({ aside, unitCount, reviewCount, resourceCoun
               Find your university
             </Link>
             <a href="#study-resources">
-              Share notes free
+              Find Free Study Notes
             </a>
             <a href="#student-activity">
               Latest reviews <ArrowDown size={16} />

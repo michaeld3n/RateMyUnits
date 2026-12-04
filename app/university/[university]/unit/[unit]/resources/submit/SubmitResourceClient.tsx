@@ -515,7 +515,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-6 mb-4 md:mb-6">
                   {([
                     { type: 'google_drive' as ResourceType, icon: '🔗', label: 'Google Drive', desc: 'Share a Drive link - PDFs, Docs, Sheets, Slides, or folders' },
-                    { type: 'file' as ResourceType, icon: '📎', label: 'File Upload', desc: 'Upload a PDF, PPTX, DOCX, or XLSX file' },
+                    { type: 'file' as ResourceType, icon: '📎', label: 'File Upload', desc: 'Upload a PDF, PPTX, DOCX, XLSX, JPG or PNG file' },
                   ] as const).map(({ type, icon, label, desc }) => (
                     <button
                       key={type}
@@ -562,7 +562,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
                   <div>
                     <label className={`block text-sm md:text-base font-bold mb-1 md:mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>Upload File *</label>
                     <p className={`text-xs mb-2 md:mb-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                      Accepted: PDF, PPTX, DOCX, XLSX (max 20MB)
+                      Accepted: PDF, PPTX, DOCX, XLSX, JPG, PNG (max 20MB)
                     </p>
                     <div
                       className={`rounded-xl border-2 border-dashed transition-all duration-150 h-32 md:h-40 flex items-center justify-center ${
@@ -600,7 +600,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
                           'image/png',
                         ];
                         if (!accepted.includes(file.type)) {
-                          alert('Unsupported file type. Please upload a PDF, PPTX, DOCX, or XLSX file.');
+                          alert('Unsupported file type. Please upload a PDF, PPTX, DOCX, XLSX, JPG or PNG file.');
                           return;
                         }
                         if (file.size > 20 * 1024 * 1024) {
@@ -636,7 +636,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
                       <input
                         id="fileUploadInput"
                         type="file"
-                        accept=".pdf,.pptx,.ppt,.docx,.doc,.xlsx,.xls"
+                        accept=".pdf,.pptx,.ppt,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png"
                         onChange={e => setSelectedFile(e.target.files?.[0] ?? null)}
                         className="hidden"
                       />

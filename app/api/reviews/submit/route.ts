@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { sendReviewCopy } from '@/lib/review-copy-email';
 import { submissionOwner } from '@/lib/submission-owner';
 import { createClient } from '@supabase/supabase-js';
 
@@ -54,6 +55,9 @@ interface ReviewSubmission {
   
   // Review code for raffle
   reviewCode?: string;
+
+  // Where to email a copy, if the student asked for one
+  emailCopyTo?: string;
 }
 
 export async function POST(request: NextRequest) {
@@ -307,7 +311,24 @@ export async function POST(request: NextRequest) {
     
     console.log('✅ Review inserted successfully:', review);
     
+    const emailSent = data.emailCopyTo
+      ? await sendReviewCopy({
+          email: data.emailCopyTo,
+          reviewCode: data.reviewCode,
+          universitySlug: data.universitySlug,
+          unitCode: data.unitCode,
+          overallRating: calculatedOverallRating,
+          ratings: data.ratings,
+          reviewText: data.reviewText,
+          studyTips: data.studyTips,
+          semester: data.semester,
+          year: data.year,
+          displayName: reviewInsertData.display_name,
+        })
+      : false;
+
     return NextResponse.json({
+      emailSent,
       success: true,
       message: 'Review submitted successfully and is pending approval',
       reviewId: owner ? review : review.id,

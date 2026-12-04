@@ -28,33 +28,33 @@ External checks used GET, followed redirects and decoded the image bytes. The fo
 
 | File | Decoded live image | Role in the checkout |
 | --- | --- | --- |
-| [RMULogo.png](<../public/RMULogo.png>) | PNG 500×500 | Available public asset. No literal reference found in the app source. |
-| [RMULogoFinale.png](<../public/RMULogoFinale.png>) | PNG 1563×1563 | Homepage brand mark and explicit favicon/touch icon |
-| [RMULogoT.png](<../public/RMULogoT.png>) | PNG 1563×1563 | Available public asset. No literal reference found in the app source. |
-| [RMULogoTe.png](<../public/RMULogoTe.png>) | PNG 1563×1563 | Available public asset. No literal reference found in the app source. |
-| [apple-icon.png](<../public/apple-icon.png>) | PNG 180×180 | Available public asset. No literal reference found in the app source. |
-| [favicon.ico](<../public/favicon.ico>) | PNG 32×32 | Default favicon URL. File contains PNG bytes. |
-| [file.svg](<../public/file.svg>) | SVG OK | Available public asset. No literal reference found in the app source. |
-| [globe.svg](<../public/globe.svg>) | SVG OK | Available public asset. No literal reference found in the app source. |
-| [icon-192.png](<../public/icon-192.png>) | PNG 192×192 | Available public asset. No literal reference found in the app source. |
-| [icon-512.png](<../public/icon-512.png>) | PNG 512×512 | Available public asset. No literal reference found in the app source. |
-| [icon.png](<../public/icon.png>) | PNG 32×32 | Available public asset. No literal reference found in the app source. |
-| [images/universities/img-1.jpg](<../public/images/universities/img-1.jpg>) | JPEG 1280×960 | Background rotation |
-| [images/universities/img-11.jpg](<../public/images/universities/img-11.jpg>) | JPEG 2880×1920 | Background rotation |
-| [images/universities/img-12.jpg](<../public/images/universities/img-12.jpg>) | JPEG 1200×800 | Background rotation |
-| [images/universities/img-13.jpg](<../public/images/universities/img-13.jpg>) | JPEG 1200×900 | Background rotation |
-| [images/universities/img-14.jpg](<../public/images/universities/img-14.jpg>) | JPEG 1400×802 | Background rotation |
-| [images/universities/img-15.jpg](<../public/images/universities/img-15.jpg>) | JPEG 2592×1944 | Background rotation |
-| [images/universities/img-17.jpg](<../public/images/universities/img-17.jpg>) | JPEG 1200×711 | Background rotation |
-| [images/universities/img-2.jpg](<../public/images/universities/img-2.jpg>) | JPEG 2250×1500 | Background rotation |
-| [images/universities/img-4.jpg](<../public/images/universities/img-4.jpg>) | JPEG 5472×3648 | Background rotation |
-| [images/universities/img-5.jpg](<../public/images/universities/img-5.jpg>) | JPEG 1920×1280 | Background rotation |
-| [images/universities/img-7.jpg](<../public/images/universities/img-7.jpg>) | JPEG 2880×1920 | Background rotation |
-| [images/universities/img-8.jpg](<../public/images/universities/img-8.jpg>) | JPEG 2000×699 | Background rotation |
-| [images/universities/img-9.jpg](<../public/images/universities/img-9.jpg>) | JPEG 2880×1495 | Background rotation |
-| [next.svg](<../public/next.svg>) | SVG OK | Available public asset. No literal reference found in the app source. |
-| [vercel.svg](<../public/vercel.svg>) | SVG OK | Available public asset. No literal reference found in the app source. |
-| [window.svg](<../public/window.svg>) | SVG OK | Available public asset. No literal reference found in the app source. |
+| [RMULogo.png](../../public/RMULogo.png) | PNG 500×500 | Available public asset. No literal reference found in the app source. |
+| [RMULogoFinale.png](../../public/RMULogoFinale.png) | PNG 1563×1563 | Homepage brand mark and explicit favicon/touch icon |
+| [RMULogoT.png](../../public/RMULogoT.png) | PNG 1563×1563 | Available public asset. No literal reference found in the app source. |
+| [RMULogoTe.png](../../public/RMULogoTe.png) | PNG 1563×1563 | Available public asset. No literal reference found in the app source. |
+| [apple-icon.png](../../public/apple-icon.png) | PNG 180×180 | Available public asset. No literal reference found in the app source. |
+| [favicon.ico](../../public/favicon.ico) | PNG 32×32 | Default favicon URL. File contains PNG bytes. |
+| [file.svg](../../public/file.svg) | SVG OK | Available public asset. No literal reference found in the app source. |
+| [globe.svg](../../public/globe.svg) | SVG OK | Available public asset. No literal reference found in the app source. |
+| [icon-192.png](../../public/icon-192.png) | PNG 192×192 | Available public asset. No literal reference found in the app source. |
+| [icon-512.png](../../public/icon-512.png) | PNG 512×512 | Available public asset. No literal reference found in the app source. |
+| [icon.png](../../public/icon.png) | PNG 32×32 | Available public asset. No literal reference found in the app source. |
+| [images/universities/img-1.jpg](../../public/images/universities/img-1.jpg) | JPEG 1280×960 | Background rotation |
+| [images/universities/img-11.jpg](../../public/images/universities/img-11.jpg) | JPEG 2880×1920 | Background rotation |
+| [images/universities/img-12.jpg](../../public/images/universities/img-12.jpg) | JPEG 1200×800 | Background rotation |
+| [images/universities/img-13.jpg](../../public/images/universities/img-13.jpg) | JPEG 1200×900 | Background rotation |
+| [images/universities/img-14.jpg](../../public/images/universities/img-14.jpg) | JPEG 1400×802 | Background rotation |
+| [images/universities/img-15.jpg](../../public/images/universities/img-15.jpg) | JPEG 2592×1944 | Background rotation |
+| [images/universities/img-17.jpg](../../public/images/universities/img-17.jpg) | JPEG 1200×711 | Background rotation |
+| [images/universities/img-2.jpg](../../public/images/universities/img-2.jpg) | JPEG 2250×1500 | Background rotation |
+| [images/universities/img-4.jpg](../../public/images/universities/img-4.jpg) | JPEG 5472×3648 | Background rotation |
+| [images/universities/img-5.jpg](../../public/images/universities/img-5.jpg) | JPEG 1920×1280 | Background rotation |
+| [images/universities/img-7.jpg](../../public/images/universities/img-7.jpg) | JPEG 2880×1920 | Background rotation |
+| [images/universities/img-8.jpg](../../public/images/universities/img-8.jpg) | JPEG 2000×699 | Background rotation |
+| [images/universities/img-9.jpg](../../public/images/universities/img-9.jpg) | JPEG 2880×1495 | Background rotation |
+| [next.svg](../../public/next.svg) | SVG OK | Available public asset. No literal reference found in the app source. |
+| [vercel.svg](../../public/vercel.svg) | SVG OK | Available public asset. No literal reference found in the app source. |
+| [window.svg](../../public/window.svg) | SVG OK | Available public asset. No literal reference found in the app source. |
 
 ### External images and map sources
 
@@ -94,39 +94,39 @@ Links retain the exact query parameters in the source. The map links open the sa
 
 The header, toggles, rating and voting controls, social icons and confirmation screens include inline SVG. Lucide and React Icons supply component-rendered vectors. Leaflet draws map overlays and bundles its own stylesheet and image dependencies. The animation components can generate canvas or WebGL graphics. These travel with the source or package dependencies. Preserve accessible names, hit areas, orientation and selected state when styling them.
 
-- **Inline SVG** — [app/faq/page.tsx](<../app/faq/page.tsx>), [app/resource-submitted/page.tsx](<../app/resource-submitted/page.tsx>), [app/review-submitted/page.tsx](<../app/review-submitted/page.tsx>), [app/universities/page.tsx](<../app/universities/page.tsx>), [app/university/[university]/degree/[degreeSlug]/page.tsx](<../app/university/[university]/degree/[degreeSlug]/page.tsx>), [app/university/[university]/page.tsx](<../app/university/[university]/page.tsx>), [app/university/[university]/unit/[unit]/resources/page.tsx](<../app/university/[university]/unit/[unit]/resources/page.tsx>), [app/university/[university]/unit/[unit]/resources/submit/page.tsx](<../app/university/[university]/unit/[unit]/resources/submit/page.tsx>), [app/university/[university]/unit/[unit]/review/page.tsx](<../app/university/[university]/unit/[unit]/review/page.tsx>), [app/work-with-us/page.tsx](<../app/work-with-us/page.tsx>), [components/Footer.tsx](<../components/Footer.tsx>), [components/Header.tsx](<../components/Header.tsx>), [components/MobileNotification.tsx](<../components/MobileNotification.tsx>).
-- **Lucide imports** — [app/search/page.tsx](<../app/search/page.tsx>), [components/Header.tsx](<../components/Header.tsx>).
-- **React Icons imports** — [components/Carousel.jsx](<../components/Carousel.jsx>), [components/Carousel.tsx](<../components/Carousel.tsx>).
+- **Inline SVG** — [app/faq/page.tsx](../../app/faq/page.tsx), [app/resource-submitted/page.tsx](../../app/resource-submitted/page.tsx), [app/review-submitted/page.tsx](../../app/review-submitted/page.tsx), [app/universities/page.tsx](../../app/universities/page.tsx), [app/university/[university]/degree/[degreeSlug]/page.tsx](<../../app/university/[university]/degree/[degreeSlug]/page.tsx>), [app/university/[university]/page.tsx](<../../app/university/[university]/page.tsx>), [app/university/[university]/unit/[unit]/resources/page.tsx](<../../app/university/[university]/unit/[unit]/resources/page.tsx>), [app/university/[university]/unit/[unit]/resources/submit/page.tsx](<../../app/university/[university]/unit/[unit]/resources/submit/page.tsx>), [app/university/[university]/unit/[unit]/review/page.tsx](<../../app/university/[university]/unit/[unit]/review/page.tsx>), [app/work-with-us/page.tsx](../../app/work-with-us/page.tsx), [components/Footer.tsx](../../components/Footer.tsx), [components/Header.tsx](../../components/Header.tsx), [components/MobileNotification.tsx](../../components/MobileNotification.tsx).
+- **Lucide imports** — [app/search/page.tsx](../../app/search/page.tsx), [components/Header.tsx](../../components/Header.tsx).
+- **React Icons imports** — [components/Carousel.jsx](../../components/Carousel.jsx), [components/Carousel.tsx](<../components/Carousel.tsx>).
 
 ## Page inventory
 
 These are Next.js page entry points, including direct-entry and confirmation screens. Route parameters, query strings, breadcrumbs, link destinations, back navigation and mobile actions belong to the baseline.
 
-- `/about` — [app/about/page.tsx](<../app/about/page.tsx>)
-- `/contact` — [app/contact/page.tsx](<../app/contact/page.tsx>)
-- `/faq` — [app/faq/page.tsx](<../app/faq/page.tsx>)
-- `/guidelines` — [app/guidelines/page.tsx](<../app/guidelines/page.tsx>)
-- `/how-we-score` — [app/how-we-score/page.tsx](<../app/how-we-score/page.tsx>)
-- `/` — [app/page.tsx](<../app/page.tsx>)
-- `/privacy` — [app/privacy/page.tsx](<../app/privacy/page.tsx>)
-- `/region/australia` — [app/region/australia/page.tsx](<../app/region/australia/page.tsx>)
-- `/region/new-zealand` — [app/region/new-zealand/page.tsx](<../app/region/new-zealand/page.tsx>)
-- `/regions` — [app/regions/page.tsx](<../app/regions/page.tsx>)
-- `/resource-submitted` — [app/resource-submitted/page.tsx](<../app/resource-submitted/page.tsx>)
-- `/review-submitted` — [app/review-submitted/page.tsx](<../app/review-submitted/page.tsx>)
-- `/search` — [app/search/page.tsx](<../app/search/page.tsx>)
-- `/statistics` — [app/statistics/page.tsx](<../app/statistics/page.tsx>)
-- `/terms` — [app/terms/page.tsx](<../app/terms/page.tsx>)
+- `/about` — [app/about/page.tsx](../../app/about/page.tsx)
+- `/contact` — [app/contact/page.tsx](../../app/contact/page.tsx)
+- `/faq` — [app/faq/page.tsx](../../app/faq/page.tsx)
+- `/guidelines` — [app/guidelines/page.tsx](../../app/guidelines/page.tsx)
+- `/how-we-score` — [app/how-we-score/page.tsx](../../app/how-we-score/page.tsx)
+- `/` — [app/page.tsx](../../app/page.tsx)
+- `/privacy` — [app/privacy/page.tsx](../../app/privacy/page.tsx)
+- `/region/australia` — [app/region/australia/page.tsx](../../app/region/australia/page.tsx)
+- `/region/new-zealand` — [app/region/new-zealand/page.tsx](../../app/region/new-zealand/page.tsx)
+- `/regions` — [app/regions/page.tsx](../../app/regions/page.tsx)
+- `/resource-submitted` — [app/resource-submitted/page.tsx](../../app/resource-submitted/page.tsx)
+- `/review-submitted` — [app/review-submitted/page.tsx](../../app/review-submitted/page.tsx)
+- `/search` — [app/search/page.tsx](../../app/search/page.tsx)
+- `/statistics` — [app/statistics/page.tsx](../../app/statistics/page.tsx)
+- `/terms` — [app/terms/page.tsx](../../app/terms/page.tsx)
 - `/test-analytics` — [app/test-analytics/page.tsx](<../app/test-analytics/page.tsx>)
-- `/universities` — [app/universities/page.tsx](<../app/universities/page.tsx>)
-- `/university/[university]/degree/[degreeSlug]` — [app/university/[university]/degree/[degreeSlug]/page.tsx](<../app/university/[university]/degree/[degreeSlug]/page.tsx>)
-- `/university/[university]` — [app/university/[university]/page.tsx](<../app/university/[university]/page.tsx>)
-- `/university/[university]/unit/[unit]` — [app/university/[university]/unit/[unit]/page.tsx](<../app/university/[university]/unit/[unit]/page.tsx>)
-- `/university/[university]/unit/[unit]/resources/[id]` — [app/university/[university]/unit/[unit]/resources/[id]/page.tsx](<../app/university/[university]/unit/[unit]/resources/[id]/page.tsx>)
-- `/university/[university]/unit/[unit]/resources` — [app/university/[university]/unit/[unit]/resources/page.tsx](<../app/university/[university]/unit/[unit]/resources/page.tsx>)
-- `/university/[university]/unit/[unit]/resources/submit` — [app/university/[university]/unit/[unit]/resources/submit/page.tsx](<../app/university/[university]/unit/[unit]/resources/submit/page.tsx>)
-- `/university/[university]/unit/[unit]/review` — [app/university/[university]/unit/[unit]/review/page.tsx](<../app/university/[university]/unit/[unit]/review/page.tsx>)
-- `/work-with-us` — [app/work-with-us/page.tsx](<../app/work-with-us/page.tsx>)
+- `/universities` — [app/universities/page.tsx](../../app/universities/page.tsx)
+- `/university/[university]/degree/[degreeSlug]` — [app/university/[university]/degree/[degreeSlug]/page.tsx](<../../app/university/[university]/degree/[degreeSlug]/page.tsx>)
+- `/university/[university]` — [app/university/[university]/page.tsx](<../../app/university/[university]/page.tsx>)
+- `/university/[university]/unit/[unit]` — [app/university/[university]/unit/[unit]/page.tsx](<../../app/university/[university]/unit/[unit]/page.tsx>)
+- `/university/[university]/unit/[unit]/resources/[id]` — [app/university/[university]/unit/[unit]/resources/[id]/page.tsx](<../../app/university/[university]/unit/[unit]/resources/[id]/page.tsx>)
+- `/university/[university]/unit/[unit]/resources` — [app/university/[university]/unit/[unit]/resources/page.tsx](<../../app/university/[university]/unit/[unit]/resources/page.tsx>)
+- `/university/[university]/unit/[unit]/resources/submit` — [app/university/[university]/unit/[unit]/resources/submit/page.tsx](<../../app/university/[university]/unit/[unit]/resources/submit/page.tsx>)
+- `/university/[university]/unit/[unit]/review` — [app/university/[university]/unit/[unit]/review/page.tsx](<../../app/university/[university]/unit/[unit]/review/page.tsx>)
+- `/work-with-us` — [app/work-with-us/page.tsx](../../app/work-with-us/page.tsx)
 
 ## API inventory
 
@@ -134,23 +134,23 @@ The linked handler defines the request shape, validation, response fields and st
 
 | Methods | Endpoint | Input or purpose |
 | --- | --- | --- |
-| POST, GET | [/api/analytics/track](<../app/api/analytics/track/route.ts>) | Record pageUrl, pageTitle, referrer and userAgent. GET reads totals. |
-| POST | [/api/contact](<../app/api/contact/route.ts>) | name, email, subject, message, feedbackType |
-| POST | [/api/likes/add](<../app/api/likes/add/route.ts>) | reviewId |
-| POST | [/api/likes/remove](<../app/api/likes/remove/route.ts>) | reviewId |
+| POST, GET | [/api/analytics/track](../../app/api/analytics/track/route.ts) | Record pageUrl, pageTitle, referrer and userAgent. GET reads totals. |
+| POST | [/api/contact](../../app/api/contact/route.ts) | name, email, subject, message, feedbackType |
+| POST | [/api/likes/add](../../app/api/likes/add/route.ts) | reviewId |
+| POST | [/api/likes/remove](../../app/api/likes/remove/route.ts) | reviewId |
 | POST | [/api/resources/stats/bulk](<../app/api/resources/stats/bulk/route.ts>) | universitySlug and unitCodes |
-| GET | [/api/resources/stats/total](<../app/api/resources/stats/total/route.ts>) | Approved resource count |
-| GET | [/api/resources/stats/university](<../app/api/resources/stats/university/route.ts>) | Query slug |
-| POST | [/api/resources/submit](<../app/api/resources/submit/route.ts>) | File multipart or Drive JSON, detailed below |
-| POST | [/api/resources/vote](<../app/api/resources/vote/route.ts>) | resourceId and voteType |
-| GET | [/api/reviews/[unitId]](<../app/api/reviews/[unitId]/route.ts>) | Approved reviews for path unitId |
+| GET | [/api/resources/stats/total](../../app/api/resources/stats/total/route.ts) | Approved resource count |
+| GET | [/api/resources/stats/university](../../app/api/resources/stats/university/route.ts) | Query slug |
+| POST | [/api/resources/submit](../../app/api/resources/submit/route.ts) | File multipart or Drive JSON, detailed below |
+| POST | [/api/resources/vote](../../app/api/resources/vote/route.ts) | resourceId and voteType |
+| GET | [/api/reviews/[unitId]](<../../app/api/reviews/[unitId]/route.ts>) | Approved reviews for path unitId |
 | POST | [/api/reviews/stats/bulk](<../app/api/reviews/stats/bulk/route.ts>) | unitCodes |
-| GET | [/api/reviews/stats](<../app/api/reviews/stats/route.ts>) | Query unitId |
-| GET | [/api/reviews/stats/total](<../app/api/reviews/stats/total/route.ts>) | Approved review count |
-| GET | [/api/reviews/stats/university](<../app/api/reviews/stats/university/route.ts>) | Query slug |
-| POST | [/api/reviews/submit](<../app/api/reviews/submit/route.ts>) | Review JSON, detailed below |
-| POST | [/api/reviews/vote](<../app/api/reviews/vote/route.ts>) | reviewId and voteType |
-| POST | [/api/send-review-copy](<../app/api/send-review-copy/route.ts>) | Optional Resend email copy |
+| GET | [/api/reviews/stats](../../app/api/reviews/stats/route.ts) | Query unitId |
+| GET | [/api/reviews/stats/total](../../app/api/reviews/stats/total/route.ts) | Approved review count |
+| GET | [/api/reviews/stats/university](../../app/api/reviews/stats/university/route.ts) | Query slug |
+| POST | [/api/reviews/submit](../../app/api/reviews/submit/route.ts) | Review JSON, detailed below |
+| POST | [/api/reviews/vote](../../app/api/reviews/vote/route.ts) | reviewId and voteType |
+| POST | [/api/send-review-copy](../../app/api/send-review-copy/route.ts) | Optional Resend email copy |
 | GET | [/api/test](<../app/api/test/route.ts>) | Diagnostic route |
 | POST | [/api/verification/send-code](<../app/api/verification/send-code/route.ts>) | email, unitId and universitySlug |
 | POST | [/api/verification/verify-code](<../app/api/verification/verify-code/route.ts>) | email and code |
@@ -168,7 +168,7 @@ The linked handler defines the request shape, validation, response fields and st
 
 ## Ad placement for a later decision
 
-The root layout loads the AdSense script site-wide. The owner reports that Auto ads are enabled. The exact formats, exclusions and frequency live in the AdSense account. The code also renders one explicit responsive display slot, `9606330226`, on search, regions, universities, university detail and unit detail. The shared component reserves a 90px minimum height and collapses if it detects an ad blocker. [Layout](../app/layout.tsx) · [Manual ad component](../components/AdUnit.tsx) · [Publisher record](../public/ads.txt)
+The root layout loads the AdSense script site-wide. The owner reports that Auto ads are enabled. The exact formats, exclusions and frequency live in the AdSense account. The code also renders one explicit responsive display slot, `9606330226`, on search, regions, universities, university detail and unit detail. The shared component reserves a 90px minimum height and collapses if it detects an ad blocker. [Layout](../../app/layout.tsx) · [Manual ad component](../../components/AdUnit.tsx) · [Publisher record](../../public/ads.txt)
 
 A layout worth comparing in preview would put a clearly labelled slot after a group of search results or after the review list. Reserve its space before it loads. Keep review forms, file selection, rating controls and primary navigation clear of ads. Test small screens, empty results, blocked ads and unfilled slots. Compare layout shift, accidental taps, review completion and ad revenue against the current setup before changing account settings. All five demos run without ad or analytics scripts.
 

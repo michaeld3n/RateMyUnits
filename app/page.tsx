@@ -9,6 +9,7 @@ import { getSiteTotals } from "@/lib/site-stats";
 import OpenUnits from "@/components/nightdesk/OpenUnits";
 
 export const revalidate = 60;
+export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   // Stored totals (one-row reads), refreshed at most once a minute with the page.

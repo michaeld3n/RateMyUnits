@@ -88,6 +88,8 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
   
   // Email copy preferences
   const [sendEmailCopy, setSendEmailCopy] = useState(false);
+  // Optional section: neither answer is preselected, so it isn't ticked off untouched.
+  const [emailCopyChosen, setEmailCopyChosen] = useState(false);
   const [copyEmail, setCopyEmail] = useState('');
   const [gradeReceived, setGradeReceived] = useState('');
 
@@ -211,7 +213,10 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
         
         // Display name
         displayName: useAnonymous ? 'Anonymous Student' : displayName,
-        isAnonymous: useAnonymous
+        isAnonymous: useAnonymous,
+
+        // The server emails the copy after saving the review
+        emailCopyTo: sendEmailCopy ? copyEmail.trim() || undefined : undefined
       };
 
       console.log('Submitting review to API:', reviewData);
@@ -244,59 +249,6 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
       const result = await response.json();
       console.log('Review submitted successfully:', result);
 
-      // Send email copy if requested
-      if (sendEmailCopy && copyEmail.trim() !== '') {
-        try {
-          const emailResponse = await fetch('/api/send-review-copy', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              email: copyEmail.trim(),
-              reviewCode: reviewCode,
-              unitCode: unit.code,
-              unitName: unit.name,
-              universityName: university.name,
-              overallRating: overallRating,
-              reviewText: reviewText,
-              studyTips: studyTips,
-              semester: semester,
-              year: parseInt(year),
-              displayName: useAnonymous ? 'Anonymous Student' : displayName,
-              timestamp: new Date().toLocaleString('en-US', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-              }),
-              ratings: {
-                instructional_clarity: ratings.instructional_clarity,
-                difficulty: ratings.difficulty,
-                workload: ratings.workload,
-                assessment_fairness: ratings.assessment_fairness,
-                content_clarity: ratings.content_clarity,
-                support_access: ratings.support_access,
-                enjoyment: ratings.enjoyment,
-                stress: ratings.stress,
-                value_for_effort: ratings.value_for_effort,
-                career_relevance: ratings.career_relevance,
-                learning_value: ratings.learning_value,
-                satisfaction: ratings.satisfaction
-              }
-            })
-          });
-
-          if (emailResponse.ok) {
-            console.log('✅ Review copy sent to email');
-          } else {
-            console.warn('⚠️ Failed to send email copy, but review was submitted');
-          }
-        } catch (emailError) {
-          console.error('Email sending error:', emailError);
-          // Don't fail the whole submission if email fails
-        }
-      }
 
       // Redirect to thank you page
       router.push('/review-submitted');
@@ -399,7 +351,7 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
 
   const isEmailCopyComplete = () => {
     // Complete if they chose "no" OR if they chose "yes" and provided an email
-    return !sendEmailCopy || (sendEmailCopy && copyEmail.trim() !== '');
+    return emailCopyChosen && (!sendEmailCopy || copyEmail.trim() !== '');
   };
 
   const getFilledDimensionsCount = () => {
@@ -1393,7 +1345,10 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
                     id="sendCopy"
                     name="emailCopy"
                     checked={sendEmailCopy}
-                    onChange={() => setSendEmailCopy(true)}
+                    onChange={() => {
+                      setSendEmailCopy(true);
+                      setEmailCopyChosen(true);
+                    }}
                     className="w-4 h-4 md:w-5 md:h-5 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
                   />
                   <label htmlFor="sendCopy" className={`flex-1 cursor-pointer ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
@@ -1428,9 +1383,10 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
                     type="radio"
                     id="noSendCopy"
                     name="emailCopy"
-                    checked={!sendEmailCopy}
+                    checked={emailCopyChosen && !sendEmailCopy}
                     onChange={() => {
                       setSendEmailCopy(false);
+                      setEmailCopyChosen(true);
                       setCopyEmail('');
                     }}
                     className="w-4 h-4 md:w-5 md:h-5 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"

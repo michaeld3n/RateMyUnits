@@ -1159,3 +1159,46 @@ main.unit-scope h2.unit-name {font-size:clamp(17px,1.9vw,23px)!important;line-he
   .nd-unit-slot .nd-unit-card dl {grid-template-columns:auto auto auto;justify-content:start;gap:8px 26px}
   .nd-unit-slot .nd-unit-card dl>div:first-child {grid-column:auto}
 }
+
+/* Desktop home hero: headline, reviews and the four totals fit one screen at any window height
+   or browser zoom (4 Dec). Sizes follow the window height; below about 480px the page scrolls. */
+@media (min-width:761px) and (orientation:landscape) {
+  .landing-content {gap:clamp(8px,2.5vh,60px);padding-top:clamp(10px,5vh,100px);padding-bottom:clamp(10px,3vh,54px)}
+  .landing-main {grid-template-columns:minmax(0,1fr) minmax(250px,410px)}
+  .landing-aside {max-width:none}
+  .landing-brand {font-size:clamp(14px,2.4vh,23px)}
+  .landing-brand img {width:clamp(22px,3.8vh,33px);height:clamp(22px,3.8vh,33px)}
+  .nd-shell .landing-intro h1 {font-size:clamp(30px,min(6.6vw,11.5vh),108px);margin:clamp(6px,2.2vh,24px) 0 clamp(6px,2vh,20px)}
+  .landing-intro p {font-size:clamp(13px,min(1.45vw,2.3vh),21px);margin-block:0 clamp(6px,1.6vh,16px)}
+  .landing-search {margin:0}
+  .landing-actions {margin-top:clamp(8px,2.2vh,26px);row-gap:8px}
+  .hero-reviews-stage {height:clamp(200px,38vh,330px)}
+  .landing-bottom {padding-top:clamp(8px,1.8vh,18px)}
+  .landing-bottom .home-totals dd {font-size:clamp(20px,min(2.6vw,4.4vh),38px)}
+  .landing-bottom .home-totals dt {font-size:clamp(12px,min(1.2vw,1.9vh),16px);margin-top:2px}
+}
+@media (min-width:761px) and (orientation:landscape) and (max-height:640px) {
+  .landing-brand {display:none}
+  .landing-search .nd-search {padding-block:4px}
+  .landing-actions a:first-child,.landing-actions a:nth-child(2) {padding-block:6px}
+  .hero-review {padding:12px 16px}
+  .hero-review p {-webkit-line-clamp:2;font-size:13px}
+  .hero-review-name {font-size:15px}
+}
+/* University and degree heroes: the same one-screen rule for short desktop windows (4 Dec).
+   !important matches the existing description rules, which use it too. */
+@media (min-width:761px) and (max-height:760px) {
+  .uni-hero .uni-hero-cover,.uni-hero.is-degree .uni-hero-cover {min-height:clamp(110px,24vh,210px);padding-block:14px}
+  .uni-hero .uni-hero-logo,.uni-hero.is-degree .uni-hero-logo {width:clamp(60px,13vh,100px);height:clamp(60px,13vh,100px)}
+  .uni-hero .uni-hero-body,.uni-hero.is-degree .uni-hero-body {padding:12px 18px}
+  .nd-page .uni-hero .uni-hero-description {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-bottom:8px!important}
+  .uni-hero .uni-hero-stats div,.uni-hero.is-degree .uni-hero-stats div {padding:6px 12px}
+  .uni-hero .uni-hero-stats dd,.uni-hero.is-degree .uni-hero-stats dd {font-size:19px}
+  .uni-hero-links {margin-top:8px}
+  .uni-hero-highlights {margin-bottom:8px}
+  .uni-hero-highlight {padding-block:6px}
+}
+@media (min-width:761px) and (max-height:600px) {
+  .nd-page .uni-hero .uni-hero-description {display:none}
+}
+.credits-panel dd.contribution-approved {font-size:13px;font-weight:500;color:var(--muted)}

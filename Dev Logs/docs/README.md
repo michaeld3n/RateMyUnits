@@ -32,10 +32,10 @@ For current v2 behaviour, start with the [site roadmap](V2_SITE_ROADMAP.md). The
 |------|---------------|
 | [FINAL_TESTING_GUIDE.md](FINAL_TESTING_GUIDE.md) | Manual testing checklist before deployment |
 | [MOBILE_OPTIMIZATION_STANDARDS.md](MOBILE_OPTIMIZATION_STANDARDS.md) | Mobile design standards and breakpoints |
-| [MOBILE_OPTIMIZATION_COMPLETE.md](MOBILE_OPTIMIZATION_COMPLETE.md) | Summary of completed mobile optimisation work |
+| [MOBILE_OPTIMIZATION_COMPLETE.md](<../2025-12-14 Mobile optimisation.md>) | Summary of completed mobile optimisation work |
 
 ---
 
 ## Reference / Archive
 
-The [`reference/`](reference/) subfolder contains 41 legacy documentation files from an earlier version of the project, covering topics like Supabase setup, review system implementation, admin guides, database schema, analytics configuration, and more.
+The [`reference/`](../../docs/reference) subfolder contains 41 legacy documentation files from an earlier version of the project, covering topics like Supabase setup, review system implementation, admin guides, database schema, analytics configuration, and more.

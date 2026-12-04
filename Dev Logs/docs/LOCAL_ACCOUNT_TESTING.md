@@ -10,19 +10,20 @@ In the staging project's SQL Editor, run each pending file in its own query and 
 
 | Order | SQL file | Adds |
 | --- | --- | --- |
-| 1 | [20261130_night_desk_accounts.sql](../supabase/migrations/20261130_night_desk_accounts.sql) | Student profiles, unique usernames, review ownership and My reviews |
-| 2 | [20261130000100_account_votes.sql](../supabase/migrations/20261130000100_account_votes.sql) | One vote per signed-in account and contribution |
-| 3 | [20261201000100_contributor_karma.sql](../supabase/migrations/20261201000100_contributor_karma.sql) | Resource ownership and the initial private Credits calculation |
-| 4 | [20261201000200_saved_resources.sql](../supabase/migrations/20261201000200_saved_resources.sql) | Private resource bookmarks |
-| 5 | [20261201000300_half_weight_unhelpful_credits.sql](../supabase/migrations/20261201000300_half_weight_unhelpful_credits.sql) | Fractional Credits and half-weight unhelpful votes |
-| 6 | [20261201000400_saved_units.sql](../supabase/migrations/20261201000400_saved_units.sql) | Private unit bookmarks, alongside existing resource bookmarks in My saves |
-| 7 | [20261202000100_public_column_grants.sql](../supabase/migrations/20261202000100_public_column_grants.sql) | Hides review_code, verification and moderation fields and submitter_email from the public Data API |
-| 8 | [20261202000200_public_credits_and_extra_universities.sql](../supabase/migrations/20261202000200_public_credits_and_extra_universities.sql) | Public author Credits on reviews (anonymous reviews show a rounded tier) and optional extra universities on profiles |
-| 9 | [20261202000300_guest_votes.sql](../supabase/migrations/20261202000300_guest_votes.sql) | Guest helpful votes, one per hashed IP |
-| 10 | [20261203000100_exact_overall_rating.sql](../supabase/migrations/20261203000100_exact_overall_rating.sql) | Stores the exact overall score instead of rounding to the half star |
-| 11 | [20261203000200_stored_statistics.sql](../supabase/migrations/20261203000200_stored_statistics.sql) | Stored review and resource totals per unit and per university, kept current by triggers. Check: `select * from university_stats;` |
-| 12 | [20261203000300_vote_search_path.sql](../supabase/migrations/20261203000300_vote_search_path.sql) | Vote functions use `search_path = public, pg_temp` so legacy triggers on reviews/resources no longer break votes. Check: `select proname, proconfig from pg_proc where proname in ('account_vote','guest_vote');` |
-| 13 | [20261203000400_username_changes.sql](../supabase/migrations/20261203000400_username_changes.sql) | Username changes at most once every 14 days (trigger), `username_available()` for the live check, owned named bylines follow. Check: `select username, username_changed_at from student_profiles limit 5;` |
+| 1 | [20261130_night_desk_accounts.sql](../../supabase/migrations/20261130_night_desk_accounts.sql) | Student profiles, unique usernames, review ownership and My reviews |
+| 2 | [20261130000100_account_votes.sql](../../supabase/migrations/20261130000100_account_votes.sql) | One vote per signed-in account and contribution |
+| 3 | [20261201000100_contributor_karma.sql](../../supabase/migrations/20261201000100_contributor_karma.sql) | Resource ownership and the initial private Credits calculation |
+| 4 | [20261201000200_saved_resources.sql](../../supabase/migrations/20261201000200_saved_resources.sql) | Private resource bookmarks |
+| 5 | [20261201000300_half_weight_unhelpful_credits.sql](../../supabase/migrations/20261201000300_half_weight_unhelpful_credits.sql) | Fractional Credits and half-weight unhelpful votes |
+| 6 | [20261201000400_saved_units.sql](../../supabase/migrations/20261201000400_saved_units.sql) | Private unit bookmarks, alongside existing resource bookmarks in My saves |
+| 7 | [20261202000100_public_column_grants.sql](../../supabase/migrations/20261202000100_public_column_grants.sql) | Hides review_code, verification and moderation fields and submitter_email from the public Data API |
+| 8 | [20261202000200_public_credits_and_extra_universities.sql](../../supabase/migrations/20261202000200_public_credits_and_extra_universities.sql) | Public author Credits on reviews (anonymous reviews show a rounded tier) and optional extra universities on profiles |
+| 9 | [20261202000300_guest_votes.sql](../../supabase/migrations/20261202000300_guest_votes.sql) | Guest helpful votes, one per hashed IP |
+| 10 | [20261203000100_exact_overall_rating.sql](../../supabase/migrations/20261203000100_exact_overall_rating.sql) | Stores the exact overall score instead of rounding to the half star |
+| 11 | [20261203000200_stored_statistics.sql](../../supabase/migrations/20261203000200_stored_statistics.sql) | Stored review and resource totals per unit and per university, kept current by triggers. Check: `select * from university_stats;` |
+| 12 | [20261203000300_vote_search_path.sql](../../supabase/migrations/20261203000300_vote_search_path.sql) | Vote functions use `search_path = public, pg_temp` so legacy triggers on reviews/resources no longer break votes. Check: `select proname, proconfig from pg_proc where proname in ('account_vote','guest_vote');` |
+| 13 | [20261203000400_username_changes.sql](../../supabase/migrations/20261203000400_username_changes.sql) | Username changes at most once every 14 days (trigger), `username_available()` for the live check, owned named bylines follow. Check: `select username, username_changed_at from student_profiles limit 5;` |
+| 14 | [20261204000100_approval_credits.sql](../../supabase/migrations/20261204000100_approval_credits.sql) | +5 Credits per approved review, +10 per approved resource, `my_contribution_counts()` for My account |
 
 If the first four are applied, run steps 5 and 6. If the first five are applied, run step 6. Step 5 recalculates balances from vote counts on the next read. To check an unfamiliar staging database, this read-only query shows a representative object from each step. A null value means that object is absent. The Credits function returns `bigint` columns after step 3 and `numeric` columns after step 5.
 

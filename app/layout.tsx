@@ -79,9 +79,6 @@ export const metadata: Metadata = {
     telephone: false,
   },
   metadataBase: new URL('https://ratemyunits.com'),
-  alternates: {
-    canonical: '/',
-  },
   openGraph: {
     title: "RateMyUnits - Student Reviews for University Units",
     description: "Read honest reviews from real students about university units. Make informed decisions about your courses with comprehensive ratings and insights.",

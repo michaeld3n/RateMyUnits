@@ -24,7 +24,7 @@ import { allUniversities } from "@/lib/universities";
 export default function Header() {
   const path = usePathname(),
     { theme, toggleTheme } = useTheme(),
-    { profile, session } = useAccount();
+    { profile, session, loading } = useAccount();
   const campus = allUniversities.find(
     (c) => c.slug === profile?.university_slug,
   );
@@ -225,7 +225,8 @@ export default function Header() {
             href={session ? "/account" : createAccountHref()}
           >
             <UserRound size={16} />
-            {profile?.username || (session ? "My account" : "Sign in")}
+            {profile?.username ||
+              (session || loading ? "My account" : "Sign in")}
           </Link>
         </div>
       </header>

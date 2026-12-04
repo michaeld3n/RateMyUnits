@@ -28,14 +28,14 @@ A repeated vote keeps the same score. Switching a resource vote from like to dis
 
 | Component | Responsibility |
 | --- | --- |
-| [Account migration](../supabase/migrations/20261130_night_desk_accounts.sql) | Profiles, private review owners, atomic signed-in review insertion and private review history. |
-| [Vote migration](../supabase/migrations/20261130000100_account_votes.sql) | One active vote per account per review/resource, including retry and switch behaviour. |
-| [Karma migration](../supabase/migrations/20261201000100_contributor_karma.sql) | Resource owners, service-role-only resource insertion and `my_karma()`. Apply after the account migration and vote migration. |
-| [Credits weighting migration](../supabase/migrations/20261201000300_half_weight_unhelpful_credits.sql) | Recalculates Credits on read with half-weight unhelpful votes and fractional totals. |
-| [Credential handling](../lib/submission-owner.ts) | A request with no Authorization header is a guest request. A bearer credential is verified before any owned write. |
-| [Review handler](../app/api/reviews/submit/route.ts) and [resource handler](../app/api/resources/submit/route.ts) | Maintain the existing request bodies, success responses and pending status. Signed-in clients attach Authorization. |
-| [Account display](../components/nightdesk/AccountCredits.tsx) | Read the current account’s score on mount and window focus. Retry after a transient error. |
-| [Regression check](../scripts/test-karma.mjs) | Executes the actual migrations against local PostgreSQL fixtures. No production connection. |
+| [Account migration](../../supabase/migrations/20261130_night_desk_accounts.sql) | Profiles, private review owners, atomic signed-in review insertion and private review history. |
+| [Vote migration](../../supabase/migrations/20261130000100_account_votes.sql) | One active vote per account per review/resource, including retry and switch behaviour. |
+| [Karma migration](../../supabase/migrations/20261201000100_contributor_karma.sql) | Resource owners, service-role-only resource insertion and `my_karma()`. Apply after the account migration and vote migration. |
+| [Credits weighting migration](../../supabase/migrations/20261201000300_half_weight_unhelpful_credits.sql) | Recalculates Credits on read with half-weight unhelpful votes and fractional totals. |
+| [Credential handling](../../lib/submission-owner.ts) | A request with no Authorization header is a guest request. A bearer credential is verified before any owned write. |
+| [Review handler](../../app/api/reviews/submit/route.ts) and [resource handler](../../app/api/resources/submit/route.ts) | Maintain the existing request bodies, success responses and pending status. Signed-in clients attach Authorization. |
+| [Account display](../../components/nightdesk/AccountCredits.tsx) | Read the current account’s score on mount and window focus. Retry after a transient error. |
+| [Regression check](../../scripts/test-karma.mjs) | Executes the actual migrations against local PostgreSQL fixtures. No production connection. |
 
 ## Staging walkthrough
 

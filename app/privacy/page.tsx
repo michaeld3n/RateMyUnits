@@ -1,6 +1,12 @@
 
 
 
+export const metadata = {
+  title: 'Privacy Policy',
+  description: 'How RateMyUnits handles your information.',
+  alternates: { canonical: '/privacy' },
+};
+
 export default function PrivacyPolicyPage() {
 
   return (

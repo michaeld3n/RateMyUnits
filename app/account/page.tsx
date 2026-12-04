@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, FormEvent } from "react";
 import { isAccountReturnPath, createAccountHref } from "@/lib/account-navigation";
 import AccountCredits from "@/components/nightdesk/AccountCredits";
+import AccountContributions from "@/components/nightdesk/AccountContributions";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Bookmark, Check, Lock, LogOut, UserRound } from "lucide-react";
 import { useAccount, type Profile } from "@/contexts/AccountContext";
@@ -430,6 +431,7 @@ export default function Account() {
         </section>
       ) : profile ? (
         <>
+          <AccountContributions key={"c" + session.user.id} />
           <AccountCredits key={session.user.id} />
           <UsernameSettings key={"u" + session.user.id} profile={profile} userId={session.user.id} />
           <UniversitySettings key={session.user.id} profile={profile} userId={session.user.id} />
@@ -446,7 +448,8 @@ export default function Account() {
         <button
           type="button"
           onClick={async () => {
-            const result = await supabase?.auth.signOut();
+            // This browser only. The default scope also signs out every other device.
+            const result = await supabase?.auth.signOut({ scope: "local" });
             setMessage(result?.error?.message || "Signed out.");
           }}
         >

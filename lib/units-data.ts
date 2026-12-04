@@ -97,6 +97,12 @@ function getDegreeMapByUniversity(universitySlug: string): Record<string, string
   return degreeMapsByUni[universitySlug] || {};
 }
 
+/** The degree page address for a unit's faculty. Slugs are not always the name with
+ *  dashes ("Medicine and Health" is `medicine-health`), so look them up. */
+export function degreeSlugFor(universitySlug: string, faculty: string): string | undefined {
+  return Object.entries(getDegreeMapByUniversity(universitySlug)).find(([, name]) => name === faculty)?.[0];
+}
+
 // Helper function to get all unique degrees for a university
 export function getDegreesByUniversity(universitySlug: string): string[] {
   const degrees = allUnits

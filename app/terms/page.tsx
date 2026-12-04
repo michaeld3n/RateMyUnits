@@ -1,6 +1,12 @@
 
 
 
+export const metadata = {
+  title: 'Terms of Service',
+  description: 'The terms for using RateMyUnits.',
+  alternates: { canonical: '/terms' },
+};
+
 export default function TermsOfServicePage() {
 
   return (

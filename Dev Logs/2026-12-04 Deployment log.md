@@ -23,11 +23,11 @@ Verified Netlify project rmutest serves ratemyunits.com from michaeld3n/RateMyUn
 
 1. Record the existing Netlify deploy and verify the production backup and migration state. Keep the original project, row IDs, file URLs and keys.
 2. Build the v2 release branch on Netlify and verify its preview, including the existing review and resource URLs.
-3. Coordinate the six migrations with publication because the voting migration changes legacy write grants. Follow the order in [local account testing](LOCAL_ACCOUNT_TESTING.md).
+3. Coordinate the six migrations with publication because the voting migration changes legacy write grants. Follow the order in [local account testing](docs/LOCAL_ACCOUNT_TESTING.md).
 4. On ratemyunits.com, open Sign in, complete Google consent, verify the return to the account page and sign out. Compare approved reviews and both original resources against the pre-release baseline.
 5. Record the deploy ID, commit, migration result and browser test outcome here. If release checks fail, use the previous deploy and its matching grants. Preserve new submissions.
 
-[Maintainer handoff and verified legacy counts](../CLAUDE.md)
+[Maintainer handoff and verified legacy counts](Handoff.md)
 
 ## Homepage and privacy follow-up · 2 December
 

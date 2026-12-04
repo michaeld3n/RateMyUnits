@@ -1,3 +1,9 @@
+export const metadata = {
+  title: 'Community Guidelines',
+  description: 'What is allowed in reviews and shared study resources on RateMyUnits.',
+  alternates: { canonical: '/guidelines' },
+};
+
 export default function GuidelinesPage() {
   return (
     <main data-format="guide" className="nd-page guide-page">

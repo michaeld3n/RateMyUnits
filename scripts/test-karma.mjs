@@ -260,6 +260,30 @@ try {
     await db.exec("reset role");
     console.log("Stored statistics passed: backfill, approval, moves, deletes, resources by category, votes ignored, read-only public access.");
   }
+  // Approval bonus and contribution counts.
+  {
+    await db.exec("reset role");
+    const bonus=await readFile(new URL("../supabase/migrations/20261204000100_approval_credits.sql",import.meta.url),"utf8");
+    await db.exec(bonus); await db.exec(bonus);
+    const student="00000000-0000-0000-0000-000000000003";
+    await db.query("insert into auth.users values ($1)",[student]);
+    await as("service_role");
+    const {id:r1}=await first("select insert_student_review($1,$2) as id",[student,{display_name:"Anonymous Student",is_anonymous:true}]);
+    const {id:s1}=await first("select insert_student_resource($1,$2) as id",[student,{unit_code:"PHYS1001",university_slug:"usyd",title:"Notes",resource_type:"file",resource_category:"exams",submitter_name:"Anonymous Student"}]);
+    const counts=async()=>Object.values(await first("select * from my_contribution_counts()"));
+    await as("authenticated",student); await score(0,0); assert.deepEqual(await counts(),[1,0,1,0]);
+    await db.exec("reset role");
+    await db.query("update reviews set status='approved' where id=$1",[r1]);
+    await db.query("update resources set is_approved=true where id=$1",[s1]);
+    await as("authenticated",student); await score(5,10); assert.deepEqual(await counts(),[1,1,1,1]);
+    await db.exec("reset role");
+    assert.equal(Number((await first("select nightdesk_private.owner_credits($1) as c",[student])).c),15);
+    await db.query("update reviews set status='rejected' where id=$1",[r1]);
+    await as("authenticated",student); await score(0,10); assert.deepEqual(await counts(),[1,0,1,1]);
+    await as("anon"); await assert.rejects(first("select * from my_contribution_counts()"));
+    await db.exec("reset role");
+    console.log("Approval Credits passed: +5 review, +10 resource, removed on rejection, private counts.");
+  }
   console.log("Saved units passed: campus identity, duplicate saves, account isolation, removal and guest access.");
   console.log("Saved resources passed: account isolation, safe retries, removal, approval and guest access.");
   console.log("Credits passed: private ownership, atomic insert, guest isolation, weighted votes, retries, switching, moderation and deletion.");

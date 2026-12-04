@@ -58,7 +58,7 @@ const stories: Story[] = [
     Icon: Award,
     title: "Get credit for the advice you give.",
     paragraphs: [
-      "Sign in with Google before you post, and your reviews and study files start earning Credits. Every time another student marks one as helpful, your total goes up.",
+      "Sign in with Google before you post, and your reviews and study files start earning Credits: 5 for each approved review and 10 for each approved resource. Every time another student marks one as helpful, your total goes up.",
       "Your Credits show next to your name on every review you write, so the next person reading can tell you've helped people before. A helpful vote on a review is worth 1 Credit. On a study resource it's worth 2, because notes take longer to make.",
       "It's mostly for fun. Credits don't unlock anything. We might try leaderboards or giveaways one day, but not yet.",
     ],

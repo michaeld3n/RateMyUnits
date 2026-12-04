@@ -301,10 +301,12 @@ function ReviewCard({ review, theme, unitCode, pagePath }: { review: Review; the
 // ratings and reviews (search engines) and the catalogue isn't shipped to the browser.
 export default function UnitPageClient({
   unit,
+  degreeSlug,
   initialStats,
   initialReviews,
 }: {
   unit: Unit;
+  degreeSlug?: string;
   initialStats: ReviewStats | null;
   initialReviews: Review[];
 }) {
@@ -503,7 +505,7 @@ export default function UnitPageClient({
                   Degree
                 </p>
                 <Link 
-                  href={`/university/${universitySlug}/degree/${unit.faculty.toLowerCase().replace(/ & /g, '-').replace(/ /g, '-')}`}
+                  href={degreeSlug ? `/university/${universitySlug}/degree/${degreeSlug}` : `/university/${universitySlug}`}
                   className={`text-[9px] md:text-lg font-bold ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'} transition-colors cursor-pointer block underline decoration-1 underline-offset-1 leading-tight`}
                 >
                   {unit.faculty}

@@ -187,6 +187,7 @@ export default function FAQPage() {
 										>
 											<button
 												onClick={() => toggleQuestion(categoryIndex, questionIndex)}
+												aria-expanded={isOpen}
 												className={`w-full p-2.5 md:p-6 text-left flex items-center justify-between hover:bg-opacity-80 transition-colors cursor-pointer ${
 													theme === 'dark' ? 'hover:bg-slate-800/50' : 'hover:bg-gray-50'
 												}`}

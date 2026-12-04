@@ -31,6 +31,12 @@ const features = [
   },
 ];
 
+export const metadata = {
+  title: 'About',
+  description: 'What RateMyUnits is and why it exists.',
+  alternates: { canonical: '/about' },
+};
+
 export default function AboutPage() {
   return (
     <main className="about-page">

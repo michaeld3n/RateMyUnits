@@ -29,14 +29,18 @@ export function AccountProvider({children}:{children:ReactNode}){
     const client=supabase;
     if(!client){setLoading(false);setError('Supabase configuration is missing.');return}
     let generation=0;
+    let loadedFor='';
     const {data}=client.auth.onAuthStateChange((event,next)=>{
       // Token refreshes keep the same account: nothing to reload.
       if(event==='TOKEN_REFRESHED'){setSession(next);return}
+      // The library re-announces the same sign-in when a tab regains focus: keep what is on screen.
+      if(event==='SIGNED_IN'&&next&&next.user.id===loadedFor){setSession(next);return}
       const turn=++generation;
+      loadedFor='';
       setSession(next);setProfile(null);setError('');setLoading(!!next);
       if(next)setTimeout(async()=>{
         const result=await client.from('student_profiles').select('*').eq('user_id',next.user.id).maybeSingle();
-        if(turn===generation){setProfile(result.data);setError(result.error?'Your profile could not be loaded. Please retry.':'');setLoading(false)}
+        if(turn===generation){if(!result.error)loadedFor=next.user.id;setProfile(result.data);setError(result.error?'Your profile could not be loaded. Please retry.':'');setLoading(false)}
       },0);
     });
     return ()=>{generation++;data.subscription.unsubscribe()};
