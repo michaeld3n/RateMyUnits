@@ -178,7 +178,7 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
         unitName: unit.name,
         universitySlug: slug,
         
-        // Review code for raffle tracking
+        // Reference code for the confirmation and email copy
         reviewCode: reviewCode,
         
         // Ratings object

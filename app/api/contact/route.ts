@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { rateLimit } from '@/lib/rate-limit';
 
 const TOPICS: Record<string, string> = {
   bug: 'Bug report',
@@ -27,6 +28,9 @@ export async function POST(req: NextRequest) {
   for (const [key, max] of Object.entries(LIMITS))
     if (field(key as keyof typeof LIMITS).length > max)
       return NextResponse.json({ error: `Your ${key} is too long (max ${max} characters).` }, { status: 400 });
+
+  const limited = await rateLimit(req, 'contact');
+  if (limited) return limited;
 
   const key = process.env.RESEND_CONTACT_API_KEY || process.env.RESEND_API_KEY;
   if (!key) {

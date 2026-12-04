@@ -714,7 +714,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
                     <span className={`text-xs font-normal ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>(optional)</span>
                   </h4>
                   <p className={`text-xs mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-                    Drop your email if you&apos;d like to be included in future giveaways, prizes, or platform announcements. We&apos;ll never spam you.
+                    Drop your email if you&apos;d like to hear about platform announcements. We&apos;ll never spam you.
                   </p>
                   <input
                     type="email"

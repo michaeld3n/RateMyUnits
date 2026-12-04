@@ -10,7 +10,6 @@ import {AccountProvider} from "@/contexts/AccountContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { BackgroundProvider } from "@/contexts/BackgroundContext";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
-import SimpleAnalytics from "@/components/SimpleAnalytics";
 import Analytics from "@/components/Analytics";
 import MobileNotification from "@/components/MobileNotification";
 import CookieConsent from "@/components/CookieConsent";
@@ -144,7 +143,6 @@ export default function RootLayout({
         <ThemeProvider>
           <BackgroundProvider>
             <GoogleAnalytics />
-            <SimpleAnalytics />
             <Suspense fallback={null}>
               <Analytics />
             </Suspense>

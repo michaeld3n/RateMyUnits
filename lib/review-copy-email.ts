@@ -71,7 +71,7 @@ export function reviewCopyHtml(data: EmailReviewData): string {
                   <td align="center">
                     <p style="margin: 0 0 10px 0; font-size: 14px; color: #92400e; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Your Review Code</p>
                     <h2 style="margin: 0; font-size: 48px; color: #b45309; font-weight: bold; letter-spacing: 4px; font-family: 'Courier New', monospace;">${data.reviewCode}</h2>
-                    <p style="margin: 15px 0 0 0; font-size: 13px; color: #92400e;">🎉 Save this 10-digit code for our raffle draw!</p>
+                    <p style="margin: 15px 0 0 0; font-size: 13px; color: #92400e;">Keep this code as a reference for your review.</p>
                   </td>
                 </tr>
               </table>
@@ -214,7 +214,7 @@ export function reviewCopyHtml(data: EmailReviewData): string {
             <td style="background-color: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
               <p style="margin: 0 0 10px 0; font-size: 14px; color: #1f2937; font-weight: 600;">What happens next?</p>
               <p style="margin: 0 0 20px 0; font-size: 13px; color: #6b7280; line-height: 1.6;">
-                Your review is now pending moderation. Once approved, it will be visible to all students on RateMyUnits. You'll be automatically entered into our raffle draw!
+                Your review is now pending moderation. Once approved, it will be visible to all students on RateMyUnits.
               </p>
               <table cellpadding="0" cellspacing="0" style="margin: 0 auto;">
                 <tr>

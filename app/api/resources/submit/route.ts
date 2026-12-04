@@ -1,4 +1,5 @@
 import {submissionOwner} from '@/lib/submission-owner';
+import { rateLimit } from '@/lib/rate-limit';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
@@ -117,6 +118,8 @@ export async function POST(request: NextRequest) {
 
     const owner = await submissionOwner(request,supabase);
     if (owner instanceof NextResponse) return owner;
+    const limited = await rateLimit(request, 'resource', owner);
+    if (limited) return limited;
     const contentType = request.headers.get('content-type') || '';
     let file:File | null = null;
     let fields: Record<string, string | null | undefined>;

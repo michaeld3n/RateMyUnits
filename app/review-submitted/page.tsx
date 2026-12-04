@@ -14,7 +14,7 @@ export default function ReviewSubmittedPage() {
       note={{
         emoji: "📧",
         title: "Check Your Email",
-        text: "If you requested a copy, check your inbox (and spam folder) for your review details and raffle code!",
+        text: "If you requested a copy, check your inbox (and spam folder) for your review details and review code.",
       }}
     />
   );

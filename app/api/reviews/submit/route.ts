@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sendReviewCopy } from '@/lib/review-copy-email';
 import { submissionOwner } from '@/lib/submission-owner';
+import { rateLimit } from '@/lib/rate-limit';
 import { createClient } from '@supabase/supabase-js';
 
 // Server-side Supabase client using service role key to bypass RLS for trusted writes
@@ -53,7 +54,7 @@ interface ReviewSubmission {
   displayName?: string;
   isAnonymous: boolean;
   
-  // Review code for raffle
+  // Reference code shown on the confirmation and in the email copy
   reviewCode?: string;
 
   // Where to email a copy, if the student asked for one
@@ -138,6 +139,9 @@ export async function POST(request: NextRequest) {
       );
     }
     
+    const limited = await rateLimit(request, 'review', owner);
+    if (limited) return limited;
+
     // Handle photo upload if provided
     let photoUrl: string | null = null;
     
@@ -171,50 +175,21 @@ export async function POST(request: NextRequest) {
     }
     
     // First, get the unit's UUID from the database
-    let { data: unitData, error: unitError } = await supabase
+    const { data: unitData, error: unitError } = await supabase
       .from('units')
       .select('id')
       .eq('code', data.unitCode)
       .single();
     
-    // If unit doesn't exist, try to auto-create it
+    // Units are added to the database ahead of time; there is no automatic creation.
     if (unitError || !unitData) {
-      console.log(`Unit ${data.unitCode} not found, attempting auto-sync...`);
-      
-      // Call auto-sync endpoint
-      try {
-        const syncResponse = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3001'}/api/admin/auto-sync-unit`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            unitCode: data.unitCode,
-            universitySlug: data.universitySlug
-          })
-        });
-        
-        const syncResult = await syncResponse.json();
-        
-        if (syncResult.success && syncResult.unit) {
-          unitData = { id: syncResult.unit.id };
-          console.log(`✅ Auto-created unit ${data.unitCode}`);
-        } else {
-          return NextResponse.json(
-            { 
-              error: 'Unit not found in database',
-              message: `${data.unitCode} doesn't exist. Please add it to lib/data/${data.universitySlug}-units.ts first, or run the sync-units API.`
-            },
-            { status: 404 }
-          );
-        }
-      } catch (syncError) {
-        console.error('Auto-sync failed:', syncError);
-        return NextResponse.json(
-          { error: 'Unit not found in database' },
-          { status: 404 }
-        );
-      }
+      console.error(`Review submission: unit ${data.unitCode} is not in the database`);
+      return NextResponse.json(
+        { error: `${data.unitCode} isn’t open for reviews yet. Use the contact page to ask for it to be added.` },
+        { status: 404 }
+      );
     }
-    
+
     // Calculate overall rating server-side to ensure consistency (mean of 12 five-point components)
     // This ensures the overall rating is always exactly derived from the components
     const componentSum = 
