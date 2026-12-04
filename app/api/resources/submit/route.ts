@@ -1,4 +1,4 @@
-import {submissionOwner} from '@/lib/submission-owner';
+import { guestNameCheck, ownerDisplayName, submissionOwner } from '@/lib/submission-owner';
 import { rateLimit } from '@/lib/rate-limit';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
@@ -7,9 +7,9 @@ import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client
 // ── Server-side Supabase client (service role — bypasses RLS for trusted writes) ──
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  // The browser roles cannot write to resources (migration 16), so only the service key works here.
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null;
-  console.log('[resources/submit] using key role:', key.includes('service_role') ? 'service_role' : 'anon');
   return createClient(url, key, {
     auth: {
       autoRefreshToken: false,
@@ -105,7 +105,31 @@ function validateCommonFields(fields: Record<string, string | null | undefined>)
   if (!fields.submitterName || fields.submitterName.trim().length === 0) {
     return 'Submitter name is required';
   }
+  if (!/^[a-z0-9-]{2,60}$/.test(fields.universitySlug ?? '') || !/^[A-Za-z0-9]{2,20}$/.test(fields.unitCode ?? '')) {
+    return 'Invalid unit or university';
+  }
+  const limits: [string, number, string][] = [
+    ['title', 200, 'Title'], ['description', 2000, 'Description'], ['submitterName', 40, 'Name'],
+    ['submitterEmail', 200, 'Email'], ['content', 2000, 'Link'], ['fileName', 200, 'File name'],
+  ];
+  for (const [key, max, label] of limits) {
+    const value = fields[key];
+    if (value !== null && value !== undefined && (typeof value !== 'string' || value.length > max)) {
+      return `${label} is too long (max ${max} characters)`;
+    }
+  }
   return null;
+}
+
+// Only real Google Drive or Docs addresses, not any URL that merely mentions one.
+function isGoogleDriveLink(value: string | null | undefined) {
+  if (!value) return false;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === 'https:' && (url.hostname === 'drive.google.com' || url.hostname === 'docs.google.com');
+  } catch {
+    return false;
+  }
 }
 
 // ── POST handler ──────────────────────────────────────────────────────────────
@@ -159,6 +183,31 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: validationError }, { status: 400 });
     }
 
+    // Only units in the catalogue, matched within their own university.
+    const unit = await supabase
+      .from('units')
+      .select('id, universities!inner(slug)')
+      .eq('code', fields.unitCode!.toUpperCase().trim())
+      .eq('universities.slug', fields.universitySlug!.toLowerCase().trim())
+      .maybeSingle();
+    if (unit.error) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+    if (!unit.data) {
+      return NextResponse.json(
+        { error: `${fields.unitCode} isn’t open for resources yet. Use the contact page to ask for it to be added.` },
+        { status: 404 }
+      );
+    }
+
+    // Signed-in students post as their username (or Anonymous Student); guests may not borrow one.
+    if (owner) {
+      const name = await ownerDisplayName(supabase, owner, fields.submitterName!.trim() === 'Anonymous Student');
+      if (!name) return NextResponse.json({ error: 'Account service unavailable.' }, { status: 503 });
+      fields.submitterName = name;
+    } else {
+      const nameProblem = await guestNameCheck(supabase, fields.submitterName);
+      if (nameProblem) return nameProblem;
+    }
+
     if (fields.resourceType === 'file') {
       if (!file || file.size === 0) {
         return NextResponse.json({ error: 'No file provided' }, { status: 400 });
@@ -191,7 +240,7 @@ export async function POST(request: NextRequest) {
       uploadedFileUrl = R2_PUBLIC_URL ? `${R2_PUBLIC_URL}/${objectKey}` : null;
       uploadedFileName = file.name;
     } else if (fields.resourceType === 'google_drive') {
-      if (!fields.content || !/(?:drive|docs)\.google\.com/.test(fields.content)) {
+      if (!isGoogleDriveLink(fields.content)) {
         return NextResponse.json(
           { error: 'A valid Google Drive link is required' },
           { status: 400 }

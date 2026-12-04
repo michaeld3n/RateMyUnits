@@ -100,6 +100,21 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Stop other sites framing RateMyUnits (clickjacking) and trim what referrers reveal.
+  // The CSP only sets frame-ancestors; a full script policy would break AdSense and Analytics.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

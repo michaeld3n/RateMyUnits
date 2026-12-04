@@ -14,6 +14,11 @@
 | 5 | `/api/send-review-copy` let anyone choose the recipient and inject HTML. **Live** (b169a2b); the old address returns 404. |
 | 6 | No rate limiting on review, resource or contact submissions. **5 Dec: added locally, not pushed.** Needs migration 15; until then each server keeps its own count. |
 
+| 18 | **Anyone with the public key could edit units on the live site** (UPDATE on `units` succeeded in a rolled-back test, 5 Dec). Direct INSERT into `resources` and `units` also passes, and DELETE is granted on reviews, resources, units and universities. **Migration 16 fixes it; run it as soon as possible.** |
+| 19 | Next.js 16.2.6 had a critical advisory (middleware bypass, server-action DoS) and 8 other packages had advisories. **5 Dec: updated to 16.5.0 locally (`npm audit fix`, no major upgrades), not pushed.** |
+| 20 | Review and resource routes had no length limits, resources accepted any URL that mentioned drive.google.com, unit codes were matched across all universities, resource uploads did not check the unit exists, and guests (or signed-in students, on resources) could post under another student's username. **5 Dec: fixed locally, not pushed.** |
+| 21 | No clickjacking protection. **5 Dec: `X-Frame-Options`, `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy` added locally, not pushed.** |
+
 ## Search visibility (confirmed on the live site)
 | # | Problem |
 | --- | --- |
@@ -46,7 +51,8 @@
 - AdSense: remove ads from `/account/*`.
 - Copy the `.env` files privately to this Mac.
 - Migration 14: run by the owner (4 Dec); confirm Credits on the live site.
-- Run migration 15 (rate limits) in Supabase.
+- Run migration 16 (lock public writes) first, then migration 15 (rate limits), in Supabase.
+- Delete the test resource "Test notes" for ZZZZ9999 (id starts 25598164), created by mistake on 5 Dec. It is pending, so not visible.
 - Approve the force push that removes the Resend key from history; the other computer must re-clone afterwards.
 
 ## Later

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sendReviewCopy } from '@/lib/review-copy-email';
-import { submissionOwner } from '@/lib/submission-owner';
+import { guestNameCheck, submissionOwner } from '@/lib/submission-owner';
 import { rateLimit } from '@/lib/rate-limit';
 import { createClient } from '@supabase/supabase-js';
 
@@ -139,6 +139,35 @@ export async function POST(request: NextRequest) {
       );
     }
     
+    // Length and type limits, so one request cannot store an essay in every field.
+    const textLimits: [unknown, number, string][] = [
+      [data.reviewText, 10000, 'Review'],
+      [data.studyTips, 5000, 'Study tips'],
+      [data.displayName, 40, 'Display name'],
+      [data.gradeReceived, 20, 'Grade'],
+      [data.semester, 40, 'Semester'],
+      [data.reviewCode, 20, 'Review code'],
+      [data.unitCode, 20, 'Unit code'],
+      [data.universitySlug, 60, 'University'],
+    ];
+    for (const [value, max, label] of textLimits) {
+      if (value === undefined || value === null) continue;
+      if (typeof value !== 'string' || value.length > max)
+        return NextResponse.json({ error: `${label} is too long (max ${max} characters).` }, { status: 400 });
+    }
+    if (typeof data.reviewText !== 'string' || !data.reviewText.trim())
+      return NextResponse.json({ error: 'Please write a review.' }, { status: 400 });
+    if (data.year !== undefined && data.year !== null && (!Number.isInteger(data.year) || data.year < 2000 || data.year > 2100))
+      return NextResponse.json({ error: 'Invalid year.' }, { status: 400 });
+    if (data.photoFile !== undefined && (typeof data.photoFile !== 'string' || data.photoFile.length > 8_000_000))
+      return NextResponse.json({ error: 'Photo is too large (max about 6 MB).' }, { status: 400 });
+
+    // Guests may not post under a signed-in student's username.
+    if (!owner && !data.isAnonymous) {
+      const nameProblem = await guestNameCheck(supabase, data.displayName);
+      if (nameProblem) return nameProblem;
+    }
+
     const limited = await rateLimit(request, 'review', owner);
     if (limited) return limited;
 
@@ -174,12 +203,13 @@ export async function POST(request: NextRequest) {
       }
     }
     
-    // First, get the unit's UUID from the database
+    // Get the unit's UUID, matched within its own university (codes can repeat across universities).
     const { data: unitData, error: unitError } = await supabase
       .from('units')
-      .select('id')
+      .select('id, universities!inner(slug)')
       .eq('code', data.unitCode)
-      .single();
+      .eq('universities.slug', data.universitySlug)
+      .maybeSingle();
     
     // Units are added to the database ahead of time; there is no automatic creation.
     if (unitError || !unitData) {
