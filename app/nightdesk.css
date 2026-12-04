@@ -326,14 +326,15 @@ a:hover .campus-landscape {transform:scale(1.035)}
 .story-links {display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap;margin-top:20px}
 .story-links a {font-size:.9rem;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .story-links a:first-child {background:var(--raised);border-radius:8px;padding:9px 14px;text-decoration:none}
-.about-cover {min-height:clamp(270px,39vw,485px);display:flex;align-items:flex-end;isolation:isolate;position:relative;background:#191820}
+.about-cover {min-height:clamp(170px,19vw,250px);display:flex;align-items:center;isolation:isolate;position:relative;background:#191820}
 .about-cover img {z-index:-2}
 .about-cover::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#111020eb,transparent 95%),linear-gradient(90deg,#18152788,transparent)}
-.about-cover>div {width:min(1290px,100%);margin:0 auto;padding:32px clamp(22px,4vw,64px);color:white}
+.about-cover>div {width:min(1290px,100%);margin:0 auto;padding:20px clamp(22px,4vw,64px);color:white}
 .about-cover p {font-weight:650;color:#e1d3ff;margin-bottom:12px}
 .about-cover h1 {max-width:16ch;font-size:clamp(38px,6vw,88px);line-height:.98;font-weight:700}
 .about-cover h1 span {color:#ddcaff}
 .about-body>section {padding-block:clamp(25px,4vw,62px);border-bottom:1px solid var(--edge)}
+.about-body>section:first-child {padding-top:clamp(18px,2vw,28px)}
 .about-chapter {display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2.3fr);gap:clamp(15px,3vw,48px)}
 .about-chapter :is(p:first-child,h2+p) {margin:0}
 .about-chapter .nd-primary {margin-top:20px}
@@ -883,18 +884,6 @@ a.uni-hero-eyebrow:hover {text-decoration:underline}
 .appeal-skip {padding:9px 14px;border:1px solid var(--edge);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
 .appeal-skip:hover {border-color:var(--accent)}
 
-/* Home: open unit results (components/nightdesk/OpenUnits.tsx) */
-.open-units {width:min(100%,1440px);margin:auto;padding:clamp(28px,5vw,72px) clamp(18px,5vw,80px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(22px,4vw,64px);align-items:start;border-bottom:1px solid var(--edge)}
-.open-units-kicker {font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
-.open-units h2 {font-size:clamp(26px,3.2vw,42px);line-height:1.1;font-weight:680;letter-spacing:-.045em;margin:0 0 16px;color:var(--ink)}
-.open-units-intro p:not(.open-units-kicker) {color:var(--muted);max-width:62ch;margin:0 0 12px;line-height:1.6}
-.open-units-points {display:grid;gap:12px;margin:0;padding:0;list-style:none}
-.open-units-points li {display:grid;grid-template-columns:auto 1fr;column-gap:14px;padding:18px;border:1px solid var(--edge);border-radius:14px;background:var(--surface)}
-.open-units-points svg {grid-row:span 2;color:var(--accent);width:22px;height:22px;margin-top:2px}
-.open-units-points strong {color:var(--ink);font-weight:650}
-.open-units-points span {color:var(--muted);font-size:14px;line-height:1.5}
-.open-units-points a {color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-@media(max-width:860px){.open-units{grid-template-columns:1fr}}
 
 .unit-seo-line {margin:0;font-size:13px;color:var(--muted)}
 
@@ -1202,3 +1191,25 @@ main.unit-scope h2.unit-name {font-size:clamp(17px,1.9vw,23px)!important;line-he
   .nd-page .uni-hero .uni-hero-description {display:none}
 }
 .credits-panel dd.contribution-approved {font-size:13px;font-weight:500;color:var(--muted)}
+
+/* Smaller type on the information pages (desktop). Ads keep their own size. */
+@media(min-width:761px){
+  .about-cover,.about-body>section,.guide-page>:not(:has(ins)),.contact-page>*,main[data-format]:not(.guide-page)>div>:not(:has(ins)){zoom:.8}
+}
+@media(min-width:1000px){.about-pillars>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* About: less space between "The idea" and the next section. */
+.about-body>section.about-chapter:first-child {padding-bottom:clamp(12px,1.5vw,22px)}
+.about-body>section.about-pillars {padding-top:clamp(18px,2vw,28px)}
+/* Explore: a smaller "request a university or unit" box. */
+.explore-request{zoom:.82}
+/* Calmer page titles on desktop (university, degree and home heroes keep their own). */
+@media(min-width:761px){
+  .nd-page h1,.nd-shell [data-format] h1,.nd-shell .join-page h1,.nd-shell .resource-form-page h1,.nd-shell [data-format] .legacy-head h1{font-size:clamp(26px,2.3vw,36px)!important;line-height:1.1}
+  .nd-page h2:not(.contact-subhead),.nd-shell [data-format] h2,.nd-shell .join-page h2,.nd-shell .resource-form-page h2{font-size:clamp(18px,1.5vw,23px)!important}
+  .nd-page .uni-hero h1{font-size:clamp(28px,3.8vw,50px)!important}
+  .join-page>*{zoom:.84}
+  .account-page>*:not(:has(ins)),.saves-page>*:not(:has(ins)){zoom:.88}
+}
+/* Home: the bottom ad takes no room until AdSense actually fills it, so an empty slot leaves no gap. */
+.home-ad:not(:has(ins[data-ad-status="filled"])){height:0;overflow:hidden;padding-block:0}
+.home-page .home-stories{padding-bottom:clamp(24px,3vw,40px)}

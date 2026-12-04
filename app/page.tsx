@@ -6,7 +6,6 @@ import AdUnit from "@/components/AdUnit";
 import { AD_SLOTS } from "@/lib/ads";
 import TopReviews from "@/components/nightdesk/TopReviews";
 import { getSiteTotals } from "@/lib/site-stats";
-import OpenUnits from "@/components/nightdesk/OpenUnits";
 
 export const revalidate = 60;
 export const metadata = { alternates: { canonical: "/" } };
@@ -17,7 +16,6 @@ export default async function Home() {
   return (
     <main className="home-page">
       <HomeBanner aside={<TopReviews />} unitCount={allUnits.length} reviewCount={totals.reviews} resourceCount={totals.resources} />
-      <OpenUnits />
       <HomeFeed />
       <HomeContributions />
       <section className="home-ad" aria-label="Advertisement">
