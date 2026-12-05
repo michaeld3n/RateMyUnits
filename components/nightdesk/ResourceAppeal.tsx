@@ -12,16 +12,29 @@ const ONE_DAY = 24 * 60 * 60 * 1000;
 export default function ResourceAppeal({ unitCode, submitHref }: { unitCode: string; submitHref: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
 
+  // Opens the first time the student scrolls down the page, not on load, so the
+  // resources show first (and page-speed tools measure the page, not the dialog).
   useEffect(() => {
     try {
       const last = Number(localStorage.getItem(SEEN_KEY) || 0);
       if (Date.now() - last < ONE_DAY) return;
-      localStorage.setItem(SEEN_KEY, String(Date.now()));
     } catch {
       return; // Private mode or storage blocked: don't risk showing it on every page.
     }
-    const timer = setTimeout(() => dialog.current?.showModal(), 350);
-    return () => clearTimeout(timer);
+    // A short page may not scroll at all; there a wheel or swipe gesture counts.
+    const events = ["scroll", "wheel", "touchmove"] as const;
+    const stop = () => events.forEach((e) => window.removeEventListener(e, onScroll));
+    function onScroll() {
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      if (room > 40 && window.scrollY < Math.min(120, room / 2)) return;
+      stop();
+      try {
+        localStorage.setItem(SEEN_KEY, String(Date.now()));
+      } catch {}
+      if (!dialog.current?.open) dialog.current?.showModal();
+    }
+    events.forEach((e) => window.addEventListener(e, onScroll, { passive: true }));
+    return stop;
   }, []);
 
   const close = () => dialog.current?.close();
