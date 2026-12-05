@@ -50,7 +50,7 @@ export default function UniversityHero({
   return (
     <section className={`uni-hero is-${variant}`} aria-labelledby="uni-hero-title">
       <div className="uni-hero-cover">
-        {photo && <Image src={photo} alt="" fill priority sizes="(max-width: 760px) 100vw, 1200px" />}
+        {photo && <Image src={photo} alt="" fill preload loading="eager" fetchPriority="high" sizes="(max-width: 760px) 100vw, 1200px" />}
         <span className="uni-hero-logo">
           <img src={`/images/universities/${slug}-logo.webp`} alt={`${name} logo`} />
         </span>

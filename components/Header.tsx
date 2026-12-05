@@ -181,7 +181,7 @@ export default function Header() {
           aria-label="RateMyUnits home"
           inert={homeOpen}
         >
-          <img src="/rmu-mark-180.png" width="36" height="36" alt="" />
+          <img src="/rmu-mark-120.webp" width="36" height="36" alt="" />
         </Link>
         <button
           ref={trigger}

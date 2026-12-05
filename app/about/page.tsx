@@ -33,7 +33,9 @@ export default function AboutPage() {
           src="/images/universities/img-9.jpg"
           alt=""
           fill
-          priority
+          preload
+          loading="eager"
+          fetchPriority="high"
           sizes="100vw"
         />
         <div>

@@ -72,7 +72,9 @@ export default function HomeBanner({ aside, unitCount, reviewCount, resourceCoun
                 alt=""
                 fill
                 sizes="100vw"
-                priority={i === firstSlide}
+                preload={i === firstSlide}
+                loading={i === firstSlide ? "eager" : undefined}
+                fetchPriority={i === firstSlide ? "high" : undefined}
                 className={i === index ? "current" : ""}
                 style={{ animationPlayState: playing ? "running" : "paused" }}
               />
@@ -83,7 +85,7 @@ export default function HomeBanner({ aside, unitCount, reviewCount, resourceCoun
         <div className="landing-main">
         <div className="landing-intro">
           <div className="landing-brand">
-            <img src="/rmu-mark-180.png" alt="" />
+            <img src="/rmu-mark-120.webp" width="60" height="60" alt="" />
             RateMyUnits
           </div>
           <h1 id="home-title" aria-label="Discover your next unit.">

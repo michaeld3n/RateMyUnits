@@ -8,6 +8,7 @@ import { AD_SLOTS } from '@/lib/ads';
 import { useEffect, useState } from 'react';
 
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -33,7 +34,7 @@ const universities: Record<string, { name: string; logo: string }> = {
   },
 };
 
-interface Resource {
+export interface Resource {
   id: string;
   unit_code: string;
   university_slug: string;
@@ -276,7 +277,7 @@ function ResourceCard({
 // ─── Page ─────────────────────────────────────────────────────────────────────
 // The server page looks up this one unit and passes it in, so the browser never
 // downloads the full unit catalogue.
-export default function ResourcesPageClient({ unit: unit_ }: { unit: Unit }) {
+export default function ResourcesPageClient({ unit: unit_, initialResources }: { unit: Unit; initialResources?: Resource[] | null }) {
   const params = useParams();
   const { theme } = useTheme();
   const universitySlug = params.university as string;
@@ -285,14 +286,16 @@ export default function ResourcesPageClient({ unit: unit_ }: { unit: Unit }) {
   const unit = unit_;
   const university = universities[universitySlug];
 
-  const [resources, setResources] = useState<Resource[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Resources come from the server when it could load them, so the list is in the first paint.
+  const [resources, setResources] = useState<Resource[]>(initialResources ?? []);
+  const [loading, setLoading] = useState(!initialResources);
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [sortField, setSortField] = useState<'likes' | 'date'>('likes');
   const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
   const [visibleCount, setVisibleCount] = useState(5);
 
   useEffect(() => {
+    if (initialResources) return;
     async function fetchResources() {
       if (!unit || !supabase) {
         setLoading(false);
@@ -313,7 +316,7 @@ export default function ResourcesPageClient({ unit: unit_ }: { unit: Unit }) {
       }
     }
     fetchResources();
-  }, [unit, universitySlug]);
+  }, [unit, universitySlug, initialResources]);
 
   const filtered = filterCategory === 'all'
     ? resources
@@ -427,8 +430,10 @@ export default function ResourcesPageClient({ unit: unit_ }: { unit: Unit }) {
                 </p>
               </div>
               <Link href={`/university/${universitySlug}`}>
-                <img
+                <Image
                   src={university.logo}
+                  width={80}
+                  height={80}
                   alt={university.name}
                   className="w-10 h-10 md:w-20 md:h-20 object-cover rounded-md md:rounded-lg ml-1.5 md:ml-4 cursor-pointer hover:opacity-80 transition-opacity"
                 />
@@ -443,10 +448,11 @@ export default function ResourcesPageClient({ unit: unit_ }: { unit: Unit }) {
             {/* Category dropdown */}
             <div className="w-[200px] shrink-0">
               <label className={`block text-xs font-bold uppercase tracking-wider mb-1.5 ${
-                theme === 'dark' ? 'text-gray-500' : 'text-gray-400'
-              }`}>Category</label>
+                theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
+              }`} htmlFor="resource-category">Category</label>
               <div className="relative">
                 <select
+                  id="resource-category"
                   value={filterCategory}
                   onChange={e => { setFilterCategory(e.target.value); setVisibleCount(5); }}
                   className={`w-full appearance-none rounded-lg px-3 py-2 pr-8 text-sm font-medium outline-none cursor-pointer ${
@@ -471,10 +477,11 @@ export default function ResourcesPageClient({ unit: unit_ }: { unit: Unit }) {
             {/* Sort field dropdown */}
             <div className="w-[150px] shrink-0">
               <label className={`block text-xs font-bold uppercase tracking-wider mb-1.5 ${
-                theme === 'dark' ? 'text-gray-500' : 'text-gray-400'
-              }`}>Sort by</label>
+                theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
+              }`} htmlFor="resource-sort">Sort by</label>
               <div className="relative">
                 <select
+                  id="resource-sort"
                   value={sortField}
                   onChange={e => { setSortField(e.target.value as 'likes' | 'date'); setVisibleCount(5); }}
                   className={`w-full appearance-none rounded-lg px-3 py-2 pr-8 text-sm font-medium outline-none cursor-pointer ${
@@ -495,10 +502,11 @@ export default function ResourcesPageClient({ unit: unit_ }: { unit: Unit }) {
             {/* Asc/Desc dropdown */}
             <div className="w-[140px] shrink-0">
               <label className={`block text-xs font-bold uppercase tracking-wider mb-1.5 ${
-                theme === 'dark' ? 'text-gray-500' : 'text-gray-400'
-              }`}>Order</label>
+                theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
+              }`} htmlFor="resource-order">Order</label>
               <div className="relative">
                 <select
+                  id="resource-order"
                   value={sortDir}
                   onChange={e => { setSortDir(e.target.value as 'desc' | 'asc'); setVisibleCount(5); }}
                   className={`w-full appearance-none rounded-lg px-3 py-2 pr-8 text-sm font-medium outline-none cursor-pointer ${

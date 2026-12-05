@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import AdUnit from '@/components/AdUnit';
 import AdRails from '@/components/AdRails';
 import { AD_SLOTS } from '@/lib/ads';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Flag } from 'lucide-react';
 import { reportHref } from '@/lib/report-link';
@@ -460,8 +461,10 @@ export default function UnitPageClient({
                 </p>
               </div>
               <Link href={`/university/${universitySlug}`}>
-                <img 
-                  src={university.logo} 
+                <Image
+                  src={university.logo}
+                  width={80}
+                  height={80}
                   alt={university.name}
                   className="w-10 h-10 md:w-20 md:h-20 object-cover rounded-md md:rounded-lg ml-1.5 md:ml-4 cursor-pointer hover:opacity-80 transition-opacity"
                 />

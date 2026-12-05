@@ -50,6 +50,7 @@ export default function UniversityCard({
                 src={imageUrl}
                 alt={`${name} logo`}
                 fill
+                sizes="128px"
                 className="object-cover"
               />
             </div>
