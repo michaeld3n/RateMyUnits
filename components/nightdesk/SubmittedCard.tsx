@@ -13,7 +13,7 @@ export default function SubmittedCard({
   firstStep: { emoji: string; label: string };
   thanks: ReactNode;
   /** A fixed note, or a component that decides its own note (and may render nothing). */
-  note: { emoji: string; title: string; text: string } | ReactNode;
+  note?: { emoji: string; title: string; text: string } | ReactNode;
 }) {
   const steps = [
     { ...firstStep, tone: "tone-blue" },

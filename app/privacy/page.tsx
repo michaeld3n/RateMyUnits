@@ -56,7 +56,6 @@ export default function PrivacyPolicyPage() {
               </h3>
               <ul className="list-disc list-inside space-y-1 md:space-y-2 mb-2 md:mb-4">
                 <li><strong>Review Content:</strong> Your ratings, comments, and unit feedback (posted under your username or anonymously)</li>
-                <li><strong>Email (Optional):</strong> If you want a copy of your review emailed to you</li>
                 <li><strong>Verification (Sometimes):</strong> Student ID or transcript to verify you took the unit (deleted within 30 days)</li>
               </ul>
 

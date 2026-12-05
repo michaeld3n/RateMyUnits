@@ -1,5 +1,4 @@
 import SubmittedCard from "@/components/nightdesk/SubmittedCard";
-import ReviewCopyNote from "@/components/nightdesk/ReviewCopyNote";
 
 // A thank-you screen: no reason for search engines to list it.
 export const metadata = { title: "Review submitted", robots: { index: false, follow: true } };
@@ -15,7 +14,6 @@ export default function ReviewSubmittedPage() {
           informed decisions and better prepare for their units.
         </>
       }
-      note={<ReviewCopyNote />}
     />
   );
 }

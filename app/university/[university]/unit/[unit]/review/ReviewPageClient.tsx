@@ -211,11 +211,6 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
   const displayName=profile?.username || guestName;
   const [useAnonymous, setUseAnonymous] = useState(false);
   
-  // Email copy preferences
-  const [sendEmailCopy, setSendEmailCopy] = useState(false);
-  // Optional section: neither answer is preselected, so it isn't ticked off untouched.
-  const [emailCopyChosen, setEmailCopyChosen] = useState(false);
-  const [copyEmail, setCopyEmail] = useState('');
   const [fileError, setFileError] = useState('');
   const [submitError, setSubmitError] = useState('');
   const [gradeReceived, setGradeReceived] = useState('');
@@ -306,7 +301,7 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
         unitName: unit.name,
         universitySlug: slug,
         
-        // Reference code for the confirmation and email copy
+        // Reference code kept with the review
         reviewCode: reviewCode,
         
         // Ratings object
@@ -342,9 +337,6 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
         // Display name
         displayName: useAnonymous ? 'Anonymous Student' : displayName,
         isAnonymous: useAnonymous,
-
-        // The server emails the copy after saving the review
-        emailCopyTo: sendEmailCopy ? copyEmail.trim() || undefined : undefined
       };
 
       console.log('Submitting review to API:', reviewData);
@@ -377,11 +369,6 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
       const result = await response.json();
       console.log('Review submitted successfully:', result);
 
-
-      // Tell the thank-you page whether the email copy went out.
-      try {
-        sessionStorage.setItem('rmu-review-copy', sendEmailCopy ? (result.emailSent ? 'sent' : 'failed') : 'none');
-      } catch {}
       router.push('/review-submitted');
     } catch (error) {
       console.error('Error submitting review:', error);
@@ -478,11 +465,6 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
 
   const isGuidelinesComplete = () => {
     return guidelinesAccepted;
-  };
-
-  const isEmailCopyComplete = () => {
-    // Complete if they chose "no" OR if they chose "yes" and provided an email
-    return emailCopyChosen && (!sendEmailCopy || copyEmail.trim() !== '');
   };
 
   const getFilledDimensionsCount = () => {
@@ -757,7 +739,6 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
               ['byline','Byline',isNameSectionComplete()],
               ['ratings','Ratings',isDimensionRatingsComplete()],
               ['experience','Experience',isSemesterYearComplete()],
-              ['copy','Email copy',isEmailCopyComplete()],
               ['agreement','Agreement',isGuidelinesComplete()],
             ] as const).map(([id,label,done])=><a href={'#'+id} key={id} data-complete={done || undefined}>{done && <span aria-hidden="true">✓ </span>}{label}{done && <span className="sr-only"> (complete)</span>}</a>)}</nav>
             <form className="nd-review-form" onSubmit={handleSubmit}>
@@ -1400,77 +1381,6 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
                         : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'
                     } focus:outline-none focus:border-blue-500 transition-colors`}
                   />
-                </div>
-              </div>
-
-              {/* Email Copy Section */}
-              <div id="copy" data-section data-complete={isEmailCopyComplete() || undefined} className={`p-4 md:p-6 rounded-xl mb-4 md:mb-6 border-2 transition-all ${
-                isEmailCopyComplete()
-                  ? theme === 'dark' ? 'bg-green-900/20 border-green-500' : 'bg-green-50 border-green-500'
-                  : theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-gray-50 border-gray-300'
-              }`}>
-                <h2 className={`text-sm md:text-xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  Get a copy (Optional)
-                </h2>
-                <p className={`text-sm mb-3 md:mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                  We'll email your review and its review code right after you submit.
-                </p>
-
-                <div className="flex items-center gap-3 mb-3 md:mb-4">
-                  <input
-                    type="radio"
-                    id="sendCopy"
-                    name="emailCopy"
-                    checked={sendEmailCopy}
-                    onChange={() => {
-                      setSendEmailCopy(true);
-                      setEmailCopyChosen(true);
-                    }}
-                    className="w-4 h-4 md:w-5 md:h-5 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
-                  />
-                  <label htmlFor="sendCopy" className={`flex-1 cursor-pointer ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
-                    <span className="text-sm md:text-base font-semibold">Yes, send me a copy of my review</span>
-                  </label>
-                </div>
-                
-                {sendEmailCopy && (
-                  <div className="ml-8">
-                    <label className={`block text-sm font-bold mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      value={copyEmail}
-                      onChange={(e) => setCopyEmail(e.target.value)}
-                      placeholder="your.email@example.com"
-                      className={`w-full px-4 py-3 rounded-lg border-2 text-sm md:text-base ${
-                        theme === 'dark'
-                          ? 'bg-slate-900 border-slate-700 text-white placeholder-gray-500'
-                          : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'
-                      } focus:outline-none focus:border-blue-500`}
-                    />
-                    <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                      We&apos;ll send you a summary of your review once it&apos;s submitted for moderation
-                    </p>
-                  </div>
-                )}
-                
-                <div className="flex items-center gap-3">
-                  <input
-                    type="radio"
-                    id="noSendCopy"
-                    name="emailCopy"
-                    checked={emailCopyChosen && !sendEmailCopy}
-                    onChange={() => {
-                      setSendEmailCopy(false);
-                      setEmailCopyChosen(true);
-                      setCopyEmail('');
-                    }}
-                    className="w-4 h-4 md:w-5 md:h-5 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
-                  />
-                  <label htmlFor="noSendCopy" className={`flex-1 cursor-pointer ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
-                    <span className="text-sm md:text-base font-semibold">No, don&apos;t send me a copy</span>
-                  </label>
                 </div>
               </div>
 
