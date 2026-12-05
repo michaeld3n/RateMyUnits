@@ -1,6 +1,6 @@
 export const metadata = {
   title: 'Work With Us',
-  description: 'Partner or volunteer with RateMyUnits.',
+  description: 'Volunteer with RateMyUnits in marketing, content, design or development, or partner with us to help students choose their university units.',
   alternates: { canonical: '/work-with-us' },
 };
 

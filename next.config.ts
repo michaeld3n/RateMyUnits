@@ -100,6 +100,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // The old region pages (pre-redesign styling, unchecked statistics) now live inside Explore.
+  async redirects() {
+    return [
+      { source: "/regions", destination: "/explore", permanent: true },
+      { source: "/region/:name", destination: "/explore", permanent: true },
+    ];
+  },
   // Stop other sites framing RateMyUnits (clickjacking) and trim what referrers reveal.
   // The CSP only sets frame-ancestors; a full script policy would break AdSense and Analytics.
   async headers() {

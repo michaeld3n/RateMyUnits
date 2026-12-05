@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { Unit } from "@/lib/units-data";
+import { SHARE_IMAGE } from "@/lib/share-image";
 
 // Search titles and descriptions for unit pages. Students search "BUSS1030",
 // "BUSS1030 usyd", "BUSS1030 reviews" or "BUSS1030 notes", so the unit code leads
@@ -29,13 +30,13 @@ export function unitMetadata(uniSlug: string, unit: Unit | null, kind: UnitPageK
   const page = {
     reviews: {
       path: base,
-      title: `${code} Student Reviews & Free Study Notes · ${unit.name} (${uni.shortName})`,
-      description: `Is ${code} hard? Read honest student reviews of ${code} ${unit.name} at the ${uni.name}: workload, difficulty, teaching, assessments and exam tips, rated out of 10. Plus free ${code} study notes shared by students.`,
+      title: `${code} Reviews & Study Notes · ${unit.name} (${uni.shortName})`,
+      description: `Is ${code} hard? Student reviews of ${code} ${unit.name} at ${uni.shortName}: workload, difficulty, teaching and exam tips rated out of 10, plus free study notes.`,
     },
     resources: {
       path: `${base}/resources`,
-      title: `${code} Free Study Notes, Past Exams & Resources · ${unit.name} (${uni.shortName})`,
-      description: `Free ${code} study notes, summaries, practice exams and assignment help for ${unit.name} at the ${uni.name}, shared by students. No paywall, no account needed.`,
+      title: `${code} Free Study Notes & Past Exams · ${unit.name} (${uni.shortName})`,
+      description: `Free ${code} notes, summaries and practice exams for ${unit.name} at ${uni.shortName}, shared by students. No paywall, no account needed.`,
     },
     "write-review": {
       path: `${base}/review`,
@@ -52,7 +53,8 @@ export function unitMetadata(uniSlug: string, unit: Unit | null, kind: UnitPageK
   // Forms are useful to visitors but shouldn't compete with the unit page in search.
   const indexable = kind === "reviews" || kind === "resources";
   return {
-    title: page.title,
+    // The unit layout uses the "reviews" entry; its template keeps " | RateMyUnits" on the pages below it.
+    title: kind === "reviews" ? { default: page.title, template: "%s | RateMyUnits" } : page.title,
     description: page.description,
     keywords: [
       code,
@@ -68,7 +70,7 @@ export function unitMetadata(uniSlug: string, unit: Unit | null, kind: UnitPageK
     ],
     alternates: { canonical: page.path },
     robots: indexable ? undefined : { index: false, follow: true },
-    openGraph: { title: page.title, description: page.description, url: BASE_URL + page.path, siteName: "RateMyUnits", type: "website" },
-    twitter: { card: "summary", title: page.title, description: page.description },
+    openGraph: { title: page.title, description: page.description, url: BASE_URL + page.path, siteName: "RateMyUnits", type: "website", images: [SHARE_IMAGE] },
+    twitter: { card: "summary_large_image", title: page.title, description: page.description, images: [SHARE_IMAGE.url] },
   };
 }

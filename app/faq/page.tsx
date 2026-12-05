@@ -1,292 +1,209 @@
-'use client';
+import Link from "next/link";
+import AdUnit from "@/components/AdUnit";
+import { AD_SLOTS } from "@/lib/ads";
 
-import { useTheme } from '@/contexts/ThemeContext';
+export const metadata = {
+  title: "Frequently Asked Questions",
+  description:
+    "Answers about RateMyUnits: writing unit reviews, how scores out of 10 work, free study resources, optional student accounts, Credits, saves and moderation.",
+  alternates: { canonical: "/faq" },
+};
 
+type Faq = { q: string; a: string[] };
 
-import { motion } from 'framer-motion';
-import { useState } from 'react';
-import AdUnit from '@/components/AdUnit';
-import { AD_SLOTS } from '@/lib/ads';
-
-const faqs = [
-	{
-		category: 'General Questions',
-		questions: [
-			{
-				q: 'What is RateMyUnits?',
-				a: "RateMyUnits is a student-driven platform where university students can share honest, transparent reviews about the units (courses/subjects) they've taken. We help students make informed decisions about their academic journey by providing real experiences from past students.",
-			},
-			{
-				q: 'Is RateMyUnits free to use?',
-				a: 'Yes! RateMyUnits is completely free for all students. You can browse reviews, submit your own reviews, and access all features without any cost.',
-			},
-			{
-				q: 'Which universities are supported?',
-				a: "We currently support the University of Sydney (USYD), University of Auckland (UoA), and University of Western Australia (UWA). We're actively working to add more universities across Australia and New Zealand.",
-			},
-		],
-	},
-	{
-		category: 'About Reviews',
-		questions: [
-			{
-				q: 'How do I submit a review?',
-				a: "Navigate to the unit page you want to review, click 'Write a Review,' and fill out the review form. You'll rate the unit across 12 different components covering academics and student experience, and can add additional comments about your overall experience.",
-			},
-			{
-				q: "Can I review a unit I'm currently taking?",
-				a: "Yes! You can review units you're currently enrolled in or have completed in the past. Your current perspective can be valuable for future students.",
-			},
-			{
-				q: 'Are reviews anonymous?',
-				a: "You can write a guest review under a display name or as Anonymous Student. Signed-in reviewers can use their RateMyUnits username. Your account email is private. However, we do moderate reviews to ensure they follow our Community Guidelines.",
-			},
-			{
-				q: 'Can I edit or delete my review after submitting?',
-				a: "Currently, reviews cannot be edited or deleted once submitted. Please make sure you're satisfied with your review before submitting. If you need to remove a review, please contact us through our Contact page.",
-			},
-		],
-	},
-	{
-		category: 'Rating System',
-		questions: [
-			{
-				q: 'How does the rating system work?',
-				a: "Our comprehensive rating system consists of 12 individual components that capture every aspect of the unit experience:\n\n📚 Academics (6 components):\n• Teaching Quality\n• Course Content\n• Assessment Fairness\n• Resources & Materials\n• Feedback Quality\n• Learning Outcomes\n\n✨ Student Experience (6 components):\n• Workload\n• Difficulty\n• Engagement\n• Organisation\n• Support Services\n• Overall Satisfaction\n\nThe Overall Rating you see is automatically calculated as an average of all 12 components. We believe these 12 aspects comprehensively capture everything important about a unit, from academic quality to student wellbeing.",
-			},
-			{
-				q: 'Why 12 rating components?',
-				a: "We designed our 12-component system to be thorough yet balanced. Six components focus on academic quality (teaching, content, assessment, etc.), while six focus on student experience (workload, difficulty, support, etc.). This ensures reviews capture both educational value and student wellbeing, giving you a complete picture of what to expect.",
-			},
-			{
-				q: 'What do the different ratings mean?',
-				a: '⭐⭐⭐⭐⭐ (5.0) - Excellent\n⭐⭐⭐⭐ (4.0+) - Very Good\n⭐⭐⭐ (3.0+) - Good\n⭐⭐ (2.0+) - Fair\n⭐ (1.0+) - Poor\n\nThese ratings are based on the aggregate of all 12 component scores.',
-			},
-		],
-	},
-	{
-		category: 'Content & Moderation',
-		questions: [
-			{
-				q: 'Are reviews moderated?',
-				a: "Yes, all reviews go through a moderation process to ensure they comply with our Community Guidelines. We check for inappropriate content, spam, and ensure reviews are constructive and helpful.",
-			},
-			{
-				q: 'What happens if I see an inappropriate review?',
-				a: "If you see a review that violates our Community Guidelines, please report it through our Contact page with details about the specific review and issue.",
-			},
-			{
-				q: 'Can I report fake or misleading reviews?',
-				a: "Yes, if you believe a review is fake, misleading, or violates our guidelines, please contact us with specific details and we'll investigate.",
-			},
-		],
-	},
-	{
-		category: 'Technical Questions',
-		questions: [
-			{
-				q: 'Do you use cookies?',
-				a: "Yes, we use cookies for analytics purposes (Google Analytics) to improve our service. You can accept or decline cookies through the cookie consent banner that appears on your first visit. If you decline, no analytics cookies will be stored or used.",
-			},
-			{
-				q: 'Is my data secure?',
-				a: "Yes, we take data security seriously. All data is stored securely using Supabase, and we follow industry best practices. Read our Privacy Policy for more details.",
-			},
-			{
-				q: "Why isn't my university listed?",
-				a: "We're actively expanding! If your university isn't listed yet, please contact us and let us know you're interested. We prioritize based on student demand.",
-			},
-		],
-	},
-	{
-		category: 'Getting Involved',
-		questions: [
-			{
-				q: 'Can I help contribute to RateMyUnits?',
-				a: "Absolutely! We're always looking for passionate students to join our team. Check out our Work With Us page to learn about opportunities in marketing, content creation, design, and development.",
-			},
-			{
-				q: 'How can I request a new feature?',
-				a: "We love hearing from our community! Contact us through our Contact page with your feature suggestions, and we'll consider them for future updates.",
-			},
-			{
-				q: 'Can I partner with RateMyUnits?',
-				a: "We're open to partnerships that benefit students! Please reach out through our Contact page with partnership proposals.",
-			},
-		],
-	},
+const sections: { title: string; tone: string; items: Faq[] }[] = [
+  {
+    title: "General",
+    tone: "tone-blue",
+    items: [
+      {
+        q: "What is RateMyUnits?",
+        a: [
+          "A free site where university students review the units they have taken and share study resources, so the next cohort knows what to expect before they enrol.",
+          "Universities collect end-of-unit surveys, but those stay private. RateMyUnits makes that experience public, written by students for students.",
+        ],
+      },
+      {
+        q: "Is it free?",
+        a: ["Yes. Reading reviews, writing reviews, downloading study resources and sharing your own are all free. There are no paid tiers and nothing is locked behind an upload."],
+      },
+      {
+        q: "Which universities are on RateMyUnits?",
+        a: [
+          "The University of Sydney (USYD), the University of Western Australia (UWA) and the University of Auckland (UoA).",
+          "If your university or unit is missing, ask for it on the contact page. We add them based on demand.",
+        ],
+      },
+      {
+        q: "Why units and not lecturers?",
+        a: [
+          "Rating named staff raises privacy and defamation problems, and reviews tend to turn personal. Reviewing the unit (its workload, assessments, content and support) is more useful to the next student and fairer to everyone.",
+        ],
+      },
+    ],
+  },
+  {
+    title: "Reviews",
+    tone: "tone-purple",
+    items: [
+      {
+        q: "How do I write a review?",
+        a: [
+          "Open the unit's page and choose Write a review. You rate twelve parts of the unit, add your experience and tips, and choose the name shown on the review.",
+          "You don't need an account. Every review is checked by our team before it appears.",
+        ],
+      },
+      {
+        q: "Can I review a unit I'm taking now?",
+        a: ["Yes. Reviews from current and past students are both welcome. Mention how far through the unit you are if it helps."],
+      },
+      {
+        q: "Are reviews anonymous?",
+        a: [
+          "You choose. Guests can post under a display name or as Anonymous Student. Signed-in students post under their username or as Anonymous Student. Your email address is never shown.",
+        ],
+      },
+      {
+        q: "Can I edit or delete my review?",
+        a: ["Not from the site yet. If you need a review changed or removed, send us a message on the contact page with the unit and roughly when you posted it."],
+      },
+    ],
+  },
+  {
+    title: "Scores",
+    tone: "tone-amber",
+    items: [
+      {
+        q: "How does the score out of 10 work?",
+        a: [
+          "Each review rates twelve parts of a unit from half a star to five stars. The unit's overall score is the average of those ratings across approved reviews, shown out of 10.",
+          "Academics: Instructional Quality, Manageable Difficulty, Reasonable Workload, Assessment Fairness, Course Organisation and Support Availability.",
+          "Experience: Enjoyment, Low Stress Levels, Value for Effort, Career Relevance, Learning Value and Satisfaction.",
+        ],
+      },
+      {
+        q: "Why twelve ratings instead of one?",
+        a: [
+          "People use a single score differently, and one bad assessment can drag it down. Twelve specific questions give a steadier overall score and show where a unit is strong or weak.",
+        ],
+      },
+    ],
+  },
+  {
+    title: "Study resources",
+    tone: "tone-green",
+    items: [
+      {
+        q: "What study resources can I share?",
+        a: [
+          "Your own notes, summaries, cheat sheets and practice answers as PDF, Word, PowerPoint, Excel, JPG or PNG files up to 20 MB, or a Google Drive link.",
+          "Don't upload material you don't have the right to share, such as copyrighted textbooks or anything with personal information.",
+        ],
+      },
+      {
+        q: "Do I have to upload something to download?",
+        a: ["No. Every approved resource is free to view and download, and uploading is always optional."],
+      },
+    ],
+  },
+  {
+    title: "Accounts, Credits and saves",
+    tone: "tone-teal",
+    items: [
+      {
+        q: "Do I need an account?",
+        a: [
+          "No. Accounts are optional. Signing in with Google gives you a username, a home university, a list of your reviews, saved units and resources, and Credits.",
+        ],
+      },
+      {
+        q: "What are Credits?",
+        a: [
+          "You earn Credits when your approved reviews and resources are posted and when other students mark them helpful. They're mostly for fun and don't unlock anything.",
+        ],
+      },
+      {
+        q: "How do I save a unit?",
+        a: ["Sign in, then use the bookmark on a unit card or the Save unit button on its page. Everything you save is under My saves."],
+      },
+    ],
+  },
+  {
+    title: "Moderation and privacy",
+    tone: "tone-red",
+    items: [
+      {
+        q: "Are reviews and resources moderated?",
+        a: [
+          "Yes. Our team checks every review and resource before it goes public, following the Community Guidelines. Submissions that name people, include personal information or go off topic are rejected.",
+        ],
+      },
+      {
+        q: "How do I report a review or resource?",
+        a: ["Use the contact page and choose Report a review or resource. Include the unit and a link to the review or file if you can."],
+      },
+      {
+        q: "Do you use cookies?",
+        a: [
+          "We use essential cookies to keep you signed in, and analytics and advertising cookies to understand how the site is used and keep it free. The cookie banner lets you accept only essential cookies. The Privacy Policy has the details.",
+        ],
+      },
+    ],
+  },
 ];
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: sections.flatMap((section) =>
+    section.items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a.join(" ") },
+    })),
+  ),
+};
+
 export default function FAQPage() {
-	const { theme } = useTheme();
-	const [openIndex, setOpenIndex] = useState<string | null>(null);
+  return (
+    <main data-format="guide" className="nd-page guide-page faq-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+      <header className="guide-head">
+        <h1>Frequently Asked Questions</h1>
+        <p>Quick answers about reviews, scores, study resources and student accounts.</p>
+      </header>
 
-	const toggleQuestion = (categoryIndex: number, questionIndex: number) => {
-		const key = `${categoryIndex}-${questionIndex}`;
-		setOpenIndex(openIndex === key ? null : key);
-	};
+      {sections.map((section) => (
+        <section key={section.title} className={`guide-callout ${section.tone}`} aria-label={section.title}>
+          <h2>{section.title}</h2>
+          <div className="faq-list">
+            {section.items.map((item) => (
+              <details key={item.q} className="faq-item">
+                <summary>{item.q}</summary>
+                {item.a.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
 
-	return (
-		<div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
+      <section className="guide-card faq-more">
+        <h2>Still have a question?</h2>
+        <p>
+          Read the <Link href="/guidelines">Community Guidelines</Link> and <Link href="/how-we-score">how we score</Link>,
+          or send us a message.
+        </p>
+        <Link className="nd-primary" href="/contact">
+          Contact us
+        </Link>
+      </section>
 
-			<main data-format="help" className="relative pt-16 md:pt-32 pb-6 md:pb-20 px-2 md:px-6">
-				<div className="max-w-4xl mx-auto">
-					{/* Hero Section */}
-					<motion.div
-						className="guide-head legacy-head"
-						initial={{ opacity: 0, y: 20 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.6 }}
-					>
-						<h1
-							className={`text-lg md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-1.5 md:mb-6 ${
-								theme === 'dark' ? 'text-white' : 'text-gray-900'
-							}`}
-						>
-							Frequently Asked Questions
-						</h1>
-						<p
-							className={`text-sm md:text-base lg:text-xl px-2 ${
-								theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
-							}`}
-						>
-							Everything you need to know about RateMyUnits
-						</p>
-					</motion.div>
-
-					{/* FAQ Sections */}
-					{faqs.map((section, categoryIndex) => (
-						<motion.div
-							key={categoryIndex}
-							className="mb-3 md:mb-12"
-							initial={{ opacity: 0, y: 20 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.5, delay: categoryIndex * 0.1 }}
-						>
-							<h2
-								className={`text-xs md:text-lg lg:text-xl xl:text-2xl font-bold mb-2 md:mb-6 ${
-									theme === 'dark' ? 'text-blue-400' : 'text-blue-600'
-								}`}
-							>
-								{section.category}
-							</h2>
-
-							<div className="space-y-1.5 md:space-y-4">
-								{section.questions.map((item, questionIndex) => {
-									const key = `${categoryIndex}-${questionIndex}`;
-									const isOpen = openIndex === key;
-
-									return (
-										<div
-											key={questionIndex}
-											className={`rounded-lg md:rounded-xl border overflow-hidden transition-all ${
-												theme === 'dark'
-													? 'bg-slate-900/50 border-slate-800'
-													: 'bg-white border-gray-200'
-											}`}
-										>
-											<button
-												onClick={() => toggleQuestion(categoryIndex, questionIndex)}
-												aria-expanded={isOpen}
-												className={`w-full p-2.5 md:p-6 text-left flex items-center justify-between hover:bg-opacity-80 transition-colors cursor-pointer ${
-													theme === 'dark' ? 'hover:bg-slate-800/50' : 'hover:bg-gray-50'
-												}`}
-											>
-												<h3
-													className={`text-sm md:text-base lg:text-lg font-semibold pr-1.5 md:pr-4 ${
-														theme === 'dark' ? 'text-white' : 'text-gray-900'
-													}`}
-												>
-													{item.q}
-												</h3>
-												<svg
-													className={`w-4 h-4 md:w-6 md:h-6 shrink-0 transition-transform ${
-														isOpen ? 'rotate-180' : ''
-													} ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
-													fill="none"
-													stroke="currentColor"
-													viewBox="0 0 24 24"
-												>
-													<path
-														strokeLinecap="round"
-														strokeLinejoin="round"
-														strokeWidth={2}
-														d="M19 9l-7 7-7-7"
-													/>
-												</svg>
-											</button>
-
-											{isOpen && (
-												<div
-													className={`px-2.5 md:px-6 pb-2.5 md:pb-6 text-sm md:text-sm ${
-														theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
-													}`}
-												>
-													<div className="whitespace-pre-line leading-tight md:leading-relaxed">
-														{item.a}
-													</div>
-												</div>
-											)}
-										</div>
-									);
-								})}
-							</div>
-						</motion.div>
-					))}
-
-					{/* Contact Section */}
-					<motion.div
-						className={`mt-16 p-8 rounded-2xl text-center ${
-							theme === 'dark'
-								? 'bg-gradient-to-br from-blue-900/30 to-purple-900/30 border border-blue-700/30'
-								: 'bg-gradient-to-br from-blue-50 to-purple-50 border border-blue-200'
-						}`}
-						initial={{ opacity: 0, y: 20 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.5, delay: 0.6 }}
-					>
-						<h2
-							className={`text-2xl font-bold mb-4 ${
-								theme === 'dark' ? 'text-white' : 'text-gray-900'
-							}`}
-						>
-							Still have questions?
-						</h2>
-						<p
-							className={`mb-6 ${
-								theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
-							}`}
-						>
-							Can't find the answer you're looking for? Please get in touch with our team.
-						</p>
-						<a
-							href="/contact"
-							className={`inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all transform hover:scale-105 cursor-pointer ${
-								theme === 'dark'
-									? 'bg-blue-600 hover:bg-blue-500 text-white'
-									: 'bg-blue-600 hover:bg-blue-700 text-white'
-							}`}
-						>
-							Contact Us
-							<svg
-								className="w-5 h-5"
-								fill="none"
-								stroke="currentColor"
-								viewBox="0 0 24 24"
-							>
-								<path
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									strokeWidth={2}
-									d="M17 8l4 4m0 0l-4 4m4-4H3"
-								/>
-							</svg>
-						</a>
-					</motion.div>
-					<AdUnit slot={AD_SLOTS.displayHorizontal} className="mt-10" />
-				</div>
-			</main>
-
-		</div>
-	);
+      <AdUnit slot={AD_SLOTS.displayHorizontal} className="mt-10" />
+    </main>
+  );
 }

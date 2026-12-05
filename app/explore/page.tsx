@@ -6,7 +6,7 @@ import AdUnit from "@/components/AdUnit";
 import { AD_SLOTS } from "@/lib/ads";
 
 // One overview page. The old ?view=universities / ?view=regions links still land
-// here, and /universities and /regions keep working as standalone pages.
+// here. /universities stays a standalone page; /regions and /region/* redirect here.
 export const metadata = {
   title: 'Explore Universities',
   description: 'Find your university, degree and units across Australia and New Zealand.',

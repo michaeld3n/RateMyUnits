@@ -1025,8 +1025,8 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
                     />
                     <StarRating 
                       category="content_clarity" 
-                      label="Course Organization" 
-                      description="How well-organized was the course structure?"
+                      label="Course Organisation" 
+                      description="How well organised was the unit?"
                     />
                     <StarRating 
                       category="support_access" 

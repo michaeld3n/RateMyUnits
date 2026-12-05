@@ -1,70 +1,23 @@
 'use client';
 
 export default function HowWeScorePage() {
+  // Same names and questions as the review form (ReviewPageClient) and unit pages.
   const academicCategories = [
-    {
-      name: "Lecturer",
-      icon: "👨‍🏫",
-      description: "How effective was the lecturer?"
-    },
-    {
-      name: "Difficulty of Unit",
-      icon: "🎯",
-      description: "How challenging was the content?"
-    },
-    {
-      name: "Workload",
-      icon: "📊",
-      description: "How heavy was the workload?"
-    },
-    {
-      name: "Ease of Grading",
-      icon: "⚖️",
-      description: "How fair and transparent was the grading?"
-    },
-    {
-      name: "Teaching Quality",
-      icon: "📚",
-      description: "How well was the material taught?"
-    },
-    {
-      name: "Support Availability",
-      icon: "🤝",
-      description: "How accessible was help when needed?"
-    }
+    { name: "Instructional Quality", icon: "👨‍🏫", description: "How effective was the teaching and instruction?" },
+    { name: "Manageable Difficulty", icon: "🎯", description: "How manageable was the difficulty level?" },
+    { name: "Reasonable Workload", icon: "📊", description: "How reasonable was the workload?" },
+    { name: "Assessment Fairness", icon: "⚖️", description: "How fair and transparent was the assessment?" },
+    { name: "Course Organisation", icon: "🗂️", description: "How well organised was the unit?" },
+    { name: "Support Availability", icon: "🤝", description: "How available was support when needed?" },
   ];
 
   const studentExperienceCategories = [
-    {
-      name: "Enjoyment",
-      icon: "😊",
-      description: "How enjoyable was this unit?"
-    },
-    {
-      name: "Stress Levels",
-      icon: "😰",
-      description: "How stressful was this unit?"
-    },
-    {
-      name: "Value for Effort",
-      icon: "💎",
-      description: "Was the effort worth the reward?"
-    },
-    {
-      name: "Career Relevance",
-      icon: "💼",
-      description: "How useful is this unit in real-world applications?"
-    },
-    {
-      name: "Learning Value",
-      icon: "🧠",
-      description: "How much did you learn from this unit?"
-    },
-    {
-      name: "Overall Satisfaction",
-      icon: "✨",
-      description: "How satisfied were you overall?"
-    }
+    { name: "Enjoyment", icon: "😊", description: "How enjoyable was this unit?" },
+    { name: "Low Stress Levels", icon: "😌", description: "How manageable were the stress levels?" },
+    { name: "Value for Effort", icon: "💎", description: "How worthwhile was the effort invested?" },
+    { name: "Career Relevance", icon: "💼", description: "How relevant is this to your career?" },
+    { name: "Learning Value", icon: "🧠", description: "How much did you learn?" },
+    { name: "Satisfaction", icon: "✨", description: "How satisfied were you with the overall experience?" },
   ];
 
   const Category = ({ category }: { category: { name: string; icon: string; description: string } }) => (

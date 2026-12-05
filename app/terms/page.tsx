@@ -3,7 +3,7 @@
 
 export const metadata = {
   title: 'Terms of Service',
-  description: 'The terms for using RateMyUnits.',
+  description: 'The terms for using RateMyUnits: writing reviews, sharing study resources, student accounts, moderation and what we are responsible for.',
   alternates: { canonical: '/terms' },
 };
 

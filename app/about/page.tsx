@@ -21,7 +21,7 @@ const features = [
 
 export const metadata = {
   title: 'About',
-  description: 'What RateMyUnits is and why it exists.',
+  description: 'Why a student built RateMyUnits: unit surveys stay private, so new students get honest unit reviews and free study notes from those who took it.',
   alternates: { canonical: '/about' },
 };
 

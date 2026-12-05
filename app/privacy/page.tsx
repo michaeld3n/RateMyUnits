@@ -3,7 +3,7 @@
 
 export const metadata = {
   title: 'Privacy Policy',
-  description: 'How RateMyUnits handles your information.',
+  description: 'How RateMyUnits handles your information: what we collect from reviews, uploads and Google sign-in, how it is stored, and how to ask for removal.',
   alternates: { canonical: '/privacy' },
 };
 

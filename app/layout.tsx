@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     default: "RateMyUnits - Student Reviews for University Units & Courses",
     template: "%s | RateMyUnits"
   },
-  description: "Discover honest, student-written reviews for university units across USYD, UoA, and UWA. Make informed decisions about your courses with comprehensive ratings on teaching quality, workload, and student experience. Join thousands of students sharing their academic insights.",
+  description: "Honest student reviews and free study notes for university units at USYD, UWA and the University of Auckland. Check workload, teaching and difficulty before you enrol.",
   keywords: [
     // Brand
     "RateMyUnits",

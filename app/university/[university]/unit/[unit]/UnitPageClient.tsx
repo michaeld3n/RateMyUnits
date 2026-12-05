@@ -678,7 +678,7 @@ export default function UnitPageClient({
                       { label: 'Manageable Difficulty', description: 'How manageable was the difficulty level?', value: dims.difficulty },
                       { label: 'Reasonable Workload', description: 'How reasonable was the workload?', value: dims.workload },
                       { label: 'Assessment Fairness', description: 'How fair and transparent was the assessment?', value: dims.assessment_fairness },
-                      { label: 'Course Organization', description: 'How well-organized was the course structure?', value: dims.content_clarity },
+                      { label: 'Course Organisation', description: 'How well organised was the unit?', value: dims.content_clarity },
                       { label: 'Support Availability', description: 'How available was support when needed?', value: dims.support_access }
                     ].map((rating, index) => (
                       <div key={index} className="flex flex-col md:flex-row md:items-center md:justify-between gap-1 md:gap-3">

@@ -1,5 +1,8 @@
 import SubmittedCard from "@/components/nightdesk/SubmittedCard";
 
+// A thank-you screen: no reason for search engines to list it.
+export const metadata = { title: "Resource submitted", robots: { index: false, follow: true } };
+
 export default function ResourceSubmittedPage() {
   return (
     <SubmittedCard

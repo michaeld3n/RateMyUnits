@@ -2,7 +2,7 @@ import {CatalogueResults,CatalogueSearch} from '@/components/nightdesk/Catalogue
 import AdUnit from '@/components/AdUnit';
 export const metadata = {
   title: 'Search Units',
-  description: 'Search RateMyUnits by unit code, degree or university.',
+  description: 'Search RateMyUnits by unit code, unit name, degree, major or university to find student reviews and free study notes.',
   alternates: { canonical: '/search' },
 };
 

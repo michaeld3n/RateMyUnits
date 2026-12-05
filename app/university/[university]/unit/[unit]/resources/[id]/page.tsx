@@ -4,6 +4,7 @@ import { getUnitBySlugSync } from "@/lib/units-data";
 import { supabase } from "@/lib/supabase";
 import { BASE_URL, unitPath, universityMeta } from "@/lib/unit-seo";
 import ResourceDetailClient from "./ResourceDetailClient";
+import { SHARE_IMAGE } from "@/lib/share-image";
 
 // No pages are prebuilt at deploy time, but each one is cached after its first visit
 // (without this, Next.js renders the route again for every request).
@@ -36,7 +37,7 @@ export async function generateMetadata(
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: BASE_URL + path, siteName: "RateMyUnits", type: "article" },
+    openGraph: { title, description, url: BASE_URL + path, siteName: "RateMyUnits", type: "article", images: [SHARE_IMAGE] },
   };
 }
 

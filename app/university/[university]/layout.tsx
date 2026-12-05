@@ -1,6 +1,7 @@
 import {notFound} from 'next/navigation';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { SHARE_IMAGE } from "@/lib/share-image";
 
 const BASE_URL = 'https://ratemyunits.com';
 
@@ -29,7 +30,8 @@ export async function generateMetadata(
   const description = `Honest student reviews of ${uni.name} (${uni.shortName}) units, rated out of 10 on workload, difficulty, teaching and assessments, plus free study notes and past resources shared by ${uni.location} students.`;
 
   return {
-    title,
+    // Keep the site-wide suffix for this page and every degree and unit page below it.
+    title: { default: title, template: '%s | RateMyUnits' },
     description,
     keywords: [
       `${uni.shortName} unit review`,
@@ -54,9 +56,11 @@ export async function generateMetadata(
       description,
       url: `https://ratemyunits.com/university/${slug}`,
       siteName: 'RateMyUnits',
+      images: [SHARE_IMAGE],
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
+      images: [SHARE_IMAGE.url],
       title,
       description,
     },
