@@ -13,10 +13,15 @@ import { Flag } from 'lucide-react';
 import { reportHref } from '@/lib/report-link';
 import SaveButton from '@/components/nightdesk/SaveButton';
 import { useParams } from 'next/navigation';
+import ShowMoreBar from '@/components/nightdesk/ShowMoreBar';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useBackground } from '@/contexts/BackgroundContext';
 import type { Unit } from '@/lib/units-data';
 import { getReviewStats, getRecentReviews, ReviewStats } from '@/lib/supabase';
+
+// Reviews shown before "Show more", and how many each click adds.
+const REVIEWS_FIRST = 3;
+const REVIEWS_STEP = 5;
 
 interface Review {
   id: string;
@@ -327,7 +332,7 @@ export default function UnitPageClient({
   const [sortBy, setSortBy] = useState<'likes' | 'recent' | 'controversial' | 'rating' | 'semester'>('likes');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
   const [sharedReview,setSharedReview] = useState('');
-  const [displayCount, setDisplayCount] = useState(2);
+  const [displayCount, setDisplayCount] = useState(REVIEWS_FIRST);
   useEffect(() => {
     const anchor = window.location.hash.slice(1);
     if (anchor.startsWith('review-') && reviews.some(review=>'review-'+review.id===anchor)) {
@@ -941,7 +946,8 @@ export default function UnitPageClient({
                   )}
                 </div>
 
-                {/* Sorted and Paginated Reviews */}
+                {/* Sorted and paginated reviews; the section is where "Show less" scrolls back to */}
+                <section className="unit-review-list" aria-label="Student reviews">
                 <div className="space-y-4">
                   {(() => {
                     // Filter out reviews with no text AND no tips
@@ -998,46 +1004,25 @@ export default function UnitPageClient({
                   })()}
                 </div>
 
-                {/* Load More / Show Less Buttons */}
-                <div className="flex justify-center gap-2 md:gap-4 mt-3 md:mt-6">
-                  {(() => {
-                    // Calculate filtered review count (exclude reviews with no text AND no tips)
-                    const filteredCount = reviews.filter(review => {
-                      const hasText = review.review_text && review.review_text.trim() !== '';
-                      const hasTips = review.study_tips && review.study_tips.trim() !== '';
-                      return hasText || hasTips || review.id===sharedReview;
-                    }).length;
-                    
-                    return (
-                      <>
-                        {displayCount < filteredCount && (
-                          <button
-                            onClick={() => setDisplayCount(prev => prev + 2)}
-                            className={`px-2 md:px-6 py-1 md:py-3 rounded text-[8px] md:text-base font-medium transition-all flex items-center justify-center cursor-pointer ${
-                              theme === 'dark'
-                                ? 'bg-slate-700 text-white hover:bg-slate-600'
-                                : 'bg-gray-200 text-gray-900 hover:bg-gray-300'
-                            }`}
-                          >
-                            Show More ({filteredCount - displayCount} remaining)
-                          </button>
-                        )}
-                        {displayCount > 2 && (
-                          <button
-                            onClick={() => setDisplayCount(2)}
-                            className={`px-2 md:px-6 py-1 md:py-3 rounded text-[8px] md:text-base font-medium transition-all flex items-center justify-center cursor-pointer ${
-                              theme === 'dark'
-                                ? 'bg-slate-700 text-white hover:bg-slate-600'
-                                : 'bg-gray-200 text-gray-900 hover:bg-gray-300'
-                            }`}
-                          >
-                            Show Less
-                          </button>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
+                {(() => {
+                  // Same rule as the list: skip reviews with no text and no tips.
+                  const filteredCount = reviews.filter(review => {
+                    const hasText = review.review_text && review.review_text.trim() !== '';
+                    const hasTips = review.study_tips && review.study_tips.trim() !== '';
+                    return hasText || hasTips || review.id===sharedReview;
+                  }).length;
+                  return (
+                    <ShowMoreBar
+                      shown={Math.min(displayCount, filteredCount)}
+                      total={filteredCount}
+                      step={REVIEWS_STEP}
+                      min={REVIEWS_FIRST}
+                      onChange={setDisplayCount}
+                      noun={filteredCount === 1 ? 'review' : 'reviews'}
+                    />
+                  );
+                })()}
+                </section>
               </>
             )}
           </div>

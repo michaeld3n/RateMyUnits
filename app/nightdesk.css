@@ -1227,3 +1227,15 @@ main.unit-scope h2.unit-name {font-size:clamp(17px,1.9vw,23px)!important;line-he
 .faq-more a:not(.nd-primary) {color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .faq-more .nd-primary {display:inline-flex;margin-top:14px}
 @media (prefers-reduced-motion:reduce) {.faq-item summary::after {transition:none}}
+
+/* Review form: one size for every numbered step heading (they ranged 18–24px) */
+.nd-review-form [data-section]>h2:first-of-type,
+.nd-review-form [data-section]>div:first-child>:is(h2,h3):first-child {font-size:clamp(18px,1.9vw,24px)!important;line-height:1.25}
+.nd-review-form .rating-stars {border-radius:8px;width:max-content}
+.nd-review-form .rating-stars:focus-visible {outline:3px solid var(--accent);outline-offset:4px}
+.form-inline-error {margin-top:8px;font-size:14px;color:#ff8f8f}
+.light .form-inline-error {color:#b91c1c}
+.form-submit-error {margin:0 0 14px;padding:12px 14px;border:1px solid color-mix(in srgb,#ff8f8f 50%,var(--edge));border-left:4px solid #ff8f8f;border-radius:12px;background:color-mix(in srgb,#ff8f8f 9%,var(--surface));color:var(--ink);line-height:1.5}
+.light .form-submit-error {border-left-color:#b91c1c}
+.form-missing {margin:0 0 12px;font-size:14px;color:var(--muted);text-align:center}
+.unit-review-list {display:block;scroll-margin-top:90px}

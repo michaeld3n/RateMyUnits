@@ -19,6 +19,10 @@
 | 20 | Review and resource routes had no length limits, resources accepted any URL that mentioned drive.google.com, unit codes were matched across all universities, resource uploads did not check the unit exists, and guests (or signed-in students, on resources) could post under another student's username. **5 Dec: fixed locally, not pushed.** |
 | 21 | No clickjacking protection. **5 Dec: `X-Frame-Options`, `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy` added locally, not pushed.** |
 
+| 22 | Verification proofs are never deleted, although the Privacy Policy and both forms promise deletion within 30 days. Delete them by hand in Supabase Storage (`verification-files`) or add a scheduled job. |
+| 23 | The resource form asks for a proof photo but never uploads it. Either send it or remove the step. |
+| 24 | Review copies and the contact form send through Resend. The key on this Mac is the deleted one; check that Netlify has the new key. Until the domain is verified and `RESEND_FROM` is set, Resend's test sender only delivers to the Resend account owner, so students won't get copies. |
+
 ## Search visibility (confirmed on the live site)
 | # | Problem |
 | --- | --- |

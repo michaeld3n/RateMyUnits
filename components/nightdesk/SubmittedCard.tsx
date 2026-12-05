@@ -12,7 +12,8 @@ export default function SubmittedCard({
   subtitle: string;
   firstStep: { emoji: string; label: string };
   thanks: ReactNode;
-  note: { emoji: string; title: string; text: string };
+  /** A fixed note, or a component that decides its own note (and may render nothing). */
+  note: { emoji: string; title: string; text: string } | ReactNode;
 }) {
   const steps = [
     { ...firstStep, tone: "tone-blue" },
@@ -39,13 +40,17 @@ export default function SubmittedCard({
 
         <div className="done-message">
           <p>{thanks}</p>
-          <div className="done-note tone-blue">
-            <span aria-hidden="true">{note.emoji}</span>
-            <div>
-              <strong>{note.title}</strong>
-              <p>{note.text}</p>
+          {note && typeof note === "object" && "title" in note ? (
+            <div className="done-note tone-blue">
+              <span aria-hidden="true">{note.emoji}</span>
+              <div>
+                <strong>{note.title}</strong>
+                <p>{note.text}</p>
+              </div>
             </div>
-          </div>
+          ) : (
+            note
+          )}
         </div>
 
         <div className="done-actions">

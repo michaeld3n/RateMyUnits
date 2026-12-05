@@ -290,7 +290,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
                           </span>
                         </div>
                         <p className={`text-sm ${verificationType === 'photo' ? (theme === 'dark' ? 'text-blue-300' : 'text-gray-600') : (theme === 'dark' ? 'text-gray-400' : 'text-gray-600')}`}>
-                          Upload a timetable or enrollment screenshot. We store it securely and auto-delete after 7 days.
+                          Upload a timetable or enrolment screenshot. Only moderators see it, and it is deleted within 30 days.
                         </p>
                       </div>
                     </div>
@@ -352,7 +352,7 @@ export default function SubmitResourceClient({ unit: unit_ }: { unit: Unit }) {
                     <p className={`text-sm mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                       Accepted: JPG, PNG, PDF (max 5MB). Examples: timetable, enrollment screenshot, transcript
                     </p>
-                    <p className={`text-xs mb-3 font-semibold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>🗑️ Files auto-delete after 7 days</p>
+                    <p className={`text-xs mb-3 font-semibold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>🔒 Only moderators see it, and it is deleted within 30 days.</p>
                     <input
                       type="file"
                       accept="image/jpeg,image/jpg,image/png,application/pdf"

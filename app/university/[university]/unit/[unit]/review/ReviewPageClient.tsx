@@ -36,6 +36,131 @@ interface RatingState {
 
 // The server page looks up this one unit and passes it in, so the browser never
 // downloads the full unit catalogue.
+// Outside the form component so React keeps the same element between renders:
+// keyboard focus and hover survive each rating change.
+function StarRating({
+category,
+label,
+description,
+value,
+onRate,
+theme,
+}: {
+category: string;
+label: string;
+description: string;
+value: number;
+onRate: (value: number) => void;
+theme: string;
+}) {
+  const [localHover, setLocalHover] = useState<number | null>(null);
+  const displayRating = localHover !== null ? localHover : value;
+
+  const handleStarClick = (e: React.MouseEvent, starValue: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onRate(starValue);
+    setLocalHover(null); // Clear hover after click
+  };
+
+  return (
+    <div className="mb-3 md:mb-6">
+      <div className="mb-1 md:mb-2">
+        <div className={`text-sm md:text-lg font-bold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+          {label}
+        </div>
+        <div className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+          {description}
+        </div>
+      </div>
+      <div 
+        className="flex gap-0.5 md:gap-1 items-center rating-stars"
+        onMouseLeave={() => setLocalHover(null)}
+        role="slider"
+        id={`rating-${category}`}
+        tabIndex={0}
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={5}
+        aria-valuenow={value}
+        aria-valuetext={value > 0 ? `${(value * 2).toFixed(0)} out of 10` : 'Not rated'}
+        onKeyDown={(e) => {
+          // Arrow keys move half a star; Home and End jump to the ends.
+          const now = value;
+          const next =
+            e.key === 'ArrowRight' || e.key === 'ArrowUp' ? Math.min(5, now + 0.5)
+            : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? Math.max(0.5, now - 0.5)
+            : e.key === 'Home' ? 0.5
+            : e.key === 'End' ? 5
+            : null;
+          if (next === null) return;
+          e.preventDefault();
+          onRate(next);
+        }}
+      >
+        {[1, 2, 3, 4, 5].map((starIndex) => (
+          <div
+            key={starIndex}
+            className="relative inline-block w-6 h-6 md:w-8 md:h-8 lg:w-10 lg:h-10"
+          >
+            {/* Background star (empty) */}
+            <svg
+              className={`absolute inset-0 w-full h-full ${
+                theme === 'dark' ? 'text-gray-600' : 'text-gray-300'
+              } md:text-current`}
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+            </svg>
+
+            {/* Filled star overlay */}
+            <svg
+              className="absolute inset-0 w-full h-full text-yellow-500 pointer-events-none transition-all duration-100 md:text-yellow-500"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+              style={{
+                clipPath: displayRating >= starIndex 
+                  ? 'inset(0 0 0 0)' 
+                  : displayRating >= starIndex - 0.5 
+                  ? 'inset(0 50% 0 0)' 
+                  : 'inset(0 100% 0 0)'
+              }}
+            >
+              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+            </svg>
+
+            {/* Left half clickable area (for half star) */}
+            <button
+              type="button"
+              onClick={(e) => handleStarClick(e, starIndex - 0.5)}
+              onMouseEnter={() => setLocalHover(starIndex - 0.5)}
+              onMouseDown={(e) => e.preventDefault()}
+              className="absolute left-0 top-0 w-1/2 h-full cursor-pointer z-10"
+              aria-label={`${label}: ${starIndex - 0.5} of 5 stars`}
+              tabIndex={-1}
+            />
+
+            {/* Right half clickable area (for full star) */}
+            <button
+              type="button"
+              onClick={(e) => handleStarClick(e, starIndex)}
+              onMouseEnter={() => setLocalHover(starIndex)}
+              onMouseDown={(e) => e.preventDefault()}
+              className="absolute right-0 top-0 w-1/2 h-full cursor-pointer z-10"
+              aria-label={`${label}: ${starIndex} of 5 stars`}
+              tabIndex={-1}
+            />
+          </div>
+        ))}
+        <span className={`ml-1 text-xs md:text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+          {value > 0 ? `${(value * 2).toFixed(0)}/10` : 'Not rated'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
   const params = useParams();
   const router = useRouter();
@@ -91,6 +216,8 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
   // Optional section: neither answer is preselected, so it isn't ticked off untouched.
   const [emailCopyChosen, setEmailCopyChosen] = useState(false);
   const [copyEmail, setCopyEmail] = useState('');
+  const [fileError, setFileError] = useState('');
+  const [submitError, setSubmitError] = useState('');
   const [gradeReceived, setGradeReceived] = useState('');
 
   // Debug: Log whenever ratings change - MUST be before early return
@@ -149,6 +276,7 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError('');
 
     try {
       // Generate unique 10-digit review code
@@ -250,11 +378,14 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
       console.log('Review submitted successfully:', result);
 
 
-      // Redirect to thank you page
+      // Tell the thank-you page whether the email copy went out.
+      try {
+        sessionStorage.setItem('rmu-review-copy', sendEmailCopy ? (result.emailSent ? 'sent' : 'failed') : 'none');
+      } catch {}
       router.push('/review-submitted');
     } catch (error) {
       console.error('Error submitting review:', error);
-      alert(`Failed to submit review: ${error instanceof Error ? error.message : 'Please try again.'}`);
+      setSubmitError(error instanceof Error ? error.message : 'Your review could not be sent. Please try again.');
       setIsSubmitting(false);
     }
   };
@@ -454,116 +585,21 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
     const file = e.target.files?.[0];
     if (file) {
       // Validate file type
-      const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/pdf'];
+      // JPG or PNG only: the server stores the proof as an image.
+      const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
       if (!validTypes.includes(file.type)) {
-        alert('Please upload a valid image file (JPG, PNG) or PDF');
+        setFileError('Please choose a JPG or PNG image, such as a screenshot of your timetable.');
+        e.target.value = '';
         return;
       }
-      
-      // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        alert('File size must be less than 5MB');
+        setFileError('That image is over 5 MB. Try a smaller screenshot.');
+        e.target.value = '';
         return;
       }
-      
+      setFileError('');
       setPhotoFile(file);
     }
-  };
-
-  const StarRating = ({ 
-    category, 
-    label, 
-    description 
-  }: { 
-    category: keyof RatingState; 
-    label: string; 
-    description: string;
-  }) => {
-    const [localHover, setLocalHover] = useState<number | null>(null);
-    const displayRating = localHover !== null ? localHover : ratings[category];
-
-    const handleStarClick = (e: React.MouseEvent, value: number) => {
-      e.preventDefault();
-      e.stopPropagation();
-      handleRatingClick(category, value);
-      setLocalHover(null); // Clear hover after click
-    };
-
-    return (
-      <div className="mb-3 md:mb-6">
-        <div className="mb-1 md:mb-2">
-          <div className={`text-sm md:text-lg font-bold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
-            {label}
-          </div>
-          <div className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-            {description}
-          </div>
-        </div>
-        <div 
-          className="flex gap-0.5 md:gap-1 items-center"
-          onMouseLeave={() => setLocalHover(null)}
-        >
-          {[1, 2, 3, 4, 5].map((starIndex) => (
-            <div
-              key={starIndex}
-              className="relative inline-block w-6 h-6 md:w-8 md:h-8 lg:w-10 lg:h-10"
-            >
-              {/* Background star (empty) */}
-              <svg
-                className={`absolute inset-0 w-full h-full ${
-                  theme === 'dark' ? 'text-gray-600' : 'text-gray-300'
-                } md:text-current`}
-                fill="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-              </svg>
-
-              {/* Filled star overlay */}
-              <svg
-                className="absolute inset-0 w-full h-full text-yellow-500 pointer-events-none transition-all duration-100 md:text-yellow-500"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-                style={{
-                  clipPath: displayRating >= starIndex 
-                    ? 'inset(0 0 0 0)' 
-                    : displayRating >= starIndex - 0.5 
-                    ? 'inset(0 50% 0 0)' 
-                    : 'inset(0 100% 0 0)'
-                }}
-              >
-                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-              </svg>
-
-              {/* Left half clickable area (for half star) */}
-              <button
-                type="button"
-                onClick={(e) => handleStarClick(e, starIndex - 0.5)}
-                onMouseEnter={() => setLocalHover(starIndex - 0.5)}
-                onMouseDown={(e) => e.preventDefault()}
-                className="absolute left-0 top-0 w-1/2 h-full cursor-pointer z-10"
-                aria-label={`Rate ${starIndex - 0.5} stars`}
-                tabIndex={-1}
-              />
-
-              {/* Right half clickable area (for full star) */}
-              <button
-                type="button"
-                onClick={(e) => handleStarClick(e, starIndex)}
-                onMouseEnter={() => setLocalHover(starIndex)}
-                onMouseDown={(e) => e.preventDefault()}
-                className="absolute right-0 top-0 w-1/2 h-full cursor-pointer z-10"
-                aria-label={`Rate ${starIndex} stars`}
-                tabIndex={-1}
-              />
-            </div>
-          ))}
-          <span className={`ml-1 text-xs md:text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-            {ratings[category] > 0 ? `${(ratings[category] * 2).toFixed(0)}/10` : 'Not rated'}
-          </span>
-        </div>
-      </div>
-    );
   };
 
   const ThumbsRating = ({ 
@@ -782,7 +818,7 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
                             ? theme === 'dark' ? 'text-blue-300' : 'text-gray-600'
                             : theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
                         }`}>
-                          Upload a timetable or enrollment screenshot. We store it securely and auto-delete after 7 days.
+                          Upload a timetable or enrolment screenshot. Only moderators see it, and it is deleted within 30 days.
                         </p>
                       </div>
                     </div>
@@ -861,15 +897,15 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
                       Upload Evidence
                     </label>
                     <p className={`text-sm mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                      Accepted: JPG, PNG, PDF (max 5MB). Examples: timetable, enrollment screenshot, transcript
+                      JPG or PNG, up to 5 MB. For example a screenshot of your timetable or enrolment.
                     </p>
                     <p className={`text-xs mb-3 font-semibold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
-                      🗑️ Files auto-delete after 7 days
+                      🔒 Only moderators see it, and it is deleted within 30 days.
                     </p>
                     {/* TODO: Implement configurable retention period in backend */}
                     <input
                       type="file"
-                      accept="image/jpeg,image/jpg,image/png,application/pdf"
+                      accept="image/jpeg,image/png"
                       onChange={handlePhotoUpload}
                       className={`w-full px-4 py-3 rounded-lg border-2 ${
                         theme === 'dark'
@@ -877,6 +913,9 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
                           : 'bg-gray-50 border-gray-300 text-gray-900'
                       } file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 file:cursor-pointer`}
                     />
+                    {fileError && (
+                      <p role="alert" className="form-inline-error">{fileError}</p>
+                    )}
                     {photoFile && (
                       <div className="mt-3 flex items-center gap-2">
                         <span className="text-green-600 text-xl">✓</span>
@@ -946,6 +985,8 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
                         value={displayName}
                         readOnly={!!profile}
                         onChange={event=>setGuestName(event.target.value)}
+                        aria-label="Display name"
+                        maxLength={40}
                         placeholder="Enter your first name or preferred name"
                         className={`w-3/4 md:w-full px-3 py-2 md:px-4 md:py-3 rounded-lg border-2 text-sm md:text-base ${
                           theme === 'dark'
@@ -1005,31 +1046,49 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
                   <div className="grid grid-cols-2 md:grid-cols-2 gap-2 md:gap-3">
                     <StarRating 
                       category="instructional_clarity" 
+                      value={ratings.instructional_clarity}
+                      onRate={(v) => handleRatingClick('instructional_clarity', v)}
+                      theme={theme} 
                       label="Instructional Quality" 
                       description="How effective was the teaching and instruction?"
                     />
                     <StarRating 
                       category="difficulty" 
+                      value={ratings.difficulty}
+                      onRate={(v) => handleRatingClick('difficulty', v)}
+                      theme={theme} 
                       label="Manageable Difficulty" 
                       description="How manageable was the difficulty level?"
                     />
                     <StarRating 
                       category="workload" 
+                      value={ratings.workload}
+                      onRate={(v) => handleRatingClick('workload', v)}
+                      theme={theme} 
                       label="Reasonable Workload" 
                       description="How reasonable was the workload?"
                     />
                     <StarRating 
                       category="assessment_fairness" 
+                      value={ratings.assessment_fairness}
+                      onRate={(v) => handleRatingClick('assessment_fairness', v)}
+                      theme={theme} 
                       label="Assessment Fairness" 
                       description="How fair and transparent was the assessment?"
                     />
                     <StarRating 
                       category="content_clarity" 
+                      value={ratings.content_clarity}
+                      onRate={(v) => handleRatingClick('content_clarity', v)}
+                      theme={theme} 
                       label="Course Organisation" 
                       description="How well organised was the unit?"
                     />
                     <StarRating 
                       category="support_access" 
+                      value={ratings.support_access}
+                      onRate={(v) => handleRatingClick('support_access', v)}
+                      theme={theme} 
                       label="Support Availability" 
                       description="How available was support when needed?"
                     />
@@ -1044,31 +1103,49 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
                   <div className="grid grid-cols-2 md:grid-cols-2 gap-2 md:gap-3">
                     <StarRating 
                       category="enjoyment" 
+                      value={ratings.enjoyment}
+                      onRate={(v) => handleRatingClick('enjoyment', v)}
+                      theme={theme} 
                       label="Enjoyment" 
                       description="How enjoyable was this unit?"
                     />
                     <StarRating 
                       category="stress" 
+                      value={ratings.stress}
+                      onRate={(v) => handleRatingClick('stress', v)}
+                      theme={theme} 
                       label="Low Stress Levels" 
                       description="How manageable were the stress levels?"
                     />
                     <StarRating 
                       category="value_for_effort" 
+                      value={ratings.value_for_effort}
+                      onRate={(v) => handleRatingClick('value_for_effort', v)}
+                      theme={theme} 
                       label="Value for Effort" 
                       description="How worthwhile was the effort invested?"
                     />
                     <StarRating 
                       category="career_relevance" 
+                      value={ratings.career_relevance}
+                      onRate={(v) => handleRatingClick('career_relevance', v)}
+                      theme={theme} 
                       label="Career Relevance" 
                       description="How relevant is this to your career?"
                     />
                     <StarRating 
                       category="learning_value" 
+                      value={ratings.learning_value}
+                      onRate={(v) => handleRatingClick('learning_value', v)}
+                      theme={theme} 
                       label="Learning Value" 
                       description="How much did you learn?"
                     />
                     <StarRating 
                       category="satisfaction" 
+                      value={ratings.satisfaction}
+                      onRate={(v) => handleRatingClick('satisfaction', v)}
+                      theme={theme} 
                       label="Satisfaction of Student Experience" 
                       description="How satisfied were you with the overall experience?"
                     />
@@ -1336,7 +1413,7 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
                   Get a copy (Optional)
                 </h2>
                 <p className={`text-sm mb-3 md:mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                  We'll send your review and tracking code to your inbox.
+                  We'll email your review and its review code right after you submit.
                 </p>
 
                 <div className="flex items-center gap-3 mb-3 md:mb-4">
@@ -1491,6 +1568,24 @@ export default function ReviewPageClient({ unit: unit_ }: { unit: Unit }) {
                     </div>
                   </div>
                 </div>
+              )}
+
+              {submitError && (
+                <div role="alert" className="form-submit-error">
+                  <strong>Your review wasn’t sent.</strong> {submitError}
+                </div>
+              )}
+              {!isFormValid() && (
+                <p className="form-missing" aria-live="polite">
+                  Still needed:{' '}
+                  {[
+                    !isVerificationSectionComplete() && 'verification',
+                    !isNameSectionComplete() && 'your display name',
+                    !isDimensionRatingsComplete() && 'all 12 ratings',
+                    !(semester !== '' && year !== '') && 'semester and year',
+                    !guidelinesAccepted && 'the review agreement',
+                  ].filter(Boolean).join(', ')}
+                </p>
               )}
 
               {/* Submit Buttons */}
