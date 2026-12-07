@@ -1245,10 +1245,12 @@ main.unit-scope h2.unit-name {font-size:clamp(17px,1.9vw,23px)!important;line-he
   .home-feed .feed-list{height:clamp(270px,42vh,420px)}
 }
 /* Home stories: text gets 60% of the row, the illustration 40%. */
-@media(min-width:961px){
+@media(min-width:761px){
   .home-story{grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
   .home-story:nth-child(even){grid-template-columns:minmax(0,60fr) minmax(0,40fr)}
-  .home-story .story-image{height:clamp(230px,22vw,340px)}
+  .home-story:nth-child(even)>.story-image{order:2!important}
+  .home-story:nth-child(even)>:not(.story-image){order:1}
+  .home-story .story-image{height:clamp(200px,22vw,340px)}
 }
 
 /* Short pages: the sidebar always shows in full (it used to be squeezed and scroll inside),
